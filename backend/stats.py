@@ -529,7 +529,7 @@ def build_profile_stats(
         "bash", {"Easy": 50, "Medium": 30, "Hard": 20, "Total": 100}
     )
     git_stats = _build_shell_track_stats(
-        "git", {"Easy": 10, "Medium": 12, "Hard": 8, "Total": 30}
+        "git", {"Easy": 15, "Medium": 15, "Hard": 10, "Total": 40}
     )
 
     return {

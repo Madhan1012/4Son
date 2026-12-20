@@ -153,3 +153,43 @@ def test_failure_modes_wa_constraint_re_tle_and_isolation(tmp_path: Path) -> Non
         )
         assert iso.status == "Accepted"
         assert "TOP_SECRET_HOST_DATA" not in iso.cases[0].actual_stdout
+
+
+def test_full_100_bash_and_40_git_reference_solutions_pass() -> None:
+    root = Path(__file__).resolve().parent.parent.parent / "data"
+    bash_path = root / "4son_100_bash_problems.json"
+    git_path = root / "4son_40_git_problems.json"
+    if not (bash_path.exists() and git_path.exists()):
+        return
+
+    all_probs = json.loads(bash_path.read_text(encoding="utf-8")) + json.loads(
+        git_path.read_text(encoding="utf-8")
+    )
+    assert len(all_probs) == 140
+    for prob in all_probs:
+        cases = [
+            ShellCaseInput(
+                case_name=tc["case_name"],
+                setup_sh=tc["setup_sh"],
+                stdin_data=tc.get("stdin_data"),
+                expected_stdout=tc.get("expected_stdout"),
+                verify_sh=tc.get("verify_sh"),
+                is_sample=bool(tc.get("is_sample", False)),
+            )
+            for tc in prob["test_cases"]
+        ]
+        summary = execute_shell_submission(
+            track=prob["track"],
+            user_code=prob["reference_solution"],
+            cases=cases,
+            grade_mode=prob["grade_mode"],
+            stdout_order_sensitive=bool(prob.get("stdout_order_sensitive", True)),
+            expected_exit_code=int(prob.get("expected_exit_code", 0)),
+            allow_nonzero_user_exit=bool(prob.get("allow_nonzero_user_exit", False)),
+            time_limit_ms=int(prob.get("time_limit_ms", 3000)),
+            constraints=prob.get("constraints"),
+            stop_on_first_failure=True,
+        )
+        assert summary.status == "Accepted", (
+            f"{prob['track']} #{prob['number']} ({prob['slug']}): {summary.error_output}"
+        )

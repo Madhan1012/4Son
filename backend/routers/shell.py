@@ -23,7 +23,7 @@ from backend.stats import record_submission_activity
 
 SHELL_TARGETS: dict[str, dict[str, int]] = {
     "bash": {"Easy": 50, "Medium": 30, "Hard": 20, "Total": 100},
-    "git": {"Easy": 10, "Medium": 12, "Hard": 8, "Total": 30},
+    "git": {"Easy": 15, "Medium": 15, "Hard": 10, "Total": 40},
 }
 
 router = APIRouter(prefix="/api/shell", tags=["shell"])

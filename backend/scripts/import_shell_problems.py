@@ -218,14 +218,16 @@ def import_shell_problems_list(
     items: list[dict[str, Any]],
     *,
     replace: bool = False,
+    replaced_tracks: set[str] | None = None,
 ) -> dict[str, int]:
     """Upsert a list of Bash/Git problem dicts into SQLite."""
     if replace:
+        already = replaced_tracks if replaced_tracks is not None else set()
         tracks_in_batch = {
             str(it.get("track", "")).strip().lower()
             for it in items
             if str(it.get("track", "")).strip().lower() in VALID_TRACKS
-        }
+        } - already
         if tracks_in_batch:
             placeholders = ",".join("?" for _ in tracks_in_batch)
             conn.execute(
@@ -236,6 +238,7 @@ def import_shell_problems_list(
                 f"DELETE FROM shell_topics WHERE track IN ({placeholders})",
                 tuple(tracks_in_batch),
             )
+            already.update(tracks_in_batch)
 
     created_count = 0
     updated_count = 0
@@ -262,13 +265,16 @@ def import_shell_file_with_conn(
     file_path: Path,
     *,
     replace: bool = False,
+    replaced_tracks: set[str] | None = None,
 ) -> dict[str, int]:
     data = json.loads(file_path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
         raise ValueError(
             f"{file_path}: expected top-level JSON array of Bash/Git problem objects"
         )
-    return import_shell_problems_list(conn, data, replace=replace)
+    return import_shell_problems_list(
+        conn, data, replace=replace, replaced_tracks=replaced_tracks
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -304,12 +310,16 @@ def main(argv: list[str] | None = None) -> int:
     totals = {"total": 0, "created": 0, "updated": 0}
 
     with get_db(db_path) as conn:
-        for idx, file_path in enumerate(args.files):
+        replaced_tracks: set[str] = set()
+        for file_path in args.files:
             if not file_path.exists():
                 print(f"Error: file not found: {file_path}", file=sys.stderr)
                 return 1
             res = import_shell_file_with_conn(
-                conn, file_path, replace=(args.replace and idx == 0)
+                conn,
+                file_path,
+                replace=args.replace,
+                replaced_tracks=replaced_tracks,
             )
             totals["total"] += res["total"]
             totals["created"] += res["created"]

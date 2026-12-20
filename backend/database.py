@@ -16,7 +16,7 @@ SQL_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_sql_problems.json"
 SQL_SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sql_sample.json"
 SD_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_system_design_20.json"
 BASH_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_bash_problems.json"
-GIT_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_30_git_problems.json"
+GIT_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_40_git_problems.json"
 SHELL_SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_shell_sample.json"
 
 SUPPORTED_LANGUAGES = ("python", "c", "rust", "java")

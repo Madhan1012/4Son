@@ -59,7 +59,7 @@ def test_shell_idempotent_import_and_list_filters(shell_client: TestClient) -> N
 
     git_list = shell_client.get("/api/shell/problems?track=git&profile_id=1").json()
     assert git_list["total_count"] == 2
-    assert git_list["targets"]["Total"] == 30
+    assert git_list["targets"]["Total"] == 40
 
     # Detail includes initial workspace file tree + Git commit graph snapshot
     git_detail = shell_client.get(
@@ -133,7 +133,7 @@ def test_shell_submit_all_seed_solutions_verdicts_and_heatmap(
     assert stats["bash"]["total_solved"] == 2
     assert stats["bash"]["total_target"] == 100
     assert stats["git"]["total_solved"] == 2
-    assert stats["git"]["total_target"] == 30
+    assert stats["git"]["total_target"] == 40
     assert stats["activity"]["total_accepted"] >= 4
     assert stats["activity"]["solved_today"] is True
 
@@ -183,3 +183,28 @@ def test_shell_sandbox_explorer_and_isolation(
         ).json()
         assert ex_escape["exit_code"] != 0
         assert "SHOULD_NOT_BE_READ" not in ex_escape["stdout"]
+
+
+def test_full_100_bash_and_40_git_banks_import(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bash_full = Path(__file__).resolve().parent.parent.parent / "data" / "4son_100_bash_problems.json"
+    git_full = Path(__file__).resolve().parent.parent.parent / "data" / "4son_40_git_problems.json"
+    if not (bash_full.exists() and git_full.exists()):
+        pytest.skip("Full Bash/Git bank JSON files not present")
+
+    db_file = tmp_path / "test_full_shell.db"
+    monkeypatch.setenv("FOURSON_DB_PATH", str(db_file))
+    init_db(
+        db_path=db_file,
+        seed_if_empty=False,
+        seed_sql_if_empty=False,
+        seed_sd_if_empty=False,
+        seed_shell_if_empty=True,
+    )
+    with TestClient(app) as tc:
+        bash = tc.get("/api/shell/problems?track=bash&profile_id=1").json()
+        assert bash["total_count"] == 100
+        assert bash["counts"] == {"Total": 100, "Easy": 50, "Medium": 30, "Hard": 20}
+
+        git = tc.get("/api/shell/problems?track=git&profile_id=1").json()
+        assert git["total_count"] == 40
+        assert git["counts"] == {"Total": 40, "Easy": 15, "Medium": 15, "Hard": 10}

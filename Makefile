@@ -30,7 +30,7 @@ seed-sd:
 	$(VENV_PY) -m backend.scripts.import_system_design --replace data/4son_system_design_20.json
 
 seed-shell:
-	$(VENV_PY) -m backend.scripts.import_shell_problems --replace data/seed_shell_sample.json
+	$(VENV_PY) -m backend.scripts.import_shell_problems --replace data/4son_100_bash_problems.json data/4son_40_git_problems.json
 
 import:
 	@if [ -z "$(FILE)" ]; then echo "Usage: make import FILE=path/to/problems.json"; exit 1; fi

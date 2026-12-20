@@ -136,7 +136,7 @@ export function ShellListPage({ track }: { track: ShellTrack }) {
   const available = data?.counts ?? { Total: 0, Easy: 0, Medium: 0, Hard: 0 };
   const targets = data?.targets ??
     (isGit
-      ? { Total: 30, Easy: 10, Medium: 12, Hard: 8 }
+      ? { Total: 40, Easy: 15, Medium: 15, Hard: 10 }
       : { Total: 100, Easy: 50, Medium: 30, Hard: 20 });
 
   const progressCards = [

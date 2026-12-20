@@ -1,0 +1,2476 @@
+[
+  {
+    "number": 1,
+    "slug": "git-init-and-gitignore",
+    "title": "Initialize Repository & Ignore Build Artifacts",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Initialization",
+      "Staging & Ignore"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Initialize a new Git repository on branch `main`, create a `.gitignore` file that ignores `*.log` and `build/`, and commit `.gitignore` and `README.md` with the commit message `Initial commit`. Leave all ignored artifacts untracked.",
+    "constraints_md": "- Working tree must be completely clean (`git status --porcelain` empty).\n- `debug.log` and `build/app.o` must remain on disk but NOT tracked by Git.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Unversioned directory containing README.md, debug.log, and build/app.o",
+        "output": "Branch main with 1 commit ('Initial commit') tracking .gitignore and README.md; clean git status.",
+        "explanation": "Git ignores *.log and build/ while tracking README.md and .gitignore."
+      }
+    ],
+    "hints": [
+      "Use `git init -b main`, write `*.log` and `build/` to `.gitignore`, run `git add .`, and `git commit -m \"Initial commit\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git init -b main\nprintf '*.log\\nbuild/\\n' > .gitignore\ngit add .gitignore README.md\ngit commit -m \"Initial commit\"\n",
+    "test_cases": [
+      {
+        "case_name": "Standard unversioned project",
+        "setup_sh": "mkdir -p build\necho '# 4Son' > README.md\necho 'trace' > debug.log\necho 'bin' > build/app.o\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count HEAD)\" -eq 1\ntest \"$(git log -1 --format=%s)\" = \"Initial commit\"\ngit ls-files --error-unmatch README.md .gitignore >/dev/null\nif git ls-files --error-unmatch debug.log >/dev/null 2>&1; then echo 'debug.log should be ignored' >&2; exit 1; fi\nif git ls-files --error-unmatch build/app.o >/dev/null 2>&1; then echo 'build/app.o should be ignored' >&2; exit 1; fi\ntest -f debug.log\ntest -f build/app.o\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Nested build logs and extra log file",
+        "setup_sh": "mkdir -p build/obj\necho '# App' > README.md\necho 'a' > error.log\necho 'b' > build/obj/main.o\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count HEAD)\" -eq 1\ntest \"$(git log -1 --format=%s)\" = \"Initial commit\"\ngit ls-files --error-unmatch README.md .gitignore >/dev/null\nif git ls-files --error-unmatch error.log >/dev/null 2>&1; then exit 1; fi\nif git ls-files --error-unmatch build/obj/main.o >/dev/null 2>&1; then exit 1; fi\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "No artifacts present yet",
+        "setup_sh": "echo '# Clean' > README.md\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count HEAD)\" -eq 1\ngit check-ignore -q test.log\ngit check-ignore -q build/x\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "git-selective-staging",
+    "title": "Selectively Stage and Commit Only Production Code",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Staging & Ignore"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The repository already has an initial commit on `main`, plus three new/modified files in the workspace: `src/app.py`, `notes.txt`, and `scratch.tmp`. Stage and commit **only** `src/app.py` with message `Add core app`, leaving `notes.txt` and `scratch.tmp` untouched and uncommitted.",
+    "constraints_md": "- Do not delete `notes.txt` or `scratch.tmp`.\n- Exactly 1 new commit should be created containing only `src/app.py`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo with initial commit plus src/app.py, notes.txt, scratch.tmp",
+        "output": "New commit 'Add core app' contains only src/app.py; notes.txt and scratch.tmp stay uncommitted.",
+        "explanation": "Selective staging avoids leaking scratch files into commit history."
+      }
+    ],
+    "hints": [
+      "Stage explicitly with `git add src/app.py` (avoid `git add .` or `git add -A`) and commit with `git commit -m \"Add core app\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git add src/app.py\ngit commit -m \"Add core app\"\n",
+    "test_cases": [
+      {
+        "case_name": "Three untracked files, commit only src/app.py",
+        "setup_sh": "git init -b main\necho '# Repo' > README.md\ngit add README.md && git commit -m 'Initial commit'\nmkdir -p src\necho 'print(1)' > src/app.py\necho 'todo' > notes.txt\necho 'tmp' > scratch.tmp\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 2\ntest \"$(git log -1 --format=%s)\" = \"Add core app\"\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD)\" = \"src/app.py\"\ntest -f notes.txt\ntest -f scratch.tmp\nif git ls-files --error-unmatch notes.txt >/dev/null 2>&1; then echo 'notes.txt was committed' >&2; exit 1; fi\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Modified tracked app.py alongside untracked notes",
+        "setup_sh": "git init -b main\nmkdir -p src\necho 'v1' > src/app.py\ngit add src/app.py && git commit -m 'Init'\necho 'v2' > src/app.py\necho 'wip' > notes.txt\necho 'x' > scratch.tmp\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 2\ntest \"$(git log -1 --format=%s)\" = \"Add core app\"\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD)\" = \"src/app.py\"\ntest \"$(git show HEAD:src/app.py)\" = \"v2\"\ntest -f notes.txt\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Modified notes.txt must stay modified and unstaged",
+        "setup_sh": "git init -b main\nmkdir -p src\necho 'base' > notes.txt\ngit add notes.txt && git commit -m 'Init'\necho 'app' > src/app.py\necho 'dirty' > notes.txt\necho 't' > scratch.tmp\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 2\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD)\" = \"src/app.py\"\ntest \"$(git show HEAD:notes.txt)\" = \"base\"\ntest \"$(cat notes.txt)\" = \"dirty\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "slug": "git-amend-last-commit",
+    "title": "Amend Last Commit Content and Message",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The latest commit on `main` has a typo in its message (`Add documntation`) and forgot to include `docs/api.md` (currently untracked in the working directory). Stage `docs/api.md` and **amend** the latest commit so its message becomes `Add documentation` without increasing the total commit count.",
+    "constraints_md": "- Total commits on `main` must stay identical to the initial count.\n- Working tree must be clean afterward.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo with tip commit 'Add documntation' and untracked docs/api.md",
+        "output": "Same commit count, tip commit message 'Add documentation' now tracks docs/api.md.",
+        "explanation": "git commit --amend replaces the tip commit in place."
+      }
+    ],
+    "hints": [
+      "Stage `docs/api.md` with `git add docs/api.md`, then run `git commit --amend -m \"Add documentation\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git add docs/api.md\ngit commit --amend -m \"Add documentation\"\n",
+    "test_cases": [
+      {
+        "case_name": "Two commits -> still 2 commits with docs/api.md included",
+        "setup_sh": "git init -b main\necho 'v1' > app.py\ngit add app.py && git commit -m 'Initial commit'\necho '# Docs' > README.md\ngit add README.md && git commit -m 'Add documntation'\nmkdir -p docs\necho '# API' > docs/api.md\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 2\ntest \"$(git log -1 --format=%s)\" = \"Add documentation\"\ngit ls-files --error-unmatch docs/api.md README.md >/dev/null\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Single root commit amended",
+        "setup_sh": "git init -b main\necho '# Intro' > README.md\ngit add README.md && git commit -m 'Add documntation'\nmkdir -p docs\necho 'endpoints' > docs/api.md\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 1\ntest \"$(git log -1 --format=%s)\" = \"Add documentation\"\ntest \"$(git show HEAD:docs/api.md)\" = \"endpoints\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Amending preserves earlier commit",
+        "setup_sh": "git init -b main\necho 'a' > a.txt && git add a.txt && git commit -m 'First'\necho 'b' > b.txt && git add b.txt && git commit -m 'Second'\necho 'c' > README.md && git add README.md && git commit -m 'Typo msg'\nmkdir -p docs && echo 'v2' > docs/api.md\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 3\ntest \"$(git log -1 --format=%s)\" = \"Add documentation\"\ntest \"$(git log -1 --format=%s HEAD~1)\" = \"Second\"\ngit ls-files --error-unmatch docs/api.md >/dev/null\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "slug": "git-unstage-keep-changes",
+    "title": "Unstage Accidental File While Keeping Local Edits",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Staging & Ignore",
+      "Undoing & Rewriting"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Both `app.py` and `local.env` have been staged (`git add`) for the next commit. Unstage `local.env` **without losing its edited contents on disk**, then commit only `app.py` with message `Update app`.",
+    "constraints_md": "- `local.env` must still contain its edited working-tree content after your commands.\n- `local.env` must NOT be changed in the new commit.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Both app.py and local.env staged in index",
+        "output": "New commit 'Update app' contains only app.py; local.env edits remain intact in working tree.",
+        "explanation": "git restore --staged removes changes from the index without touching the working tree."
+      }
+    ],
+    "hints": [
+      "Use `git restore --staged local.env` (or `git reset HEAD local.env`), then `git commit -m \"Update app\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git restore --staged local.env\ngit commit -m \"Update app\"\n",
+    "test_cases": [
+      {
+        "case_name": "Staged modification to tracked local.env",
+        "setup_sh": "git init -b main\necho 'v1' > app.py\necho 'ENV=dev' > local.env\ngit add app.py local.env && git commit -m 'Init'\necho 'v2' > app.py\necho 'ENV=secret_local' > local.env\ngit add app.py local.env\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 2\ntest \"$(git log -1 --format=%s)\" = \"Update app\"\ntest \"$(git show HEAD:app.py)\" = \"v2\"\ntest \"$(git show HEAD:local.env)\" = \"ENV=dev\"\ntest \"$(cat local.env)\" = \"ENV=secret_local\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Staged brand-new untracked local.env",
+        "setup_sh": "git init -b main\necho 'v1' > app.py\ngit add app.py && git commit -m 'Init'\necho 'v2' > app.py\necho 'TOKEN=xyz' > local.env\ngit add app.py local.env\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 2\ntest \"$(git show HEAD:app.py)\" = \"v2\"\nif git ls-files --error-unmatch local.env >/dev/null 2>&1; then echo 'local.env was committed' >&2; exit 1; fi\ntest \"$(cat local.env)\" = \"TOKEN=xyz\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Index clean after commit",
+        "setup_sh": "git init -b main\necho 'a' > app.py && echo 'x' > local.env && git add . && git commit -m 'Init'\necho 'b' > app.py && echo 'y' > local.env && git add .\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git diff --cached --name-only)\" = \"\"\ntest \"$(cat local.env)\" = \"y\"\ntest \"$(git show HEAD:local.env)\" = \"x\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "slug": "git-discard-working-changes",
+    "title": "Discard Unstaged Edits on One File Only",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Both `config.yaml` and `app.py` have unstaged modifications in the working tree. Revert `config.yaml` back to its `HEAD` version while **preserving** the uncommitted edits in `app.py`.",
+    "constraints_md": "- Do not create any new commits.\n- `app.py` must retain its modified working-tree content.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Modified config.yaml ('port: BROKEN') and modified app.py ('v2_wip')",
+        "output": "config.yaml matches HEAD ('port: 8080') while app.py still holds 'v2_wip'.",
+        "explanation": "git restore <path> discards working-tree edits on a single file."
+      }
+    ],
+    "hints": [
+      "Run `git restore config.yaml` (or `git checkout -- config.yaml`)."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git restore config.yaml\n",
+    "test_cases": [
+      {
+        "case_name": "Restore config.yaml, keep app.py edits",
+        "setup_sh": "git init -b main\necho 'port: 8080' > config.yaml\necho 'v1' > app.py\ngit add . && git commit -m 'Init'\necho 'port: BROKEN' > config.yaml\necho 'v2_wip' > app.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count HEAD)\" -eq 1\ntest \"$(cat config.yaml)\" = \"port: 8080\"\ntest \"$(cat app.py)\" = \"v2_wip\"\ntest -z \"$(git diff -- config.yaml)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Deleted config.yaml restored from HEAD",
+        "setup_sh": "git init -b main\necho 'mode: prod' > config.yaml\necho 'a' > app.py\ngit add . && git commit -m 'Init'\nrm config.yaml\necho 'b' > app.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f config.yaml\ntest \"$(cat config.yaml)\" = \"mode: prod\"\ntest \"$(cat app.py)\" = \"b\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Multi-line config restored accurately",
+        "setup_sh": "git init -b main\nprintf 'a: 1\\nb: 2\\n' > config.yaml\necho 'x' > app.py\ngit add . && git commit -m 'Init'\necho 'corrupt' > config.yaml\necho 'y' > app.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(cat config.yaml)\" = \"$(printf 'a: 1\\nb: 2')\"\ntest \"$(cat app.py)\" = \"y\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "slug": "git-remove-tracked-keep-local",
+    "title": "Stop Tracking Committed Secret File Without Deleting It",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Staging & Ignore",
+      "Security"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "A developer accidentally committed `secrets.env` to `main`. Remove `secrets.env` from Git tracking **without deleting `secrets.env` from disk**, add `secrets.env` to `.gitignore`, and commit the change with message `Untrack secrets.env`.",
+    "constraints_md": "- `secrets.env` must still exist on disk with its original content.\n- `git status --porcelain` must be completely clean.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo tracking secrets.env ('API_KEY=topsecret') and app.py",
+        "output": "secrets.env stays on disk, is listed in .gitignore, and is removed from Git index.",
+        "explanation": "git rm --cached untracks a file while leaving the working copy intact."
+      }
+    ],
+    "hints": [
+      "Use `git rm --cached secrets.env`, append `secrets.env` to `.gitignore`, `git add .gitignore`, and commit."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git rm --cached secrets.env\necho 'secrets.env' >> .gitignore\ngit add .gitignore\ngit commit -m \"Untrack secrets.env\"\n",
+    "test_cases": [
+      {
+        "case_name": "Tracked secrets.env without prior .gitignore",
+        "setup_sh": "git init -b main\necho 'APP=1' > app.py\necho 'API_KEY=topsecret' > secrets.env\ngit add . && git commit -m 'Oops committed secret'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f secrets.env\ntest \"$(cat secrets.env)\" = \"API_KEY=topsecret\"\nif git ls-files --error-unmatch secrets.env >/dev/null 2>&1; then echo 'secrets.env still tracked' >&2; exit 1; fi\ngit check-ignore -q secrets.env\ntest \"$(git log -1 --format=%s)\" = \"Untrack secrets.env\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Existing .gitignore preserved when appending",
+        "setup_sh": "git init -b main\necho '*.log' > .gitignore\necho 'DB_PASS=123' > secrets.env\ngit add . && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f secrets.env\ntest \"$(cat secrets.env)\" = \"DB_PASS=123\"\ngit check-ignore -q secrets.env\ngit check-ignore -q a.log\nif git ls-files --error-unmatch secrets.env >/dev/null 2>&1; then exit 1; fi\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "App file remains tracked",
+        "setup_sh": "git init -b main\necho 'ok' > main.py\necho 'KEY=9' > secrets.env\ngit add . && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git ls-files --error-unmatch main.py .gitignore >/dev/null\ntest -f secrets.env\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "slug": "git-rename-file-preserve-history",
+    "title": "Move and Rename Tracked File Into Subdirectory",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Basics",
+      "Staging & Ignore"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Move the tracked file `legacy.py` into `src/core.py` (creating `src/` if needed) and commit the move with message `Move legacy.py to src/core.py`.",
+    "constraints_md": "- `legacy.py` must no longer exist; `src/core.py` must be tracked with identical contents and clean working tree.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo containing tracked legacy.py",
+        "output": "src/core.py tracked with exact content; legacy.py removed; rename recorded cleanly.",
+        "explanation": "git mv moves the file and stages both deletion and addition."
+      }
+    ],
+    "hints": [
+      "Run `mkdir -p src && git mv legacy.py src/core.py && git commit -m \"Move legacy.py to src/core.py\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "mkdir -p src\ngit mv legacy.py src/core.py\ngit commit -m \"Move legacy.py to src/core.py\"\n",
+    "test_cases": [
+      {
+        "case_name": "Move root file into new src/ folder",
+        "setup_sh": "git init -b main\nprintf 'def run():\\n    return 42\\n' > legacy.py\ngit add legacy.py && git commit -m 'Add legacy'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test ! -e legacy.py\ntest -f src/core.py\ntest \"$(git show HEAD:src/core.py)\" = \"$(printf 'def run():\\n    return 42')\"\ntest \"$(git log -1 --format=%s)\" = \"Move legacy.py to src/core.py\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Move when src/ already exists",
+        "setup_sh": "git init -b main\nmkdir -p src\necho 'x=1' > src/init.py\necho 'y=2' > legacy.py\ngit add . && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test ! -e legacy.py\ntest -f src/core.py\ntest -f src/init.py\ntest \"$(git show HEAD:src/core.py)\" = \"y=2\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Rename detected by git diff --find-renames",
+        "setup_sh": "git init -b main\nseq 1 20 > legacy.py\ngit add legacy.py && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git diff-tree -M --no-commit-id --name-status -r HEAD | grep -q '^R100'\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "slug": "git-create-and-switch-branch",
+    "title": "Create Feature Branch & Commit Without Touching Main",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Starting on `main`, create and switch to a new branch `feature/login`, create a file `login.py` containing `def login(): return True`, and commit it with message `Add login module`. Branch `main` must remain untouched at its original commit.",
+    "constraints_md": "- Current branch (`HEAD`) must be `feature/login`.\n- `main` must NOT contain `login.py`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repository on main with 1 initial commit",
+        "output": "HEAD on feature/login (1 commit ahead of main) tracking login.py; main unchanged.",
+        "explanation": "Branch isolation keeps main clean while developing new features."
+      }
+    ],
+    "hints": [
+      "Run `git switch -c feature/login` (or `git checkout -b feature/login`), create `login.py`, `git add`, and `git commit`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch -c feature/login\necho 'def login(): return True' > login.py\ngit add login.py\ngit commit -m \"Add login module\"\n",
+    "test_cases": [
+      {
+        "case_name": "Standard feature branch creation",
+        "setup_sh": "git init -b main\necho '# App' > README.md\ngit add README.md && git commit -m 'Initial commit'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/login\"\ntest \"$(git rev-list --count main)\" -eq 1\ntest \"$(git rev-list --count feature/login)\" -eq 2\ntest \"$(git show feature/login:login.py)\" = \"def login(): return True\"\nif git cat-file -e main:login.py 2>/dev/null; then echo 'login.py leaked onto main' >&2; exit 1; fi\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main with multiple prior commits",
+        "setup_sh": "git init -b main\necho 1 > a.txt && git add . && git commit -m 'C1'\necho 2 > b.txt && git add . && git commit -m 'C2'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/login\"\ntest \"$(git rev-list --count main)\" -eq 2\ntest \"$(git rev-list --count feature/login)\" -eq 3\ntest \"$(git log -1 --format=%s)\" = \"Add login module\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify parent of feature/login is main",
+        "setup_sh": "git init -b main\necho ok > base.txt && git add . && git commit -m 'Base'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-parse feature/login~1)\" = \"$(git rev-parse main)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "slug": "git-fast-forward-merge",
+    "title": "Fast-Forward Merge Feature Branch & Clean Up",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Branching",
+      "Merging"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/ui` is 2 commits ahead of `main` (and `main` has no new commits). Switch to `main`, perform a **fast-forward merge** of `feature/ui` into `main`, and delete the merged `feature/ui` branch.",
+    "constraints_md": "- `HEAD` must be on `main`.\n- No merge commit should be created (linear history).\n- Branch `feature/ui` must be deleted.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "feature/ui 2 commits ahead of main",
+        "output": "main fast-forwarded linearly to 3 commits; feature/ui deleted.",
+        "explanation": "git merge --ff-only guarantees no unnecessary merge commit is created."
+      }
+    ],
+    "hints": [
+      "Run `git switch main && git merge --ff-only feature/ui && git branch -d feature/ui`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch main\ngit merge --ff-only feature/ui\ngit branch -d feature/ui\n",
+    "test_cases": [
+      {
+        "case_name": "Two commits ahead on feature/ui",
+        "setup_sh": "git init -b main\necho 'base' > app.txt && git add . && git commit -m 'Base'\ngit switch -c feature/ui\necho 'btn' > ui.css && git add . && git commit -m 'Add button'\necho 'nav' >> ui.css && git add . && git commit -m 'Add navbar'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 3\ntest \"$(git rev-list --merges --count main)\" -eq 0\nif git show-ref --verify --quiet refs/heads/feature/ui; then echo 'feature/ui was not deleted' >&2; exit 1; fi\ntest -f ui.css\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Starting already on main",
+        "setup_sh": "git init -b main\necho '0' > a && git add . && git commit -m 'C0'\ngit switch -c feature/ui\necho '1' > b && git add . && git commit -m 'C1'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 2\ntest \"$(git rev-list --merges --count main)\" -eq 0\nif git show-ref --verify --quiet refs/heads/feature/ui; then exit 1; fi\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Three commits fast-forward",
+        "setup_sh": "git init -b main\necho 'x' > x && git add . && git commit -m 'C0'\ngit switch -c feature/ui\necho '1' > f1 && git add . && git commit -m 'F1'\necho '2' > f2 && git add . && git commit -m 'F2'\necho '3' > f3 && git add . && git commit -m 'F3'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 4\ntest -f f3\nif git show-ref --verify --quiet refs/heads/feature/ui; then exit 1; fi\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "slug": "git-create-annotated-tag",
+    "title": "Create Annotated Release Tag v1.0.0",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Tagging",
+      "Basics"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Create an **annotated** Git tag named `v1.0.0` pointing to `HEAD` on `main` with tag message `Release 1.0.0` (must be a real tag object, not a lightweight tag).",
+    "constraints_md": "- `git cat-file -t v1.0.0` must equal `tag` (not `commit`).",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo on main ready for v1.0.0 release",
+        "output": "Annotated tag object v1.0.0 ('Release 1.0.0') points to HEAD.",
+        "explanation": "Annotated tags store tagger metadata and release notes as full Git tag objects."
+      }
+    ],
+    "hints": [
+      "Use `git tag -a v1.0.0 -m \"Release 1.0.0\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git tag -a v1.0.0 -m \"Release 1.0.0\"\n",
+    "test_cases": [
+      {
+        "case_name": "Tag latest commit on main",
+        "setup_sh": "git init -b main\necho '1.0.0' > VERSION && git add . && git commit -m 'Prepare 1.0.0'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git cat-file -t v1.0.0)\" = \"tag\"\ntest \"$(git rev-parse v1.0.0^{commit})\" = \"$(git rev-parse HEAD)\"\ntest \"$(git for-each-ref --format='%(contents:subject)' refs/tags/v1.0.0)\" = \"Release 1.0.0\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Repo with earlier v0.9.0 tag",
+        "setup_sh": "git init -b main\necho '0.9' > VERSION && git add . && git commit -m 'v0.9'\ngit tag -a v0.9.0 -m 'Beta'\necho '1.0' > VERSION && git add . && git commit -m 'v1.0'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git cat-file -t v1.0.0)\" = \"tag\"\ntest \"$(git rev-parse v1.0.0^{commit})\" = \"$(git rev-parse HEAD)\"\ntest \"$(git cat-file -t v0.9.0)\" = \"tag\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Multi-commit main",
+        "setup_sh": "git init -b main\necho 1 > a && git add . && git commit -m 'A'\necho 2 > b && git add . && git commit -m 'B'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git cat-file -t v1.0.0)\" = \"tag\"\ntest \"$(git for-each-ref --format='%(contents:subject)' refs/tags/v1.0.0)\" = \"Release 1.0.0\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "slug": "git-delete-merged-branches",
+    "title": "Prune All Local Branches Already Merged Into Main",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Clean up local branches: delete every local branch that is already **merged into `main`** (except `main` itself), while **preserving** all unmerged branches.",
+    "constraints_md": "- Do not hardcode branch names—your commands must work regardless of branch names across test cases.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Branches: main, merged-a, merged-b, unmerged-wip",
+        "output": "Deletes merged-a and merged-b while keeping main and unmerged-wip.",
+        "explanation": "Using git for-each-ref --merged=main avoids parsing asterisk/whitespace formatting from git branch."
+      }
+    ],
+    "hints": [
+      "List merged branches with `git branch --merged main`, filter out `main`, and delete them with `git branch -d`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch main\ngit for-each-ref --merged=main --format='%(refname:short)' refs/heads/ | grep -vx 'main' | xargs -r git branch -d\n",
+    "test_cases": [
+      {
+        "case_name": "Two merged branches and one unmerged branch",
+        "setup_sh": "git init -b main\necho base > a && git add . && git commit -m 'Base'\ngit branch merged-a\ngit switch -c merged-b && echo b > b && git add . && git commit -m 'B'\ngit switch main && git merge --ff-only merged-b\ngit switch -c unmerged-wip && echo c > c && git add . && git commit -m 'WIP'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\nif git show-ref --verify --quiet refs/heads/merged-a; then echo 'merged-a still exists' >&2; exit 1; fi\nif git show-ref --verify --quiet refs/heads/merged-b; then echo 'merged-b still exists' >&2; exit 1; fi\ngit show-ref --verify --quiet refs/heads/unmerged-wip\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "All other branches unmerged -> keep all",
+        "setup_sh": "git init -b main\necho 0 > a && git add . && git commit -m 'Init'\ngit switch -c feat/x && echo 1 > x && git add . && git commit -m 'X'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git show-ref --verify --quiet refs/heads/feat/x\ngit show-ref --verify --quiet refs/heads/main\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Slash-named merged branch deleted safely",
+        "setup_sh": "git init -b main\necho 0 > a && git add . && git commit -m 'Init'\ngit branch feat/done\ngit switch -c feat/open && echo 1 > y && git add . && git commit -m 'Y'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "if git show-ref --verify --quiet refs/heads/feat/done; then exit 1; fi\ngit show-ref --verify --quiet refs/heads/feat/open\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "slug": "git-stash-and-apply-on-branch",
+    "title": "Stash Work on Main and Commit It on Feature Branch",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Stashing",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "You started editing `app.py` while accidentally on `main`. Stash your uncommitted edits, switch to the existing branch `feature/wip`, pop the stash there, and commit `app.py` on `feature/wip` with message `Save WIP changes`. Leave `main` clean and the stash list empty.",
+    "constraints_md": "- `main` must remain at its original commit with clean working tree.\n- `git stash list` must be empty.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Modified app.py on main + existing feature/wip branch",
+        "output": "Stashes edits, pops onto feature/wip, commits cleanly, and leaves main untouched.",
+        "explanation": "git stash transfers uncommitted changes cleanly across branches."
+      }
+    ],
+    "hints": [
+      "Run `git stash push && git switch feature/wip && git stash pop && git add app.py && git commit -m \"Save WIP changes\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git stash push\ngit switch feature/wip\ngit stash pop\ngit add app.py\ngit commit -m \"Save WIP changes\"\n",
+    "test_cases": [
+      {
+        "case_name": "Dirty app.py moved from main to feature/wip",
+        "setup_sh": "git init -b main\necho 'v1' > app.py && git add . && git commit -m 'Init'\ngit branch feature/wip\necho 'v2_feature' > app.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/wip\"\ntest \"$(git show feature/wip:app.py)\" = \"v2_feature\"\ntest \"$(git show main:app.py)\" = \"v1\"\ntest \"$(git log -1 --format=%s feature/wip)\" = \"Save WIP changes\"\ntest -z \"$(git stash list)\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "feature/wip already has another non-conflicting commit",
+        "setup_sh": "git init -b main\necho 'v1' > app.py && git add . && git commit -m 'Init'\ngit switch -c feature/wip\necho 'doc' > doc.md && git add . && git commit -m 'Add doc'\ngit switch main\necho 'v3_edited' > app.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/wip\"\ntest \"$(git show feature/wip:app.py)\" = \"v3_edited\"\ntest \"$(git show feature/wip:doc.md)\" = \"doc\"\ntest \"$(git show main:app.py)\" = \"v1\"\ntest -z \"$(git stash list)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify main commit count unchanged",
+        "setup_sh": "git init -b main\necho 'orig' > app.py && git add . && git commit -m 'Init'\ngit branch feature/wip\necho 'new' > app.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 1\ntest \"$(git rev-list --count feature/wip)\" -eq 2\ntest -z \"$(git stash list)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "slug": "git-inspect-commit-by-author",
+    "title": "Filter Commit History by Author",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "History & Inspection"
+    ],
+    "grade_mode": "stdout",
+    "stdout_order_sensitive": true,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Inspect the repository's commit log on `main` and print **only the commit subject lines** (one per line, newest first) authored by `Alice`.",
+    "constraints_md": "- Output only subject lines (`%s`), with no hashes or dates.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo with commits authored by Alice and Bob",
+        "output": "Fix edge case\nInit core",
+        "explanation": "Filters git log by author and formats output to commit subject only."
+      }
+    ],
+    "hints": [
+      "Use `git log --author='^Alice ' --format=%s` (or `--author='Alice'`)."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git log --author='^Alice ' --format=%s\n",
+    "test_cases": [
+      {
+        "case_name": "Mixed commits by Alice and Bob",
+        "setup_sh": "git init -b main\nGIT_AUTHOR_NAME='Alice' GIT_AUTHOR_EMAIL='alice@4son.local' bash -c 'echo 1 > a && git add . && git commit -m \"Init core\"'\nGIT_AUTHOR_NAME='Bob' GIT_AUTHOR_EMAIL='bob@4son.local' bash -c 'echo 2 > b && git add . && git commit -m \"Add tests\"'\nGIT_AUTHOR_NAME='Alice' GIT_AUTHOR_EMAIL='alice@4son.local' bash -c 'echo 3 > c && git add . && git commit -m \"Fix edge case\"'\n",
+        "stdin_data": null,
+        "expected_stdout": "Fix edge case\nInit core",
+        "verify_sh": null,
+        "is_sample": true
+      },
+      {
+        "case_name": "No commits by Alice prints nothing",
+        "setup_sh": "git init -b main\nGIT_AUTHOR_NAME='Bob' GIT_AUTHOR_EMAIL='bob@4son.local' bash -c 'echo 1 > a && git add . && git commit -m \"Only Bob\"'\n",
+        "stdin_data": null,
+        "expected_stdout": "",
+        "verify_sh": null,
+        "is_sample": true
+      },
+      {
+        "case_name": "Three commits by Alice",
+        "setup_sh": "git init -b main\nGIT_AUTHOR_NAME='Alice' GIT_AUTHOR_EMAIL='alice@4son.local' bash -c 'echo 1 > a && git add . && git commit -m \"A1\"'\nGIT_AUTHOR_NAME='Alice' GIT_AUTHOR_EMAIL='alice@4son.local' bash -c 'echo 2 > b && git add . && git commit -m \"A2\"'\nGIT_AUTHOR_NAME='Cara' GIT_AUTHOR_EMAIL='cara@4son.local' bash -c 'echo 3 > c && git add . && git commit -m \"C1\"'\nGIT_AUTHOR_NAME='Alice' GIT_AUTHOR_EMAIL='alice@4son.local' bash -c 'echo 4 > d && git add . && git commit -m \"A3\"'\n",
+        "stdin_data": null,
+        "expected_stdout": "A3\nA2\nA1",
+        "verify_sh": null,
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "slug": "git-connect-remote-and-push",
+    "title": "Configure Remote Origin & Push With Upstream Tracking",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Remotes"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "A local bare repository exists at `../origin.git` (empty). Add it as remote `origin` in the current repository and push branch `main` while configuring `origin/main` as its upstream tracking branch.",
+    "constraints_md": "- Remote `origin` URL must point to `../origin.git`.\n- `git rev-parse --abbrev-ref main@{upstream}` must equal `origin/main`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Local repo on main + empty bare remote at ../origin.git",
+        "output": "origin configured, main pushed to ../origin.git, upstream set to origin/main.",
+        "explanation": "git push -u establishes remote tracking in one command."
+      }
+    ],
+    "hints": [
+      "Run `git remote add origin ../origin.git && git push -u origin main`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git remote add origin ../origin.git\ngit push -u origin main\n",
+    "test_cases": [
+      {
+        "case_name": "Push 2-commit main to empty bare remote",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 1 > a.txt && git add . && git commit -m 'C1'\necho 2 > b.txt && git add . && git commit -m 'C2'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git remote get-url origin)\" = \"../origin.git\"\ntest \"$(git rev-parse --abbrev-ref main@{upstream})\" = \"origin/main\"\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/main)\" = \"$(git rev-parse main)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Push single commit repo",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho hi > README.md && git add . && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-parse --abbrev-ref main@{upstream})\" = \"origin/main\"\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/main)\" = \"$(git rev-parse main)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify remote tracking ref exists locally",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho ok > app.py && git add . && git commit -m 'App'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-parse refs/remotes/origin/main)\" = \"$(git rev-parse main)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "slug": "git-clean-untracked-artifacts",
+    "title": "Clean Untracked Files & Directories Without Removing Ignored Files",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting",
+      "Staging & Ignore"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The working directory is cluttered with untracked build files and untracked directories (`tmp_out/`, `junk.txt`), alongside an ignored `.env` file (listed in `.gitignore`) and tracked `app.py`. Remove all **untracked non-ignored** files and directories while keeping `.env` and tracked files intact.",
+    "constraints_md": "- Do NOT pass `-x` to `git clean`, or you will accidentally wipe `.env`!",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Tracked app.py, ignored .env, untracked junk.txt and tmp_out/",
+        "output": "Removes junk.txt and tmp_out/ while preserving .env and app.py.",
+        "explanation": "git clean -fd cleans untracked files and directories while respecting .gitignore."
+      }
+    ],
+    "hints": [
+      "Run `git clean -fd` (omitting `-x` preserves ignored files like `.env`)."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git clean -fd\n",
+    "test_cases": [
+      {
+        "case_name": "Untracked file & dir removed, ignored .env kept",
+        "setup_sh": "git init -b main\necho '.env' > .gitignore\necho 'app' > app.py\ngit add . && git commit -m 'Init'\necho 'SECRET=1' > .env\necho 'junk' > junk.txt\nmkdir -p tmp_out/nested && echo 'x' > tmp_out/nested/a.o\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test ! -e junk.txt\ntest ! -e tmp_out\ntest -f .env\ntest \"$(cat .env)\" = \"SECRET=1\"\ntest -f app.py\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Nested untracked files inside tracked directory removed",
+        "setup_sh": "git init -b main\nmkdir -p src\necho 'main' > src/main.py\necho '*.env' > .gitignore\ngit add . && git commit -m 'Init'\necho 'prod' > prod.env\necho 'temp' > src/scratch.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test ! -e src/scratch.py\ntest -f src/main.py\ntest -f prod.env\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Already clean repo stays clean",
+        "setup_sh": "git init -b main\necho '.env' > .gitignore && echo ok > a && git add . && git commit -m 'Init'\necho 'k=v' > .env\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f .env\ntest -f a\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "slug": "git-resolve-merge-conflict",
+    "title": "Resolve 3-Way Merge Conflict Combining Both Branches",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Merging",
+      "Conflict Resolution"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `main` and branch `feature/port` both edited `config.ini`:\n- `main` changed `host=127.0.0.1` to `host=0.0.0.0`\n- `feature/port` changed `port=8000` to `port=9000`\n\nMerge `feature/port` into `main`, resolve the conflict in `config.ini` so it contains **both** updates (`host=0.0.0.0` on line 1 and `port=9000` on line 2, with zero conflict markers), and complete the merge commit on `main`.",
+    "constraints_md": "- `HEAD` must be a merge commit (2 parents: old `main` and `feature/port`).\n- Working tree must be clean with no `<<<<<<<` markers.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Diverged main (host=0.0.0.0) and feature/port (port=9000) conflicting in config.ini",
+        "output": "Merge commit on main combining host=0.0.0.0 and port=9000 with clean status.",
+        "explanation": "Merges both parent commits cleanly after resolving the conflict markers."
+      }
+    ],
+    "hints": [
+      "Run `git merge feature/port || true`, write the resolved `config.ini`, `git add config.ini`, and finish with `git commit --no-edit`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch main\ngit merge feature/port || true\nprintf 'host=0.0.0.0\\nport=9000\\n' > config.ini\ngit add config.ini\ngit commit --no-edit\n",
+    "test_cases": [
+      {
+        "case_name": "Standard adjacent-line config conflict",
+        "setup_sh": "git init -b main\nprintf 'host=127.0.0.1\\nport=8000\\n' > config.ini\ngit add config.ini && git commit -m 'Base config'\ngit switch -c feature/port\nprintf 'host=127.0.0.1\\nport=9000\\n' > config.ini\ngit add config.ini && git commit -m 'Use port 9000'\ngit switch main\nprintf 'host=0.0.0.0\\nport=8000\\n' > config.ini\ngit add config.ini && git commit -m 'Bind 0.0.0.0'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --parents -n 1 HEAD | wc -w)\" -eq 3\ntest \"$(cat config.ini)\" = \"$(printf 'host=0.0.0.0\\nport=9000')\"\nif grep -q '<<<<<<<' config.ini; then echo 'conflict markers remain' >&2; exit 1; fi\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Extra untouched file on feature branch preserved",
+        "setup_sh": "git init -b main\nprintf 'host=127.0.0.1\\nport=8000\\n' > config.ini\ngit add . && git commit -m 'Base'\ngit switch -c feature/port\nprintf 'host=127.0.0.1\\nport=9000\\n' > config.ini\necho 'ready' > health.txt\ngit add . && git commit -m 'Port and health'\ngit switch main\nprintf 'host=0.0.0.0\\nport=8000\\n' > config.ini\ngit add . && git commit -m 'Host'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --parents -n 1 HEAD | wc -w)\" -eq 3\ntest \"$(cat config.ini)\" = \"$(printf 'host=0.0.0.0\\nport=9000')\"\ntest \"$(cat health.txt)\" = \"ready\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Starting from feature/port requires switching to main first",
+        "setup_sh": "git init -b main\nprintf 'host=127.0.0.1\\nport=8000\\n' > config.ini\ngit add . && git commit -m 'Base'\ngit switch -c feature/port\nprintf 'host=127.0.0.1\\nport=9000\\n' > config.ini\ngit add . && git commit -m 'Port'\ngit switch main\nprintf 'host=0.0.0.0\\nport=8000\\n' > config.ini\ngit add . && git commit -m 'Host'\ngit switch feature/port\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --parents -n 1 HEAD | wc -w)\" -eq 3\ntest \"$(cat config.ini)\" = \"$(printf 'host=0.0.0.0\\nport=9000')\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "slug": "git-cherry-pick-hotfix",
+    "title": "Cherry-Pick Single Bugfix Commit Onto Main",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Cherry-Pick",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/payments` has multiple experimental commits, including one standalone bugfix commit whose subject is `Fix null pointer crash`. Apply **only** that bugfix commit onto `main` using `git cherry-pick`, without bringing in the other experimental files from `feature/payments`.",
+    "constraints_md": "- Do not hardcode the commit SHA (find it dynamically via `git log --grep`).\n- `main` must advance by exactly 1 commit.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "feature/payments with 3 commits (only middle one is 'Fix null pointer crash')",
+        "output": "main gains only 'Fix null pointer crash' and fix.py; exp1.py and exp2.py stay off main.",
+        "explanation": "git cherry-pick replays a single commit's diff onto the current branch."
+      }
+    ],
+    "hints": [
+      "Find the commit hash via `sha=$(git log feature/payments --grep='Fix null pointer crash' -n 1 --format=%H)` and run `git cherry-pick \"$sha\"` on `main`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch main\nsha=$(git log feature/payments --grep='Fix null pointer crash' -n 1 --format=%H)\ngit cherry-pick \"$sha\"\n",
+    "test_cases": [
+      {
+        "case_name": "Pick middle commit from 3-commit feature branch",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Base'\ngit switch -c feature/payments\necho 'wip1' > exp1.py && git add . && git commit -m 'WIP stripe'\necho 'safe_fix' > fix.py && git add . && git commit -m 'Fix null pointer crash'\necho 'wip2' > exp2.py && git add . && git commit -m 'WIP refund'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 2\ntest \"$(git log -1 --format=%s main)\" = \"Fix null pointer crash\"\ntest \"$(cat fix.py)\" = \"safe_fix\"\ntest ! -e exp1.py\ntest ! -e exp2.py\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Bugfix is the last commit on feature branch",
+        "setup_sh": "git init -b main\necho '0' > app.py && git add . && git commit -m 'Init'\ngit switch -c feature/payments\necho 'draft' > draft.py && git add . && git commit -m 'Draft billing'\necho 'patched' > patch.py && git add . && git commit -m 'Fix null pointer crash'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 2\ntest \"$(cat patch.py)\" = \"patched\"\ntest ! -e draft.py\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main has progressed before cherry-pick",
+        "setup_sh": "git init -b main\necho '0' > app.py && git add . && git commit -m 'Init'\ngit switch -c feature/payments\necho 'no' > wip.py && git add . && git commit -m 'WIP'\necho 'ok' > hotfix.py && git add . && git commit -m 'Fix null pointer crash'\ngit switch main\necho 'docs' > docs.md && git add . && git commit -m 'Add docs'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest -f docs.md\ntest -f hotfix.py\ntest ! -e wip.py\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 18,
+    "slug": "git-revert-bad-commit",
+    "title": "Safely Revert a Pushed Bad Commit Without Rewriting History",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "A faulty commit with subject `Break auth middleware` was already pushed to `main`, followed by another valid commit `Update README`. Undo **only** the changes from `Break auth middleware` using `git revert` so existing commit history is preserved (do NOT use `git reset` or `git rebase`).",
+    "constraints_md": "- All prior commits must remain ancestors of `HEAD`.\n- `auth.py` must be restored to its state before `Break auth middleware`, while `README.md` keeps its newer update.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "main: Init -> 'Break auth middleware' -> 'Update README'",
+        "output": "4th commit reverts auth.py to 'auth_ok=True' while keeping README.md ('v2') and full history.",
+        "explanation": "git revert creates an inverse commit safe for shared branches."
+      }
+    ],
+    "hints": [
+      "Locate the bad commit dynamically with `git log --grep='Break auth middleware' -n 1 --format=%H` and run `git revert --no-edit \"$sha\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "sha=$(git log main --grep='Break auth middleware' -n 1 --format=%H)\ngit revert --no-edit \"$sha\"\n",
+    "test_cases": [
+      {
+        "case_name": "Revert non-tip commit while preserving later README commit",
+        "setup_sh": "git init -b main\necho 'auth_ok=True' > auth.py && echo 'v1' > README.md && git add . && git commit -m 'Init'\necho 'auth_ok=BROKEN' > auth.py && git add auth.py && git commit -m 'Break auth middleware'\necho 'v2' > README.md && git add README.md && git commit -m 'Update README'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 4\ntest \"$(cat auth.py)\" = \"auth_ok=True\"\ntest \"$(cat README.md)\" = \"v2\"\ngit log --format=%s | grep -qx 'Break auth middleware'\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Revert commit that added an unwanted file",
+        "setup_sh": "git init -b main\necho 'ok' > app.py && git add . && git commit -m 'Init'\necho 'bad' > buggy.py && git add . && git commit -m 'Break auth middleware'\necho 'docs' > README.md && git add . && git commit -m 'Update README'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 4\ntest ! -e buggy.py\ntest -f README.md\ngit log --format=%s | grep -qx 'Break auth middleware'\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Revert tip commit directly",
+        "setup_sh": "git init -b main\necho 'good' > auth.py && git add . && git commit -m 'Init'\necho 'bad' > auth.py && git add . && git commit -m 'Break auth middleware'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(cat auth.py)\" = \"good\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 19,
+    "slug": "git-soft-reset-squash-commits",
+    "title": "Squash Last 3 WIP Commits Into One Clean Commit",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting",
+      "History & Inspection"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/api` has 3 messy WIP commits stacked on top of `main`. Squash those 3 commits into a **single** commit on `feature/api` with message `Implement API endpoints` while keeping all file changes intact.",
+    "constraints_md": "- `feature/api` must be exactly 1 commit ahead of `main`.\n- All files from the 3 WIP commits must remain present with their final contents.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "feature/api has 3 WIP commits ahead of main",
+        "output": "feature/api is 1 commit ('Implement API endpoints') ahead of main with all changes intact.",
+        "explanation": "git reset --soft moves HEAD back while keeping all changes staged for one clean commit."
+      }
+    ],
+    "hints": [
+      "Use `git reset --soft HEAD~3 && git commit -m \"Implement API endpoints\"` (or `git reset --soft main`)."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch feature/api\ngit reset --soft HEAD~3\ngit commit -m \"Implement API endpoints\"\n",
+    "test_cases": [
+      {
+        "case_name": "3 WIP commits squashed to 1",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Initial'\ngit switch -c feature/api\necho 'r1' > routes.py && git add . && git commit -m 'wip 1'\necho 'r2' >> routes.py && git add . && git commit -m 'wip 2'\necho 'schema' > schema.py && git add . && git commit -m 'wip 3'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/api\"\ntest \"$(git rev-list --count main..feature/api)\" -eq 1\ntest \"$(git log -1 --format=%s feature/api)\" = \"Implement API endpoints\"\ntest \"$(cat routes.py)\" = \"$(printf 'r1\\nr2')\"\ntest \"$(cat schema.py)\" = \"schema\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main has 2 base commits + 3 WIP commits on feature/api",
+        "setup_sh": "git init -b main\necho 1 > a && git add . && git commit -m 'M1'\necho 2 > b && git add . && git commit -m 'M2'\ngit switch -c feature/api\necho 'x' > x && git add . && git commit -m 'w1'\necho 'y' > y && git add . && git commit -m 'w2'\necho 'z' > z && git add . && git commit -m 'w3'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main..feature/api)\" -eq 1\ntest \"$(git rev-list --count feature/api)\" -eq 3\ntest -f x\ntest -f y\ntest -f z\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Squash preserves deleted file in WIP",
+        "setup_sh": "git init -b main\necho 'old' > old.txt && git add . && git commit -m 'Base'\ngit switch -c feature/api\necho '1' > api.py && git add . && git commit -m 'w1'\ngit rm old.txt && git commit -m 'w2'\necho '2' >> api.py && git add . && git commit -m 'w3'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main..feature/api)\" -eq 1\ntest ! -e old.txt\ntest \"$(cat api.py)\" = \"$(printf '1\\n2')\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "slug": "git-mixed-reset-split-commit",
+    "title": "Split One Combined Commit Into Two Atomic Commits",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting",
+      "Staging & Ignore"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The latest commit on `main` (`Mixed changes`) bundled two unrelated files: `auth.py` and `ui.py`. Undo that commit while keeping the files in the working tree (`git reset --mixed HEAD~1`), then commit `auth.py` first with message `Add auth` and `ui.py` second with message `Add ui`.",
+    "constraints_md": "- The commit `Add auth` must touch ONLY `auth.py`.\n- The commit `Add ui` must touch ONLY `ui.py` and sit on top of `Add auth`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "main: Base -> 'Mixed changes' (touching auth.py and ui.py)",
+        "output": "main: Base -> 'Add auth' (auth.py only) -> 'Add ui' (ui.py only).",
+        "explanation": "Mixed reset uncommits and unstages changes so they can be re-committed atomically."
+      }
+    ],
+    "hints": [
+      "Run `git reset HEAD~1`, then `git add auth.py && git commit -m \"Add auth\"`, then `git add ui.py && git commit -m \"Add ui\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git reset --mixed HEAD~1\ngit add auth.py\ngit commit -m \"Add auth\"\ngit add ui.py\ngit commit -m \"Add ui\"\n",
+    "test_cases": [
+      {
+        "case_name": "Split newly added auth.py and ui.py",
+        "setup_sh": "git init -b main\necho 'base' > README.md && git add . && git commit -m 'Base'\necho 'auth_v1' > auth.py\necho 'ui_v1' > ui.py\ngit add . && git commit -m 'Mixed changes'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(git log -1 --format=%s HEAD)\" = \"Add ui\"\ntest \"$(git log -1 --format=%s HEAD~1)\" = \"Add auth\"\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD)\" = \"ui.py\"\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD~1)\" = \"auth.py\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Split modifications to already-tracked auth.py and ui.py",
+        "setup_sh": "git init -b main\necho 'a0' > auth.py && echo 'u0' > ui.py && git add . && git commit -m 'Init'\necho 'a1' > auth.py && echo 'u1' > ui.py && git add . && git commit -m 'Mixed changes'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD)\" = \"ui.py\"\ntest \"$(git diff-tree --no-commit-id --name-only -r HEAD~1)\" = \"auth.py\"\ntest \"$(git show HEAD:auth.py)\" = \"a1\"\ntest \"$(git show HEAD:ui.py)\" = \"u1\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify earlier history untouched",
+        "setup_sh": "git init -b main\necho 0 > x && git add . && git commit -m 'C0'\necho 1 > y && git add . && git commit -m 'C1'\necho a > auth.py && echo u > ui.py && git add . && git commit -m 'Mixed changes'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 4\ntest \"$(git log -1 --format=%s HEAD~2)\" = \"C1\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "slug": "git-linear-rebase-onto-main",
+    "title": "Rebase Feature Branch Linearly Onto Main",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Rebasing",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branches `main` and `feature/search` have diverged with non-conflicting commits. Rebase `feature/search` on top of the latest `main` so history is **strictly linear** (zero merge commits), then fast-forward `main` to `feature/search`.",
+    "constraints_md": "- `HEAD` must be on `main`.\n- `git rev-list --merges --count main` must equal `0`.\n- All files from both `main` and `feature/search` must be present on `main`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Diverged main and feature/search branches",
+        "output": "Linear 4-commit history on main containing both branches' commits with 0 merge commits.",
+        "explanation": "Rebasing replays feature commits on top of main before fast-forwarding main."
+      }
+    ],
+    "hints": [
+      "Run `git switch feature/search && git rebase main && git switch main && git merge --ff-only feature/search`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch feature/search\ngit rebase main\ngit switch main\ngit merge --ff-only feature/search\n",
+    "test_cases": [
+      {
+        "case_name": "Diverged main (2) and feature/search (2) -> 4 linear commits",
+        "setup_sh": "git init -b main\necho 'base' > base.txt && git add . && git commit -m 'Base'\ngit switch -c feature/search\necho 's1' > search.py && git add . && git commit -m 'Add search'\necho 's2' >> search.py && git add . && git commit -m 'Optimize search'\ngit switch main\necho 'm1' > main_fix.txt && git add . && git commit -m 'Main update'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 4\ntest \"$(git rev-list --merges --count main)\" -eq 0\ntest \"$(git rev-parse main)\" = \"$(git rev-parse feature/search)\"\ntest -f search.py\ntest -f main_fix.txt\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Single commit each side -> 3 linear commits",
+        "setup_sh": "git init -b main\necho 0 > a && git add . && git commit -m 'C0'\ngit switch -c feature/search\necho 1 > s && git add . && git commit -m 'S1'\ngit switch main\necho 2 > m && git add . && git commit -m 'M1'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 3\ntest \"$(git rev-list --merges --count main)\" -eq 0\ntest -f s\ntest -f m\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Starting on feature/search",
+        "setup_sh": "git init -b main\necho 0 > a && git add . && git commit -m 'C0'\ngit switch -c feature/search\necho 1 > s && git add . && git commit -m 'S1'\ngit switch main\necho 2 > m && git add . && git commit -m 'M1'\ngit switch feature/search\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --merges --count main)\" -eq 0\ntest \"$(git rev-list --count main)\" -eq 3\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "slug": "git-rebase-resolve-conflict",
+    "title": "Resolve Conflict Mid-Rebase and Continue Cleanly",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Rebasing",
+      "Conflict Resolution"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/v2` diverged from `main` and both branches edited `version.txt` (`main` set `version=2.0`, `feature/v2` set `version=2.1`). Rebase `feature/v2` onto `main`, resolve the conflict in `version.txt` to keep `version=2.1`, and complete the rebase (`git rebase --continue`) cleanly.",
+    "constraints_md": "- `HEAD` must be on `feature/v2` with zero merge commits.\n- Rebase must finish completely (no `.git/rebase-merge` directory left behind).\n- `version.txt` must contain `version=2.1`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "main (version=2.0 + CHANGELOG.md) vs feature/v2 (version=2.1)",
+        "output": "feature/v2 cleanly rebased onto main with version=2.1 and CHANGELOG.md intact.",
+        "explanation": "Resolving the file, staging it, and running GIT_EDITOR=true git rebase --continue completes the rebase non-interactively."
+      }
+    ],
+    "hints": [
+      "Run `git switch feature/v2`, `git rebase main || true`, write `version=2.1` to `version.txt`, `git add version.txt`, and `GIT_EDITOR=true git rebase --continue`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch feature/v2\ngit rebase main || true\necho 'version=2.1' > version.txt\ngit add version.txt\nGIT_EDITOR=true git rebase --continue\n",
+    "test_cases": [
+      {
+        "case_name": "Single conflicting commit on feature/v2",
+        "setup_sh": "git init -b main\necho 'version=1.0' > version.txt && git add . && git commit -m 'Init 1.0'\ngit switch -c feature/v2\necho 'version=2.1' > version.txt && git add . && git commit -m 'Bump to 2.1'\ngit switch main\necho 'version=2.0' > version.txt && echo 'notes' > CHANGELOG.md && git add . && git commit -m 'Release 2.0'\ngit switch feature/v2\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/v2\"\ntest ! -d .git/rebase-merge\ntest ! -d .git/rebase-apply\ntest \"$(git rev-list --count feature/v2)\" -eq 3\ntest \"$(git rev-list --merges --count feature/v2)\" -eq 0\ntest \"$(cat version.txt)\" = \"version=2.1\"\ntest -f CHANGELOG.md\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Second non-conflicting commit follows conflicting commit on feature/v2",
+        "setup_sh": "git init -b main\necho 'version=1.0' > version.txt && git add . && git commit -m 'Init'\ngit switch -c feature/v2\necho 'version=2.1' > version.txt && git add . && git commit -m 'Bump 2.1'\necho 'feat' > feat.py && git add . && git commit -m 'Add feat'\ngit switch main\necho 'version=2.0' > version.txt && git add . && git commit -m 'Bump 2.0'\ngit switch feature/v2\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/v2\"\ntest ! -d .git/rebase-merge\ntest \"$(git rev-list --count feature/v2)\" -eq 4\ntest \"$(cat version.txt)\" = \"version=2.1\"\ntest \"$(cat feat.py)\" = \"feat\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify main is ancestor of feature/v2",
+        "setup_sh": "git init -b main\necho 'version=1.0' > version.txt && git add . && git commit -m 'Init'\ngit switch -c feature/v2\necho 'version=2.1' > version.txt && git add . && git commit -m '2.1'\ngit switch main\necho 'version=2.0' > version.txt && git add . && git commit -m '2.0'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git merge-base --is-ancestor main feature/v2\ntest \"$(cat version.txt)\" = \"version=2.1\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 23,
+    "slug": "git-stash-untracked-and-named",
+    "title": "Stash Tracked Edits and Untracked Files With a Label",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Stashing"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The working directory contains modified tracked file `app.py` **and** a brand-new untracked file `draft.txt`. Save **both** into a single stash entry with message `wip-draft` so the working tree becomes completely clean (`draft.txt` must no longer be in the working tree, but must be recoverable from `stash@{0}`).",
+    "constraints_md": "- Working tree must be completely clean (`git status --porcelain` empty).\n- `git stash list` must contain 1 entry whose message includes `wip-draft`.\n- `draft.txt` must be stored inside `stash@{0}^3` (the untracked files parent of the stash commit).",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Modified app.py + untracked draft.txt on main",
+        "output": "Working tree clean; stash@{0} ('wip-draft') holds both app.py edits and untracked draft.txt.",
+        "explanation": "Plain git stash ignores untracked files unless -u (--include-untracked) is specified."
+      }
+    ],
+    "hints": [
+      "Run `git stash push -u -m \"wip-draft\"` (`-u` / `--include-untracked` includes untracked files)."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git stash push -u -m \"wip-draft\"\n",
+    "test_cases": [
+      {
+        "case_name": "Tracked app.py + untracked draft.txt stashed together",
+        "setup_sh": "git init -b main\necho 'v1' > app.py && git add . && git commit -m 'Init'\necho 'v2' > app.py\necho 'rough notes' > draft.txt\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -z \"$(git status --porcelain)\"\ntest ! -e draft.txt\ntest \"$(cat app.py)\" = \"v1\"\ntest \"$(git stash list | wc -l)\" -eq 1\ngit stash list | grep -q 'wip-draft'\ntest \"$(git show stash@{0}^3:draft.txt)\" = \"rough notes\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Multiple untracked files stashed",
+        "setup_sh": "git init -b main\necho 'a' > app.py && git add . && git commit -m 'Init'\necho 'b' > app.py\necho '1' > draft.txt\necho '2' > extra.txt\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -z \"$(git status --porcelain)\"\ntest ! -e draft.txt\ntest ! -e extra.txt\ngit stash list | grep -q 'wip-draft'\ntest \"$(git show stash@{0}^3:draft.txt)\" = \"1\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Ignored file stays untouched while untracked file is stashed",
+        "setup_sh": "git init -b main\necho '*.log' > .gitignore && echo 'a' > app.py && git add . && git commit -m 'Init'\necho 'b' > app.py\necho 'u' > draft.txt\necho 'ign' > keep.log\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -z \"$(git status --porcelain)\"\ntest ! -e draft.txt\ntest -f keep.log\ntest \"$(git show stash@{0}^3:draft.txt)\" = \"u\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 24,
+    "slug": "git-pull-rebase-diverged-remote",
+    "title": "Sync Diverged Branch With Bare Remote via Pull --rebase",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Remotes",
+      "Rebasing"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Both your local `main` and remote `origin` (`../origin.git`) have new non-conflicting commits since the last sync, so a plain `git push` is rejected. Pull remote changes using **rebase** (`git pull --rebase origin main`) to keep history linear, then push your updated `main` back to `origin`.",
+    "constraints_md": "- `main` and `../origin.git` `refs/heads/main` must point to the exact same commit.\n- Zero merge commits (`git rev-list --merges --count main == 0`).",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Local main ('Local feature') diverged from ../origin.git ('Remote feature')",
+        "output": "Linear 3-commit history pushed to ../origin.git with both remote.txt and local.txt.",
+        "explanation": "git pull --rebase replays local commits onto origin/main without creating a merge bubble."
+      }
+    ],
+    "hints": [
+      "Run `git pull --rebase origin main && git push origin main`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git pull --rebase origin main\ngit push origin main\n",
+    "test_cases": [
+      {
+        "case_name": "1 remote commit and 1 local commit diverged",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho base > base.txt && git add . && git commit -m 'Base'\ngit remote add origin ../origin.git\ngit push -u origin main\ngit clone ../origin.git ../teammate\n(cd ../teammate && echo remote_feat > remote.txt && git add . && git commit -m 'Remote feature' && git push origin main)\nrm -rf ../teammate\necho local_feat > local.txt && git add . && git commit -m 'Local feature'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(git rev-list --merges --count main)\" -eq 0\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/main)\" = \"$(git rev-parse main)\"\ntest -f remote.txt\ntest -f local.txt\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "2 remote commits and 2 local commits",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 0 > a && git add . && git commit -m 'C0'\ngit remote add origin ../origin.git && git push -u origin main\ngit clone ../origin.git ../tm\n(cd ../tm && echo r1 > r1 && git add . && git commit -m 'R1' && echo r2 > r2 && git add . && git commit -m 'R2' && git push origin main)\nrm -rf ../tm\necho l1 > l1 && git add . && git commit -m 'L1'\necho l2 > l2 && git add . && git commit -m 'L2'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 5\ntest \"$(git rev-list --merges --count main)\" -eq 0\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/main)\" = \"$(git rev-parse main)\"\ntest -f r2\ntest -f l2\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Local commit sits on top of remote commit",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 0 > base && git add . && git commit -m 'Base'\ngit remote add origin ../origin.git && git push -u origin main\ngit clone ../origin.git ../tm\n(cd ../tm && echo r > r && git add . && git commit -m 'Remote' && git push origin main)\nrm -rf ../tm\necho l > l && git add . && git commit -m 'Local'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git log -1 --format=%s main)\" = \"Local\"\ntest \"$(git log -1 --format=%s main~1)\" = \"Remote\"\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/main)\" = \"$(git rev-parse main)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 25,
+    "slug": "git-fetch-prune-stale-remotes",
+    "title": "Fetch & Prune Stale Remote-Tracking Branches",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Remotes",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Someone deleted branch `old-feature` on the remote `origin` (`../origin.git`) and pushed a new commit to `origin/main`, but your local repo still has a stale `origin/old-feature` tracking ref and an outdated `main`. Fetch from `origin` with **pruning** so stale remote-tracking refs disappear, and fast-forward local `main` to `origin/main`.",
+    "constraints_md": "- `refs/remotes/origin/old-feature` must no longer exist.\n- Local `main` must match `origin/main`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Local repo with stale origin/old-feature and 1 commit behind origin/main",
+        "output": "origin/old-feature pruned and local main fast-forwarded to origin/main.",
+        "explanation": "git fetch --prune removes remote-tracking refs that were deleted on the remote."
+      }
+    ],
+    "hints": [
+      "Run `git fetch --prune origin && git switch main && git merge --ff-only origin/main`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git fetch --prune origin\ngit switch main\ngit merge --ff-only origin/main\n",
+    "test_cases": [
+      {
+        "case_name": "Prune stale origin/old-feature and fast-forward main",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 1 > a && git add . && git commit -m 'C1'\ngit remote add origin ../origin.git && git push -u origin main\ngit switch -c old-feature && echo old > old && git add . && git commit -m 'Old' && git push -u origin old-feature\ngit switch main\ngit --git-dir=../origin.git branch -D old-feature\ngit clone ../origin.git ../tm\n(cd ../tm && echo 2 > b && git add . && git commit -m 'C2' && git push origin main)\nrm -rf ../tm\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "if git show-ref --verify --quiet refs/remotes/origin/old-feature; then echo 'stale remote ref still exists' >&2; exit 1; fi\ntest \"$(git rev-parse main)\" = \"$(git rev-parse origin/main)\"\ntest \"$(git rev-list --count main)\" -eq 2\ntest -f b\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Multiple stale branches pruned while active remote branch kept",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 1 > a && git add . && git commit -m 'C1'\ngit remote add origin ../origin.git && git push -u origin main\ngit switch -c old-feature && git push -u origin old-feature\ngit switch -c keep-feature && echo k > k && git add . && git commit -m 'K' && git push -u origin keep-feature\ngit switch main\ngit --git-dir=../origin.git branch -D old-feature\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "if git show-ref --verify --quiet refs/remotes/origin/old-feature; then exit 1; fi\ngit show-ref --verify --quiet refs/remotes/origin/keep-feature\ntest \"$(git rev-parse main)\" = \"$(git rev-parse origin/main)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "No new commits on main, only prune needed",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 1 > a && git add . && git commit -m 'C1'\ngit remote add origin ../origin.git && git push -u origin main\ngit switch -c old-feature && git push -u origin old-feature\ngit switch main\ngit --git-dir=../origin.git branch -D old-feature\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "if git show-ref --verify --quiet refs/remotes/origin/old-feature; then exit 1; fi\ntest \"$(git rev-parse main)\" = \"$(git rev-parse origin/main)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 26,
+    "slug": "git-find-commit-introducing-string",
+    "title": "Pickaxe Search: Find Commit That Added calculate_tax",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "History & Inspection"
+    ],
+    "grade_mode": "stdout",
+    "stdout_order_sensitive": true,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Search the repository's history using Git's pickaxe (`git log -S`) to find the **single commit that first introduced** the string `calculate_tax`, and print **only that commit's subject line** to stdout.",
+    "constraints_md": "- Ignore later commits that merely edited other lines in the same file.\n- Print only the commit subject (`%s`).",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "4-commit repo where calculate_tax was added in commit 2",
+        "output": "Add tax calculation helper",
+        "explanation": "git log -S locates commits that changed the occurrence count of a string."
+      }
+    ],
+    "hints": [
+      "Use `git log -S 'calculate_tax' --diff-filter=AM --reverse --format=%s | head -n 1` (or `git log -S 'calculate_tax' --reverse --format=%s | head -n 1`)."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git log -S 'calculate_tax' --reverse --format=%s | head -n 1\n",
+    "test_cases": [
+      {
+        "case_name": "Function added in commit 2 and touched in commit 4",
+        "setup_sh": "git init -b main\necho 'def init(): pass' > billing.py && git add . && git commit -m 'Init billing'\nprintf 'def init(): pass\\ndef calculate_tax(x): return x * 0.1\\n' > billing.py && git add . && git commit -m 'Add tax calculation helper'\necho 'docs' > README.md && git add . && git commit -m 'Add README'\nprintf 'def init(): pass\\ndef calculate_tax(x): return x * 0.1\\ndef discount(x): return x\\n' > billing.py && git add . && git commit -m 'Add discount helper'\n",
+        "stdin_data": null,
+        "expected_stdout": "Add tax calculation helper",
+        "verify_sh": null,
+        "is_sample": true
+      },
+      {
+        "case_name": "Function introduced and later removed -> still finds introduction commit",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Base'\necho 'def calculate_tax(): return 0' > tax.py && git add . && git commit -m 'Implement VAT module'\ngit rm tax.py && git commit -m 'Drop old VAT module'\n",
+        "stdin_data": null,
+        "expected_stdout": "Implement VAT module",
+        "verify_sh": null,
+        "is_sample": true
+      },
+      {
+        "case_name": "Introduced in nested directory",
+        "setup_sh": "git init -b main\nmkdir -p pkg/fin\necho 'x=1' > pkg/fin/a.py && git add . && git commit -m 'Scaffold'\necho 'calculate_tax = lambda v: v*0.2' > pkg/fin/b.py && git add . && git commit -m 'Wire finance formulas'\n",
+        "stdin_data": null,
+        "expected_stdout": "Wire finance formulas",
+        "verify_sh": null,
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 27,
+    "slug": "git-export-and-apply-patch",
+    "title": "Export Commit as Patch & Apply With git am",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Patching & Diffs",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `experiment` has 1 commit ahead of `main` authored by `Patch Author <patch@4son.local>`. Export that commit using `git format-patch`, switch to `main`, apply it using `git am` (preserving the original author name and commit message), and remove any `.patch` files left in the working directory.",
+    "constraints_md": "- `HEAD` on `main` must preserve author `Patch Author` and the original subject.\n- Working tree must be completely clean (no leftover `*.patch` files).",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Branch experiment has 1 commit by 'Patch Author' not yet on main",
+        "output": "main receives commit via git am with original author metadata and clean workspace.",
+        "explanation": "format-patch + git am is the standard email/offline patch workflow used by Linux and Git."
+      }
+    ],
+    "hints": [
+      "Run `git format-patch -1 experiment -o ../ && git switch main && git am ../*.patch && rm -f ../*.patch`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git format-patch -1 experiment -o ..\ngit switch main\ngit am ../*.patch\nrm -f ../*.patch\n",
+    "test_cases": [
+      {
+        "case_name": "Apply single patch preserving external author",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Base'\ngit switch -c experiment\nGIT_AUTHOR_NAME='Patch Author' GIT_AUTHOR_EMAIL='patch@4son.local' bash -c 'echo patched > patch_feat.py && git add . && git commit -m \"Add mailbox patch feature\"'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --count main)\" -eq 2\ntest \"$(git log -1 --format=%an main)\" = \"Patch Author\"\ntest \"$(git log -1 --format=%s main)\" = \"Add mailbox patch feature\"\ntest \"$(cat patch_feat.py)\" = \"patched\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main has diverged slightly before git am",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Base'\ngit switch -c experiment\nGIT_AUTHOR_NAME='Patch Author' GIT_AUTHOR_EMAIL='patch@4son.local' bash -c 'echo ok > extra.txt && git add . && git commit -m \"Contribute extra\"'\ngit switch main\necho 'doc' > doc.md && git add . && git commit -m 'Docs'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(git log -1 --format=%an main)\" = \"Patch Author\"\ntest \"$(git log -1 --format=%s main)\" = \"Contribute extra\"\ntest -f extra.txt\ntest -f doc.md\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "No leftover patch files in workdir",
+        "setup_sh": "git init -b main\necho '0' > a && git add . && git commit -m 'C0'\ngit switch -c experiment\nGIT_AUTHOR_NAME='Patch Author' GIT_AUTHOR_EMAIL='patch@4son.local' bash -c 'echo 1 > b && git add . && git commit -m \"P1\"'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git log -1 --format=%an main)\" = \"Patch Author\"\ntest -z \"$(find . -maxdepth 1 -name '*.patch')\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 28,
+    "slug": "git-extract-file-from-older-commit",
+    "title": "Restore Single File From Historical Tag v0.9",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Undoing & Rewriting",
+      "Tagging"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The file `config/legacy.json` was deleted or overwritten in recent commits on `main`, but the clean version still exists at tag `v0.9`. Restore **only** `config/legacy.json` from tag `v0.9` without touching any newer files on `main`, and commit it with message `Restore legacy config`.",
+    "constraints_md": "- Newer files committed after `v0.9` must stay completely intact.\n- `config/legacy.json` must match `v0.9:config/legacy.json` byte-for-byte.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Tag v0.9 has config/legacy.json; HEAD deleted it and updated app.py",
+        "output": "Restores config/legacy.json from v0.9 in a new commit while keeping app.py at v2.",
+        "explanation": "git restore --source=<ref> pulls a single path from history without checking out the whole tree."
+      }
+    ],
+    "hints": [
+      "Use `git restore --source=v0.9 --staged --worktree -- config/legacy.json && git commit -m \"Restore legacy config\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git restore --source=v0.9 --staged --worktree -- config/legacy.json\ngit commit -m \"Restore legacy config\"\n",
+    "test_cases": [
+      {
+        "case_name": "Restore deleted config/legacy.json from tag v0.9",
+        "setup_sh": "git init -b main\nmkdir -p config\necho '{\"mode\":\"legacy\"}' > config/legacy.json\necho 'v1' > app.py\ngit add . && git commit -m 'v0.9 release'\ngit tag v0.9\ngit rm config/legacy.json\necho 'v2' > app.py && git add app.py && git commit -m 'v1.0 cleanup'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git log -1 --format=%s main)\" = \"Restore legacy config\"\ntest \"$(cat config/legacy.json)\" = '{\"mode\":\"legacy\"}'\ntest \"$(cat app.py)\" = \"v2\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Restore overwritten config/legacy.json",
+        "setup_sh": "git init -b main\nmkdir -p config\necho '{\"ok\":true}' > config/legacy.json && git add . && git commit -m 'Base'\ngit tag v0.9\necho '{\"ok\":false}' > config/legacy.json && echo 'new' > new.txt && git add . && git commit -m 'Overwrite'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(cat config/legacy.json)\" = '{\"ok\":true}'\ntest \"$(cat new.txt)\" = \"new\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify commit count advanced by 1",
+        "setup_sh": "git init -b main\nmkdir -p config\necho 'A' > config/legacy.json && git add . && git commit -m 'Init'\ngit tag v0.9\ngit rm config/legacy.json && git commit -m 'Del'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(cat config/legacy.json)\" = \"A\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 29,
+    "slug": "git-no-ff-merge-feature",
+    "title": "Merge Feature Branch Preserving Merge Bubble (--no-ff)",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Merging",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/billing` is cleanly ahead of `main` (so Git would normally fast-forward). Switch to `main` and merge `feature/billing` using `--no-ff` so a **true 2-parent merge commit** is recorded with commit message `Merge feature/billing`.",
+    "constraints_md": "- `HEAD` on `main` must have **exactly 2 parents** (first parent = previous `main`, second parent = `feature/billing`).",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "feature/billing 2 commits ahead of main (fast-forwardable)",
+        "output": "main has a 2-parent merge commit ('Merge feature/billing') preserving the feature branch topology.",
+        "explanation": "Teams use --no-ff to preserve clear feature boundaries in git log --first-parent."
+      }
+    ],
+    "hints": [
+      "Run `git switch main && git merge --no-ff feature/billing -m \"Merge feature/billing\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch main\ngit merge --no-ff feature/billing -m \"Merge feature/billing\"\n",
+    "test_cases": [
+      {
+        "case_name": "2 commits on feature/billing merged with --no-ff",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Base'\ngit switch -c feature/billing\necho 'inv' > invoice.py && git add . && git commit -m 'Add invoices'\necho 'pay' > pay.py && git add . && git commit -m 'Add payments'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --parents -n 1 main | wc -w)\" -eq 3\ntest \"$(git log -1 --format=%s main)\" = \"Merge feature/billing\"\ntest \"$(git rev-parse main^2)\" = \"$(git rev-parse feature/billing)\"\ntest -f invoice.py\ntest -f pay.py\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Starting on feature/billing",
+        "setup_sh": "git init -b main\necho 0 > a && git add . && git commit -m 'C0'\ngit switch -c feature/billing\necho 1 > b && git add . && git commit -m 'B1'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-list --parents -n 1 main | wc -w)\" -eq 3\ntest \"$(git rev-parse main^2)\" = \"$(git rev-parse feature/billing)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Merge commit count equals 1",
+        "setup_sh": "git init -b main\necho x > x && git add . && git commit -m 'Init'\ngit switch -c feature/billing && echo y > y && git add . && git commit -m 'Y' && git switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --merges --count main)\" -eq 1\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 30,
+    "slug": "git-fix-detached-head",
+    "title": "Rescue Commits Made on a Detached HEAD",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Branching",
+      "History Recovery"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "You accidentally made 2 commits while in a **detached `HEAD`** state! Save those orphaned commits by creating a branch named `rescue/work` at the current `HEAD`, then switch to `main` and merge `rescue/work` into `main` so all work is safely integrated on `main`.",
+    "constraints_md": "- `HEAD` must end on branch `main` (no longer detached).\n- Branch `rescue/work` must exist and its commits must be reachable from `main`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Detached HEAD with 2 uncommitted-to-branch commits (f1.py, f2.py)",
+        "output": "rescue/work captures the detached commits and main integrates them cleanly.",
+        "explanation": "Creating a branch before switching away from a detached HEAD prevents commits from becoming unreachable."
+      }
+    ],
+    "hints": [
+      "Run `git switch -c rescue/work && git switch main && git merge --no-edit rescue/work`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch -c rescue/work\ngit switch main\ngit merge --no-edit rescue/work\n",
+    "test_cases": [
+      {
+        "case_name": "Detached HEAD 2 commits ahead of main",
+        "setup_sh": "git init -b main\necho 'v1' > app.py && git add . && git commit -m 'Base'\ngit checkout --detach HEAD\necho 'c1' > f1.py && git add . && git commit -m 'Detached 1'\necho 'c2' > f2.py && git add . && git commit -m 'Detached 2'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ngit show-ref --verify --quiet refs/heads/rescue/work\ngit merge-base --is-ancestor rescue/work main\ntest -f f1.py\ntest -f f2.py\ntest \"$(git rev-list --count main)\" -eq 3\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main also moved forward -> merge integrates both",
+        "setup_sh": "git init -b main\necho '0' > base.txt && git add . && git commit -m 'Base'\nbase_sha=$(git rev-parse HEAD)\necho 'm1' > main.txt && git add . && git commit -m 'Main work'\ngit checkout --detach \"$base_sha\"\necho 'd1' > rescued.txt && git add . && git commit -m 'Detached fix'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ngit show-ref --verify --quiet refs/heads/rescue/work\ngit merge-base --is-ancestor rescue/work main\ntest -f main.txt\ntest -f rescued.txt\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Clean status after rescue",
+        "setup_sh": "git init -b main\necho a > a && git add . && git commit -m 'A'\ngit checkout --detach HEAD\necho b > b && git add . && git commit -m 'B'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest -f b\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 31,
+    "slug": "git-reflog-recover-hard-reset",
+    "title": "Recover Lost Commits After git reset --hard Using Reflog",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Reflog",
+      "History Recovery"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Someone accidentally ran `git reset --hard HEAD~2` on `main`, wiping out the two newest commits (`Add cache layer` and `Add metrics`). Use `git reflog` to locate the lost `Add metrics` commit and restore `main` back to it.",
+    "constraints_md": "- `main` must point back to the exact lost `Add metrics` commit (same commit SHA, not a brand-new commit!).\n- Working tree must be clean with both recovered files present.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "main was hard-reset back 2 commits, dropping 'Add cache layer' and 'Add metrics'",
+        "output": "main restored to the exact original 'Add metrics' commit SHA via git reflog.",
+        "explanation": "Git retains unreachable commits in the reflog until garbage collection expires them."
+      }
+    ],
+    "hints": [
+      "Find the SHA via `git reflog --grep-reflog='Add metrics' -n 1 --format=%H` (or `git reflog` inspection) and run `git reset --hard \"$sha\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "sha=$(git reflog --grep-reflog='Add metrics' -n 1 --format=%H)\ngit reset --hard \"$sha\"\n",
+    "test_cases": [
+      {
+        "case_name": "Recover 2 hard-reset commits on main",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Init'\necho 'cache' > cache.py && git add . && git commit -m 'Add cache layer'\necho 'metrics' > metrics.py && git add . && git commit -m 'Add metrics'\ngit rev-parse HEAD > ../expected_sha.txt\ngit reset --hard HEAD~2\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(git rev-parse HEAD)\" = \"$(cat ../expected_sha.txt)\"\ntest -f cache.py\ntest -f metrics.py\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Recover after double reset",
+        "setup_sh": "git init -b main\necho 0 > a && git add . && git commit -m 'C0'\necho 1 > b && git add . && git commit -m 'Add cache layer'\necho 2 > c && git add . && git commit -m 'Add metrics'\ngit rev-parse HEAD > ../expected_sha.txt\ngit reset --hard HEAD~1\ngit reset --hard HEAD~1\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-parse HEAD)\" = \"$(cat ../expected_sha.txt)\"\ntest -f c\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify commit count restored to 3",
+        "setup_sh": "git init -b main\necho x > x && git add . && git commit -m 'Init'\necho y > y && git add . && git commit -m 'Add cache layer'\necho z > z && git add . && git commit -m 'Add metrics'\ngit rev-parse HEAD > ../expected_sha.txt\ngit reset --hard HEAD~2\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 3\ntest \"$(git rev-parse HEAD)\" = \"$(cat ../expected_sha.txt)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 32,
+    "slug": "git-reflog-recover-deleted-branch",
+    "title": "Resurrect Force-Deleted Branch From Reflog",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Reflog",
+      "History Recovery",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "An unmerged branch `feature/critical` (whose tip commit message was `Implement critical fix`) was accidentally force-deleted (`git branch -D feature/critical`). Use `git reflog` to find its lost tip commit and recreate branch `feature/critical` pointing to that exact commit.",
+    "constraints_md": "- Branch `feature/critical` must exist again and point to the exact original lost commit SHA.\n- Do not modify `main`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Branch feature/critical was deleted with git branch -D before merging",
+        "output": "Branch feature/critical recreated at its exact original tip commit SHA.",
+        "explanation": "Even though deleting a branch removes its own reflog, HEAD's reflog retains commits made while that branch was checked out."
+      }
+    ],
+    "hints": [
+      "Search `HEAD`'s reflog (`git reflog --grep-reflog='Implement critical fix' -n 1 --format=%H`) and run `git branch feature/critical \"$sha\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "sha=$(git reflog --grep-reflog='Implement critical fix' -n 1 --format=%H)\ngit branch feature/critical \"$sha\"\n",
+    "test_cases": [
+      {
+        "case_name": "Recover force-deleted 2-commit branch",
+        "setup_sh": "git init -b main\necho 'base' > app.py && git add . && git commit -m 'Base'\ngit switch -c feature/critical\necho 'step1' > crit.py && git add . && git commit -m 'Prepare critical'\necho 'step2' >> crit.py && git add . && git commit -m 'Implement critical fix'\ngit rev-parse HEAD > ../lost_tip.txt\ngit switch main\ngit branch -D feature/critical\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git show-ref --verify --quiet refs/heads/feature/critical\ntest \"$(git rev-parse feature/critical)\" = \"$(cat ../lost_tip.txt)\"\ntest \"$(git rev-list --count main)\" -eq 1\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main advanced after branch deletion",
+        "setup_sh": "git init -b main\necho '0' > a && git add . && git commit -m 'C0'\ngit switch -c feature/critical\necho 'fix' > fix.txt && git add . && git commit -m 'Implement critical fix'\ngit rev-parse HEAD > ../lost_tip.txt\ngit switch main\ngit branch -D feature/critical\necho 'm' > m.txt && git add . && git commit -m 'Main work'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git show-ref --verify --quiet refs/heads/feature/critical\ntest \"$(git rev-parse feature/critical)\" = \"$(cat ../lost_tip.txt)\"\ntest \"$(git rev-list --count main)\" -eq 2\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify recovered file exists in branch tree",
+        "setup_sh": "git init -b main\necho a > a && git add . && git commit -m 'Init'\ngit switch -c feature/critical\necho 'gold' > gold.txt && git add . && git commit -m 'Implement critical fix'\ngit rev-parse HEAD > ../lost_tip.txt\ngit switch main\ngit branch -D feature/critical\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git show feature/critical:gold.txt)\" = \"gold\"\ntest \"$(git rev-parse feature/critical)\" = \"$(cat ../lost_tip.txt)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 33,
+    "slug": "git-automated-bisect-bug-hunt",
+    "title": "Automated Regression Hunt With git bisect run",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Bisect",
+      "History & Inspection"
+    ],
+    "grade_mode": "both",
+    "stdout_order_sensitive": true,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "The repository has 10 commits on `main`. Tag `v1.0` passes `./test.sh` (exit `0`), while `HEAD` fails `./test.sh` (exit `1`). Use `git bisect` (`git bisect start HEAD v1.0` + `git bisect run ./test.sh`) to automatically pinpoint the **first bad commit**, print **only that commit's subject line** to stdout, and finish with `git bisect reset` so `HEAD` is cleanly back on `main`.",
+    "constraints_md": "- You MUST run `git bisect reset` before exiting so `HEAD` is on `main` and no `.git/BISECT_START` state remains.\n- Print ONLY the single subject line of the first bad commit to stdout.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "10-commit history with v1.0 good, HEAD bad, and executable ./test.sh",
+        "output": "Commit 6: refactor config parser",
+        "explanation": "Binary searches commit history in O(log N) via git bisect run and resets cleanly to main."
+      }
+    ],
+    "hints": [
+      "Run `git bisect start HEAD v1.0 >/dev/null`, `git bisect run ./test.sh >/dev/null`, capture `bad_msg=$(git log -1 --format=%s refs/bisect/bad)`, `git bisect reset >/dev/null`, then `echo \"$bad_msg\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git bisect start HEAD v1.0 >/dev/null 2>&1\ngit bisect run ./test.sh >/dev/null 2>&1\nmsg=$(git log -1 --format=%s refs/bisect/bad)\ngit bisect reset >/dev/null 2>&1\necho \"$msg\"\n",
+    "test_cases": [
+      {
+        "case_name": "Regression introduced at commit 6 of 10",
+        "setup_sh": "git init -b main\ncat <<'EOF' > test.sh\n#!/usr/bin/env bash\ngrep -qx 'status=OK' app.conf\nEOF\nchmod +x test.sh\necho 'status=OK' > app.conf\ngit add . && git commit -m 'Commit 1: initial'\ngit tag v1.0\nfor i in 2 3 4 5; do echo \"v$i\" > f$i.txt && git add . && git commit -m \"Commit $i: feature\"; done\necho 'status=BROKEN' > app.conf && git add . && git commit -m 'Commit 6: refactor config parser'\nfor i in 7 8 9 10; do echo \"v$i\" > f$i.txt && git add . && git commit -m \"Commit $i: follow-up\"; done\n",
+        "stdin_data": null,
+        "expected_stdout": "Commit 6: refactor config parser",
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest ! -e .git/BISECT_START\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Regression introduced immediately after v1.0",
+        "setup_sh": "git init -b main\nprintf '#!/usr/bin/env bash\\ntest \"$(cat val.txt)\" -eq 42\\n' > test.sh\nchmod +x test.sh\necho 42 > val.txt && git add . && git commit -m 'Good base'\ngit tag v1.0\necho 99 > val.txt && git add . && git commit -m 'Break magic constant'\nfor i in 3 4 5 6; do echo $i > n$i && git add . && git commit -m \"Extra $i\"; done\n",
+        "stdin_data": null,
+        "expected_stdout": "Break magic constant",
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest ! -e .git/BISECT_START\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Regression introduced at very last commit",
+        "setup_sh": "git init -b main\nprintf '#!/usr/bin/env bash\\ntest -f keep.flag\\n' > test.sh\nchmod +x test.sh\ntouch keep.flag && git add . && git commit -m 'Base'\ngit tag v1.0\nfor i in 2 3 4 5; do echo $i > d$i && git add . && git commit -m \"Step $i\"; done\ngit rm keep.flag && git commit -m 'Accidental flag deletion'\n",
+        "stdin_data": null,
+        "expected_stdout": "Accidental flag deletion",
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest ! -e .git/BISECT_START\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 34,
+    "slug": "git-rebase-onto-transplant",
+    "title": "Transplant Sub-Branch Onto Main With git rebase --onto",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Rebasing",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/b` was accidentally created from `feature/a` instead of `main` (`main -> feature/a (2 commits) -> feature/b (2 commits)`). Transplant **only** `feature/b`'s own commits directly onto `main` using `git rebase --onto` so `feature/b` contains none of `feature/a`'s files or commits.",
+    "constraints_md": "- `feature/b`'s parent chain must go directly to `main` (2 commits ahead of `main`).\n- Files created only on `feature/a` must NOT exist on `feature/b`.\n- Branch `feature/a` itself must remain intact.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Topology: main -> feature/a (a1.py, a2.py) -> feature/b (b1.py, b2.py)",
+        "output": "feature/b sits directly on main with only b1.py and b2.py; a1.py and a2.py excluded.",
+        "explanation": "git rebase --onto <newbase> <upstream> <branch> surgically transplants a commit range."
+      }
+    ],
+    "hints": [
+      "Run `git rebase --onto main feature/a feature/b`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git rebase --onto main feature/a feature/b\n",
+    "test_cases": [
+      {
+        "case_name": "Transplant 2 commits from feature/a onto main",
+        "setup_sh": "git init -b main\necho 'base' > base.txt && git add . && git commit -m 'Base'\ngit switch -c feature/a\necho 'a1' > a1.py && git add . && git commit -m 'Feature A1'\necho 'a2' > a2.py && git add . && git commit -m 'Feature A2'\ngit switch -c feature/b\necho 'b1' > b1.py && git add . && git commit -m 'Feature B1'\necho 'b2' > b2.py && git add . && git commit -m 'Feature B2'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/b\"\ntest \"$(git rev-list --count main..feature/b)\" -eq 2\ntest \"$(git rev-parse feature/b~2)\" = \"$(git rev-parse main)\"\ntest -f b1.py\ntest -f b2.py\ntest ! -e a1.py\ntest ! -e a2.py\ngit show-ref --verify --quiet refs/heads/feature/a\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Main also moved forward independently",
+        "setup_sh": "git init -b main\necho '0' > base.txt && git add . && git commit -m 'Base'\ngit switch -c feature/a\necho 'a' > only_a.txt && git add . && git commit -m 'Only A'\ngit switch -c feature/b\necho 'b' > only_b.txt && git add . && git commit -m 'Only B'\ngit switch main\necho 'm' > main_new.txt && git add . && git commit -m 'Main advance'\ngit switch feature/b\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main..feature/b)\" -eq 1\ntest \"$(git rev-parse feature/b~1)\" = \"$(git rev-parse main)\"\ntest -f main_new.txt\ntest -f only_b.txt\ntest ! -e only_a.txt\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify feature/a commits untouched",
+        "setup_sh": "git init -b main\necho 0 > base && git add . && git commit -m 'Base'\ngit switch -c feature/a && echo a > a && git add . && git commit -m 'A'\ngit switch -c feature/b && echo b > b && git add . && git commit -m 'B'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main..feature/a)\" -eq 1\ntest \"$(git rev-list --count main..feature/b)\" -eq 1\ntest ! -e a\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 35,
+    "slug": "git-non-interactive-autosquash",
+    "title": "Auto-Squash Fixup Commits Non-Interactively",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Rebasing",
+      "Undoing & Rewriting"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/clean` has commits on top of `main`, including `fixup!` commits created with `git commit --fixup`. Rebase `feature/clean` onto `main` with `--autosquash` non-interactively so every `fixup!` commit is folded into its target commit and zero `fixup!` commits remain in history.",
+    "constraints_md": "- All file edits from the `fixup!` commits must be preserved in the final tree.\n- Zero commits in `main..feature/clean` may start with `fixup!`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "feature/clean: 'Add parser' -> 'Add validator' -> 'fixup! Add parser'",
+        "output": "Autosquashed to 2 clean commits: 'Add parser' (containing fixup changes) -> 'Add validator'.",
+        "explanation": "GIT_SEQUENCE_EDITOR=true lets git rebase -i --autosquash run completely headlessly."
+      }
+    ],
+    "hints": [
+      "Run `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main` on `feature/clean`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch feature/clean\nGIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main\n",
+    "test_cases": [
+      {
+        "case_name": "Two feature commits + one fixup! targeting the first",
+        "setup_sh": "git init -b main\necho 'base' > base.txt && git add . && git commit -m 'Base'\ngit switch -c feature/clean\necho 'parser v1' > parser.py && git add . && git commit -m 'Add parser'\np_sha=$(git rev-parse HEAD)\necho 'val v1' > validator.py && git add . && git commit -m 'Add validator'\necho 'parser v2 fixed' > parser.py && git add . && git commit --fixup=\"$p_sha\"\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/clean\"\ntest \"$(git rev-list --count main..feature/clean)\" -eq 2\nif git log main..feature/clean --format=%s | grep -q '^fixup!'; then echo 'fixup commit remains' >&2; exit 1; fi\ntest \"$(git show feature/clean~1:parser.py)\" = \"parser v2 fixed\"\ntest \"$(cat validator.py)\" = \"val v1\"\ntest -z \"$(git status --porcelain)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Two fixup! commits targeting two different commits",
+        "setup_sh": "git init -b main\necho 0 > r && git add . && git commit -m 'Base'\ngit switch -c feature/clean\necho a1 > a && git add . && git commit -m 'Add A'\na_sha=$(git rev-parse HEAD)\necho b1 > b && git add . && git commit -m 'Add B'\nb_sha=$(git rev-parse HEAD)\necho a2 > a && git add . && git commit --fixup=\"$a_sha\"\necho b2 > b && git add . && git commit --fixup=\"$b_sha\"\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main..feature/clean)\" -eq 2\nif git log main..feature/clean --format=%s | grep -q '^fixup!'; then exit 1; fi\ntest \"$(cat a)\" = \"a2\"\ntest \"$(cat b)\" = \"b2\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify original commit subjects preserved",
+        "setup_sh": "git init -b main\necho 0 > r && git add . && git commit -m 'Base'\ngit switch -c feature/clean\necho x1 > x && git add . && git commit -m 'Feat X'\nx_sha=$(git rev-parse HEAD)\necho x2 > x && git add . && git commit --fixup=\"$x_sha\"\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main..feature/clean)\" -eq 1\ntest \"$(git log -1 --format=%s feature/clean)\" = \"Feat X\"\ntest \"$(cat x)\" = \"x2\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 36,
+    "slug": "git-force-with-lease-safe-push",
+    "title": "Amend & Safely Force-Push Feature Branch (--force-with-lease)",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Remotes",
+      "Undoing & Rewriting"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Branch `feature/sync` was already pushed to `origin` (`../origin.git`), but you noticed a typo in `service.py` (`return 40` should be `return 42`). Update `service.py` to `return 42`, **amend** the tip commit on `feature/sync` (keeping the commit count the same), and safely update `origin` using `--force-with-lease`.",
+    "constraints_md": "- Do NOT use plain `--force` (your script must use `--force-with-lease`).\n- `../origin.git` `refs/heads/feature/sync` must match your amended local commit.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": [
+        "--force-with-lease"
+      ]
+    },
+    "examples": [
+      {
+        "input": "feature/sync pushed to ../origin.git with buggy service.py ('return 40')",
+        "output": "Amended commit with 'return 42' safely force-pushed with --force-with-lease.",
+        "explanation": "--force-with-lease refuses to overwrite remote history if someone else pushed unseen commits."
+      }
+    ],
+    "hints": [
+      "Update `service.py`, run `git add service.py && git commit --amend --no-edit`, then `git push --force-with-lease origin feature/sync`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git switch feature/sync\necho 'return 42' > service.py\ngit add service.py\ngit commit --amend --no-edit\ngit push --force-with-lease origin feature/sync\n",
+    "test_cases": [
+      {
+        "case_name": "Amend and force-with-lease push cleanly",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho base > README.md && git add . && git commit -m 'Init'\ngit remote add origin ../origin.git && git push -u origin main\ngit switch -c feature/sync\necho 'return 40' > service.py && git add . && git commit -m 'Add answer'\ngit push -u origin feature/sync\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"feature/sync\"\ntest \"$(git rev-list --count main..feature/sync)\" -eq 1\ntest \"$(git --git-dir=../origin.git show refs/heads/feature/sync:service.py)\" = \"return 42\"\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/feature/sync)\" = \"$(git rev-parse feature/sync)\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Preserve original commit message on remote",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 0 > r && git add . && git commit -m 'Base'\ngit remote add origin ../origin.git && git push -u origin main\ngit switch -c feature/sync\necho 'return 40' > service.py && git add . && git commit -m 'Compute ultimate answer'\ngit push -u origin feature/sync\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git --git-dir=../origin.git log -1 --format=%s refs/heads/feature/sync)\" = \"Compute ultimate answer\"\ntest \"$(git --git-dir=../origin.git show refs/heads/feature/sync:service.py)\" = \"return 42\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Local main remains untouched",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\necho 0 > r && git add . && git commit -m 'Base'\ngit remote add origin ../origin.git && git push -u origin main\ngit switch -c feature/sync\necho 'return 40' > service.py && git add . && git commit -m 'S'\ngit push -u origin feature/sync\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git rev-list --count main)\" -eq 1\ntest \"$(git --git-dir=../origin.git rev-parse refs/heads/feature/sync)\" = \"$(git rev-parse feature/sync)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 37,
+    "slug": "git-worktree-parallel-hotfix",
+    "title": "Ship Parallel Hotfix Using git worktree Without Disturbing WIP",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Worktrees",
+      "Branching"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Your current workspace on `main` has uncommitted WIP edits in `wip.py` that you do **not** want to stash or commit. Create a linked Git worktree at `../hotfix-wt` on a new branch `hotfix/typo` starting from `main`, update `README.md` inside `../hotfix-wt` to `Version 1.1`, and commit it there with message `Fix version typo`—leaving `wip.py` dirty and untouched in the primary workspace.",
+    "constraints_md": "- `../hotfix-wt` must be registered in `git worktree list`.\n- Primary workspace must still be on `main` with modified uncommitted `wip.py`.\n- Branch `hotfix/typo` must have the new commit with `README.md` = `Version 1.1`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Primary workspace on main with dirty wip.py and README.md ('Version 1.0')",
+        "output": "Linked worktree ../hotfix-wt commits 'Fix version typo' on hotfix/typo while primary wip.py remains undisturbed.",
+        "explanation": "git worktree lets you check out multiple branches simultaneously without stashing or re-cloning."
+      }
+    ],
+    "hints": [
+      "Run `git worktree add -b hotfix/typo ../hotfix-wt main`, then inside `../hotfix-wt` update `README.md`, `git add README.md`, and `git commit -m \"Fix version typo\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git worktree add -b hotfix/typo ../hotfix-wt main\n(cd ../hotfix-wt && echo 'Version 1.1' > README.md && git add README.md && git commit -m \"Fix version typo\")\n",
+    "test_cases": [
+      {
+        "case_name": "Parallel hotfix worktree alongside dirty main",
+        "setup_sh": "git init -b main\necho 'Version 1.0' > README.md\necho 'clean' > wip.py\ngit add . && git commit -m 'Release 1.0'\necho 'half-written code' > wip.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\"\ntest \"$(cat wip.py)\" = \"half-written code\"\ntest \"$(cat README.md)\" = \"Version 1.0\"\ngit worktree list | grep -q 'hotfix-wt'\ntest \"$(git show hotfix/typo:README.md)\" = \"Version 1.1\"\ntest \"$(git log -1 --format=%s hotfix/typo)\" = \"Fix version typo\"\ntest \"$(git rev-list --count main..hotfix/typo)\" -eq 1\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Untracked file in primary workspace stays untouched",
+        "setup_sh": "git init -b main\necho 'Version 1.0' > README.md && echo 'x' > wip.py && git add . && git commit -m 'Init'\necho 'dirty' > wip.py\necho 'scratch' > local_note.txt\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(cat wip.py)\" = \"dirty\"\ntest -f local_note.txt\ntest ! -e ../hotfix-wt/local_note.txt\ntest \"$(git show hotfix/typo:README.md)\" = \"Version 1.1\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Hotfix worktree itself has clean git status",
+        "setup_sh": "git init -b main\necho 'Version 1.0' > README.md && echo '1' > wip.py && git add . && git commit -m 'Init'\necho '2' > wip.py\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -z \"$(git -C ../hotfix-wt status --porcelain)\"\ntest \"$(git show hotfix/typo:README.md)\" = \"Version 1.1\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 38,
+    "slug": "git-offline-bundle-transfer",
+    "title": "Transfer Repository & Tags Offline via git bundle",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Bundles & Archiving",
+      "Remotes",
+      "Tagging"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Air-gapped transfer: package branch `main` and annotated tag `v2.0` from the current repository into a single Git bundle file at `../release.bundle`, then clone `../release.bundle` into a new repository at `../mirror` checked out on branch `main` with tag `v2.0` intact.",
+    "constraints_md": "- `../release.bundle` must pass `git bundle verify`.\n- `../mirror` must have exact same `main` commit SHA and `v2.0` tag.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Repo on main with annotated tag v2.0",
+        "output": "../release.bundle created and verified; ../mirror cloned with exact main SHA and tag v2.0.",
+        "explanation": "git bundle serializes full Git packfiles and refs into a single portable file for air-gapped transfers."
+      }
+    ],
+    "hints": [
+      "Run `git bundle create ../release.bundle main v2.0 && git clone ../release.bundle ../mirror`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git bundle create ../release.bundle main v2.0\ngit clone -b main ../release.bundle ../mirror\n",
+    "test_cases": [
+      {
+        "case_name": "Bundle 2-commit main + tag v2.0 and clone into ../mirror",
+        "setup_sh": "git init -b main\necho 'v1' > app.py && git add . && git commit -m 'v1'\necho 'v2' > app.py && git add . && git commit -m 'v2'\ngit tag -a v2.0 -m 'Release 2.0'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f ../release.bundle\ngit bundle verify ../release.bundle >/dev/null\ntest \"$(git -C ../mirror branch --show-current)\" = \"main\"\ntest \"$(git -C ../mirror rev-parse main)\" = \"$(git rev-parse main)\"\ntest \"$(git -C ../mirror rev-parse v2.0^{commit})\" = \"$(git rev-parse v2.0^{commit})\"\ntest \"$(cat ../mirror/app.py)\" = \"v2\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Only main and v2.0 bundled (unrelated wip branch excluded)",
+        "setup_sh": "git init -b main\necho 'ok' > app.py && git add . && git commit -m 'Release'\ngit tag -a v2.0 -m 'v2.0'\ngit switch -c secret-wip && echo 'wip' > wip.txt && git add . && git commit -m 'WIP'\ngit switch main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f ../release.bundle\ntest \"$(git -C ../mirror rev-parse main)\" = \"$(git rev-parse main)\"\nif git -C ../mirror show-ref --verify --quiet refs/heads/secret-wip; then echo 'secret-wip leaked' >&2; exit 1; fi\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Primary repo working tree stays clean",
+        "setup_sh": "git init -b main\necho 'x' > x.txt && git add . && git commit -m 'X'\ngit tag -a v2.0 -m 'v2'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -z \"$(git status --porcelain)\"\ntest \"$(git -C ../mirror rev-parse main)\" = \"$(git rev-parse main)\"\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 39,
+    "slug": "git-pre-commit-hook-block-secrets",
+    "title": "Install Pre-Commit Hook That Blocks Leaked Secrets",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Hooks",
+      "Security"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Create an executable Git pre-commit hook at `.git/hooks/pre-commit` that inspects the **staged diff** (`git diff --cached`) and **rejects the commit (exit non-zero)** if any newly added line (`^+` excluding `^+++`) contains `API_SECRET=`. Commits that do NOT add `API_SECRET=` must succeed normally.",
+    "constraints_md": "- `.git/hooks/pre-commit` must be executable (`chmod +x`).\n- Do NOT reject commits merely because a deleted line (`^-`) or an unrelated file contains `API_SECRET=`—inspect only added lines in `git diff --cached`.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Initialized repo without hooks",
+        "output": "Executable .git/hooks/pre-commit blocks any added 'API_SECRET=' line while permitting clean commits and secret removals.",
+        "explanation": "Scanning only added lines (^+) in git diff --cached prevents blocking commits that delete leaked secrets."
+      }
+    ],
+    "hints": [
+      "Use `git diff --cached -U0 | grep -E '^\\+[^+]' | grep -q 'API_SECRET='` inside `.git/hooks/pre-commit`, exiting `1` when matched and `0` otherwise."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "cat <<'EOF' > .git/hooks/pre-commit\n#!/usr/bin/env bash\nif git diff --cached -U0 | grep -E '^\\+[^+]' | grep -q 'API_SECRET='; then\n  echo 'Blocked: API_SECRET= detected in staged changes' >&2\n  exit 1\nfi\nexit 0\nEOF\nchmod +x .git/hooks/pre-commit\n",
+    "test_cases": [
+      {
+        "case_name": "Hook blocks staged API_SECRET= and allows clean commit",
+        "setup_sh": "git init -b main\necho 'ok' > app.py && git add . && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -x .git/hooks/pre-commit\necho 'API_SECRET=supersecret' > bad.env\ngit add bad.env\nif git commit -m 'leak' >/dev/null 2>&1; then echo 'Hook failed to block API_SECRET=' >&2; exit 1; fi\ngit restore --staged bad.env && rm -f bad.env\necho 'PUBLIC_URL=https://example.com' > good.env\ngit add good.env\ngit commit -m 'clean commit' >/dev/null\ntest \"$(git log -1 --format=%s)\" = \"clean commit\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Hook allows REMOVING an existing API_SECRET= line",
+        "setup_sh": "git init -b main\necho 'API_SECRET=old_leak' > legacy.env && git add . && git commit -m 'Legacy'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -x .git/hooks/pre-commit\necho 'SAFE=1' > legacy.env\ngit add legacy.env\ngit commit -m 'remove secret' >/dev/null\ntest \"$(git log -1 --format=%s)\" = \"remove secret\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Hook blocks inline API_SECRET= inside source file",
+        "setup_sh": "git init -b main\necho 'x=1' > app.py && git add . && git commit -m 'Init'\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -x .git/hooks/pre-commit\necho 'key = \"API_SECRET=xyz999\"' >> app.py\ngit add app.py\nif git commit -m 'inline leak' >/dev/null 2>&1; then echo 'Hook missed inline secret' >&2; exit 1; fi\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 40,
+    "slug": "git-sparse-checkout-cone-mode",
+    "title": "Materialize Single Monorepo Service With Sparse Checkout",
+    "track": "git",
+    "difficulty": "Hard",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": [
+      "Monorepo & Performance",
+      "Remotes"
+    ],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "A monorepo bare remote exists at `../origin.git` containing root `README.md` plus three service folders: `services/auth/`, `services/billing/`, and `docs/`. Clone `../origin.git` into `../sparse-repo` using **sparse checkout in cone mode** (`--no-checkout` + `git sparse-checkout init --cone` + `git sparse-checkout set services/auth`) so that ONLY root files and `services/auth/` are checked out into `../sparse-repo`.",
+    "constraints_md": "- `../sparse-repo/services/auth/main.py` and `../sparse-repo/README.md` must exist.\n- `../sparse-repo/services/billing` and `../sparse-repo/docs` must NOT exist in the working tree.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Monorepo bare remote at ../origin.git with README.md, services/auth/, services/billing/, docs/",
+        "output": "../sparse-repo checks out only root README.md and services/auth/ while skipping services/billing/ and docs/.",
+        "explanation": "Cone-mode sparse checkout lets engineers work inside huge monorepos by materializing only required subtrees."
+      }
+    ],
+    "hints": [
+      "Run `git clone --no-checkout ../origin.git ../sparse-repo && git -C ../sparse-repo sparse-checkout init --cone && git -C ../sparse-repo sparse-checkout set services/auth && git -C ../sparse-repo checkout main`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git clone --no-checkout ../origin.git ../sparse-repo\ngit -C ../sparse-repo sparse-checkout init --cone\ngit -C ../sparse-repo sparse-checkout set services/auth\ngit -C ../sparse-repo checkout main\n",
+    "test_cases": [
+      {
+        "case_name": "Monorepo with auth, billing, and docs",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\nmkdir -p services/auth services/billing docs\necho '# Mono' > README.md\necho 'auth_ok' > services/auth/main.py\necho 'bill_ok' > services/billing/main.py\necho 'doc' > docs/guide.md\ngit add . && git commit -m 'Init monorepo'\ngit remote add origin ../origin.git && git push -u origin main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f ../sparse-repo/README.md\ntest -f ../sparse-repo/services/auth/main.py\ntest \"$(cat ../sparse-repo/services/auth/main.py)\" = \"auth_ok\"\ntest ! -e ../sparse-repo/services/billing\ntest ! -e ../sparse-repo/docs\ntest \"$(git -C ../sparse-repo branch --show-current)\" = \"main\"\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Nested files inside services/auth materialized",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\nmkdir -p services/auth/jwt services/billing docs\necho '# Mono' > README.md\necho 'a' > services/auth/main.py\necho 'j' > services/auth/jwt/sign.py\necho 'b' > services/billing/pay.py\necho 'd' > docs/api.md\ngit add . && git commit -m 'Init'\ngit remote add origin ../origin.git && git push -u origin main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f ../sparse-repo/services/auth/jwt/sign.py\ntest ! -e ../sparse-repo/services/billing\ntest ! -e ../sparse-repo/docs\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Verify sparse-checkout list reports services/auth",
+        "setup_sh": "git init --bare ../origin.git\ngit init -b main\nmkdir -p services/auth services/billing docs\necho r > README.md && echo a > services/auth/main.py && echo b > services/billing/b.py && echo d > docs/d.md\ngit add . && git commit -m 'Init'\ngit remote add origin ../origin.git && git push -u origin main\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "git -C ../sparse-repo sparse-checkout list | grep -qx 'services/auth'\ntest ! -e ../sparse-repo/services/billing\n",
+        "is_sample": false
+      }
+    ]
+  }
+]
