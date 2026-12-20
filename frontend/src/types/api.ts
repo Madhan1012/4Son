@@ -1,0 +1,217 @@
+export type Language = "python" | "c" | "rust" | "java";
+export type Difficulty = "Easy" | "Medium" | "Hard";
+export type SourcePlatform = "LeetCode" | "HackerRank" | "CodeChef";
+export type ProblemStatus = "Solved" | "Attempted" | "Todo";
+export type Verdict =
+  | "Accepted"
+  | "Wrong Answer"
+  | "Time Limit Exceeded"
+  | "Compilation Error"
+  | "Runtime Error";
+
+export interface Profile {
+  id: number;
+  username: string;
+  display_name: string;
+  avatar_color: string;
+  preferred_lang: Language;
+  current_streak: number;
+  longest_streak: number;
+  last_solved_date: string | null;
+  created_at: string;
+}
+
+export interface ToolchainInfo {
+  language: Language;
+  label: string;
+  command: string;
+  available: boolean;
+  version: string | null;
+}
+
+export interface ToolchainsResponse {
+  toolchains: Record<Language, ToolchainInfo>;
+  supported_languages: Language[];
+}
+
+export interface TopicCount {
+  name: string;
+  count: number;
+  solved: number;
+}
+
+export interface ProblemSummary {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: SourcePlatform;
+  source_url: string | null;
+  topics: string[];
+  status: ProblemStatus;
+  solved_languages: Language[];
+  is_bookmarked: boolean;
+}
+
+export interface ProblemListResponse {
+  problems: ProblemSummary[];
+  total_count: number;
+  counts: Record<string, number>;
+  solved_counts: Record<string, number>;
+  targets: {
+    Easy: number;
+    Medium: number;
+    Hard: number;
+    Total: number;
+  };
+  topics: TopicCount[];
+}
+
+export interface ExampleItem {
+  input: string;
+  output: string;
+  explanation?: string | null;
+}
+
+export interface ProblemTemplate {
+  language: Language;
+  starter_code: string;
+  has_driver: boolean;
+}
+
+export interface TestCase {
+  id: number;
+  input_data: string;
+  expected_output: string;
+  is_sample: boolean;
+  order_index: number;
+}
+
+export interface ProblemDetail {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: SourcePlatform;
+  source_url: string | null;
+  description_md: string;
+  constraints_md: string;
+  examples: ExampleItem[];
+  hints: string[];
+  io_mode: "stdio" | "driver";
+  time_limit_ms: number;
+  memory_limit_mb: number;
+  topics: string[];
+  templates: Partial<Record<Language, ProblemTemplate>>;
+  sample_cases: TestCase[];
+  drafts: Partial<Record<Language, string>>;
+  notes_md: string;
+  is_bookmarked: boolean;
+  status: ProblemStatus;
+  solved_languages: Language[];
+  total_test_cases: number;
+  prev_slug: string | null;
+  next_slug: string | null;
+}
+
+export interface CaseResult {
+  case_index: number;
+  status: Verdict;
+  runtime_ms: number;
+  input_data: string;
+  expected_output: string | null;
+  actual_output: string;
+  stderr: string;
+  passed: boolean | null;
+  is_custom: boolean;
+}
+
+export interface RunResponse {
+  status: Verdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  compile_error: string | NoneOrString;
+  cases: CaseResult[];
+}
+
+type NoneOrString = string | null;
+
+export interface FailedCaseDetail {
+  case_index: number;
+  input: string;
+  expected: string;
+  actual: string;
+  stdout: string;
+  stderr?: string;
+}
+
+export interface SubmitResponse {
+  submission_id: number;
+  status: Verdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: FailedCaseDetail | null;
+  submitted_at: string;
+  current_streak: number;
+  longest_streak: number;
+  newly_solved: boolean;
+}
+
+export interface Submission {
+  id: number;
+  profile_id: number;
+  problem_id: number;
+  problem_number: number | null;
+  problem_slug: string | null;
+  problem_title: string | null;
+  problem_difficulty: Difficulty | null;
+  language: Language;
+  code: string;
+  status: Verdict;
+  runtime_ms: number | null;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: FailedCaseDetail | null;
+  submitted_at: string;
+}
+
+export interface HeatmapDay {
+  date: string;
+  submissions_count: number;
+  accepted_count: number;
+  unique_solved_count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface ProfileStats {
+  profile: Profile;
+  difficulty: {
+    Easy: { solved: number; available: number; target: number };
+    Medium: { solved: number; available: number; target: number };
+    Hard: { solved: number; available: number; target: number };
+    total_solved: number;
+    total_available: number;
+    total_target: number;
+  };
+  languages: Record<Language, number>;
+  topics: { name: string; solved: number; total: number }[];
+  activity: {
+    current_streak: number;
+    longest_streak: number;
+    total_active_days: number;
+    total_submissions: number;
+    total_accepted: number;
+    solved_today: boolean;
+    window_submissions: number;
+    window_active_days: number;
+  };
+  available_years: number[];
+  selected_year: number | null;
+  heatmap: HeatmapDay[];
+}

@@ -1,0 +1,68 @@
+import type { Difficulty, Language, SourcePlatform, Verdict } from "../types/api";
+import { LANGUAGE_META } from "../lib/api";
+
+export function DifficultyBadge({
+  difficulty,
+  compact = false,
+}: {
+  difficulty: Difficulty;
+  compact?: boolean;
+}) {
+  const styles: Record<Difficulty, string> = {
+    Easy: "text-[var(--easy)] bg-[#00b8a3]/12 border-[#00b8a3]/25",
+    Medium: "text-[var(--medium)] bg-[#ffc01e]/12 border-[#ffc01e]/25",
+    Hard: "text-[var(--hard)] bg-[#ff375f]/12 border-[#ff375f]/25",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border font-medium whitespace-nowrap ${
+        compact ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-xs"
+      } ${styles[difficulty]}`}
+    >
+      {difficulty}
+    </span>
+  );
+}
+
+export function SourceBadge({ source }: { source: SourcePlatform }) {
+  const styles: Record<SourcePlatform, string> = {
+    LeetCode: "text-[#ffa116] bg-[#ffa116]/12 border-[#ffa116]/25",
+    HackerRank: "text-[#00b8a3] bg-[#00b8a3]/12 border-[#00b8a3]/25",
+    CodeChef: "text-[#a78bfa] bg-[#a78bfa]/12 border-[#a78bfa]/25",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${styles[source]}`}
+    >
+      {source}
+    </span>
+  );
+}
+
+export function LangMiniBadge({ language }: { language: Language }) {
+  const meta = LANGUAGE_META[language];
+  const colorMap: Record<Language, string> = {
+    python: "text-blue-400 bg-blue-500/15 border-blue-500/30",
+    c: "text-purple-400 bg-purple-500/15 border-purple-500/30",
+    rust: "text-orange-400 bg-orange-500/15 border-orange-500/30",
+    java: "text-red-400 bg-red-500/15 border-red-500/30",
+  };
+  return (
+    <span
+      title={`Solved in ${meta.label}`}
+      className={`inline-flex items-center justify-center rounded border px-1.5 py-0.5 text-[10px] font-semibold font-mono leading-none ${colorMap[language]}`}
+    >
+      {meta.short}
+    </span>
+  );
+}
+
+export function VerdictText({ verdict }: { verdict: Verdict }) {
+  const color =
+    verdict === "Accepted"
+      ? "text-[var(--accept)]"
+      : verdict === "Time Limit Exceeded"
+      ? "text-[var(--medium)]"
+      : "text-[var(--hard)]";
+  return <span className={`font-semibold ${color}`}>{verdict}</span>;
+}

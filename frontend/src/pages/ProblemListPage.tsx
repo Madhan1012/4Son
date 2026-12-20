@@ -1,0 +1,446 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Bookmark,
+  CheckCircle2,
+  CircleDot,
+  Eye,
+  EyeOff,
+  RotateCcw,
+  Search,
+  Shuffle,
+  Tag,
+} from "lucide-react";
+import { useApp } from "../context/AppContext";
+import { api } from "../lib/api";
+import type { ProblemListResponse } from "../types/api";
+import { DifficultyBadge, LangMiniBadge, SourceBadge } from "../components/Badges";
+
+export function ProblemListPage() {
+  const { activeProfile } = useApp();
+  const navigate = useNavigate();
+
+  const [data, setData] = useState<ProblemListResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [search, setSearch] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const [status, setStatus] = useState("");
+  const [source, setSource] = useState("");
+  const [topic, setTopic] = useState("");
+  const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [showTags, setShowTags] = useState(true);
+  const [pickingRandom, setPickingRandom] = useState(false);
+
+  const hasFilters = Boolean(
+    search || difficulty || status || source || topic || bookmarkedOnly
+  );
+
+  useEffect(() => {
+    if (!activeProfile) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api.getProblems({
+          profile_id: activeProfile.id,
+          difficulty: difficulty || undefined,
+          source: source || undefined,
+          topic: topic || undefined,
+          status: status || undefined,
+          search: search.trim() || undefined,
+          bookmarked: bookmarkedOnly || undefined,
+        });
+        if (!cancelled) setData(res);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load problems.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [activeProfile, difficulty, source, topic, status, search, bookmarkedOnly]);
+
+  const handlePickRandom = async () => {
+    if (!activeProfile) return;
+    setPickingRandom(true);
+    try {
+      const picked = await api.getRandomProblem({
+        profile_id: activeProfile.id,
+        difficulty: difficulty || undefined,
+        source: source || undefined,
+        topic: topic || undefined,
+      });
+      navigate(`/problems/${picked.slug}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No matching problems available.");
+    } finally {
+      setPickingRandom(false);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearch("");
+    setDifficulty("");
+    setStatus("");
+    setSource("");
+    setTopic("");
+    setBookmarkedOnly(false);
+  };
+
+  const solved = data?.solved_counts ?? { Total: 0, Easy: 0, Medium: 0, Hard: 0 };
+  const targets = data?.targets ?? { Total: 200, Easy: 100, Medium: 75, Hard: 25 };
+  const available = data?.counts ?? { Total: 0, Easy: 0, Medium: 0, Hard: 0 };
+
+  const progressCards = [
+    {
+      label: "Total",
+      solved: solved.Total ?? 0,
+      target: targets.Total,
+      avail: available.Total ?? 0,
+      barColor: "#ffa116",
+      textColor: "text-[var(--text-primary)]",
+    },
+    {
+      label: "Easy",
+      solved: solved.Easy ?? 0,
+      target: targets.Easy,
+      avail: available.Easy ?? 0,
+      barColor: "#00b8a3",
+      textColor: "text-[var(--easy)]",
+    },
+    {
+      label: "Medium",
+      solved: solved.Medium ?? 0,
+      target: targets.Medium,
+      avail: available.Medium ?? 0,
+      barColor: "#ffc01e",
+      textColor: "text-[var(--medium)]",
+    },
+    {
+      label: "Hard",
+      solved: solved.Hard ?? 0,
+      target: targets.Hard,
+      avail: available.Hard ?? 0,
+      barColor: "#ff375f",
+      textColor: "text-[var(--hard)]",
+    },
+  ];
+
+  return (
+    <main className="mx-auto max-w-[1380px] px-4 py-6">
+      {/* Top Progress Summary Bar + Pick One */}
+      <section className="mb-5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
+            {progressCards.map((c) => {
+              const pct = Math.min(100, (c.solved / c.target) * 100);
+              return (
+                <div
+                  key={c.label}
+                  className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3.5 py-2.5"
+                >
+                  <div className="flex items-baseline justify-between">
+                    <span className={`text-xs font-semibold ${c.textColor}`}>{c.label}</span>
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      {c.avail} loaded
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-1 font-mono">
+                    <span className="text-lg font-bold text-[var(--text-primary)]">
+                      {c.solved}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">/ {c.target}</span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${pct}%`, backgroundColor: c.barColor }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 lg:pl-2">
+            <button
+              type="button"
+              onClick={handlePickRandom}
+              disabled={pickingRandom}
+              className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#ffa116] px-4 py-2.5 text-xs font-semibold text-[#1a1a1a] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              <Shuffle className="h-4 w-4" />
+              <span>{pickingRandom ? "Picking..." : "Pick One"}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Horizontally Scrollable Topic Filter Pills */}
+      {data && data.topics.length > 0 && (
+        <section className="mb-4 flex items-center gap-2 overflow-x-auto pb-1.5">
+          <button
+            type="button"
+            onClick={() => setTopic("")}
+            className={`shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              topic === ""
+                ? "border-[#ffa116] bg-[#ffa116]/15 text-[var(--accent-text)]"
+                : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            All Topics
+            <span className="ml-1.5 font-mono text-[11px] opacity-75">
+              {available.Total ?? 0}
+            </span>
+          </button>
+          {data.topics.map((t) => {
+            const active = topic === t.name;
+            return (
+              <button
+                key={t.name}
+                type="button"
+                onClick={() => setTopic(active ? "" : t.name)}
+                className={`shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? "border-[#ffa116] bg-[#ffa116]/15 text-[var(--accent-text)]"
+                    : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {t.name}
+                <span className="ml-1.5 font-mono text-[11px] opacity-75">{t.count}</span>
+              </button>
+            );
+          })}
+        </section>
+      )}
+
+      {/* Filter Bar */}
+      <section className="mb-4 flex flex-wrap items-center gap-2.5">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search questions by #, title, or topic..."
+            aria-label="Search questions"
+            className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] py-2 pr-3 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+
+        <select
+          value={difficulty}
+          onChange={(e) => setDifficulty(e.target.value)}
+          aria-label="Filter by difficulty"
+          className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+        >
+          <option value="">Difficulty</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          aria-label="Filter by status"
+          className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+        >
+          <option value="">Status</option>
+          <option value="Todo">Todo</option>
+          <option value="Solved">Solved</option>
+          <option value="Attempted">Attempted</option>
+        </select>
+
+        <select
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          aria-label="Filter by source platform"
+          className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+        >
+          <option value="">Source</option>
+          <option value="LeetCode">LeetCode</option>
+          <option value="HackerRank">HackerRank</option>
+          <option value="CodeChef">CodeChef</option>
+        </select>
+
+        <button
+          type="button"
+          onClick={() => setBookmarkedOnly((b) => !b)}
+          aria-pressed={bookmarkedOnly}
+          className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+            bookmarkedOnly
+              ? "border-[#ffa116] bg-[#ffa116]/15 text-[var(--accent-text)]"
+              : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+          }`}
+        >
+          <Bookmark className={`h-3.5 w-3.5 ${bookmarkedOnly ? "fill-current" : ""}`} />
+          <span>Bookmarked</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowTags((s) => !s)}
+          aria-pressed={showTags}
+          title={showTags ? "Hide topic tags" : "Show topic tags"}
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+        >
+          {showTags ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+          <span>Tags</span>
+        </button>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Reset</span>
+          </button>
+        )}
+      </section>
+
+      {error && (
+        <div className="mb-4 rounded-lg border border-[var(--hard)]/40 bg-[var(--hard)]/10 px-4 py-3 text-xs text-[var(--hard)]">
+          {error}
+        </div>
+      )}
+
+      {/* Problem Table */}
+      <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <th className="w-12 py-3 pr-2 pl-4 text-center">Status</th>
+                <th className="py-3 px-3">Title</th>
+                <th className="w-28 py-3 px-3">Source</th>
+                {showTags && <th className="py-3 px-3">Topics</th>}
+                <th className="w-24 py-3 px-3">Difficulty</th>
+                <th className="w-36 py-3 pr-4 pl-3 text-right">Languages</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-default)]">
+              {loading && !data ? (
+                <tr>
+                  <td
+                    colSpan={showTags ? 6 : 5}
+                    className="py-12 text-center text-xs text-[var(--text-muted)]"
+                  >
+                    Loading local problem bank...
+                  </td>
+                </tr>
+              ) : data && data.problems.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={showTags ? 6 : 5}
+                    className="py-12 text-center text-xs text-[var(--text-muted)]"
+                  >
+                    No problems match your current filters.
+                  </td>
+                </tr>
+              ) : (
+                data?.problems.map((p, idx) => (
+                  <tr
+                    key={p.id}
+                    className={`transition-colors hover:bg-[var(--bg-surface-hover)] ${
+                      idx % 2 === 1 ? "bg-[var(--bg-subtle)]/40" : ""
+                    }`}
+                  >
+                    <td className="py-3 pr-2 pl-4 text-center">
+                      {p.status === "Solved" ? (
+                        <CheckCircle2
+                          className="mx-auto h-4 w-4 text-[var(--accept)]"
+                          aria-label="Solved"
+                        />
+                      ) : p.status === "Attempted" ? (
+                        <CircleDot
+                          className="mx-auto h-4 w-4 text-[var(--medium)]"
+                          aria-label="Attempted"
+                        />
+                      ) : (
+                        <span className="inline-block h-4 w-4" aria-label="Todo" />
+                      )}
+                    </td>
+
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/problems/${p.slug}`}
+                          className="font-medium text-[var(--text-primary)] transition-colors hover:text-[#ffa116]"
+                        >
+                          <span className="mr-1.5 font-mono text-xs text-[var(--text-muted)]">
+                            {p.number}.
+                          </span>
+                          {p.title}
+                        </Link>
+                        {p.is_bookmarked && (
+                          <Bookmark
+                            className="h-3.5 w-3.5 shrink-0 fill-[#ffa116] text-[#ffa116]"
+                            aria-label="Bookmarked"
+                          />
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-3">
+                      <SourceBadge source={p.source} />
+                    </td>
+
+                    {showTags && (
+                      <td className="py-3 px-3">
+                        <div className="flex flex-wrap items-center gap-1">
+                          {p.topics.slice(0, 3).map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              onClick={() => setTopic(topic === t ? "" : t)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                            >
+                              <Tag className="h-2.5 w-2.5 opacity-60" />
+                              {t}
+                            </button>
+                          ))}
+                          {p.topics.length > 3 && (
+                            <span className="text-[11px] text-[var(--text-muted)]">
+                              +{p.topics.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    )}
+
+                    <td className="py-3 px-3">
+                      <DifficultyBadge difficulty={p.difficulty} compact />
+                    </td>
+
+                    <td className="py-3 pr-4 pl-3 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        {p.solved_languages.length > 0 ? (
+                          p.solved_languages.map((lang) => (
+                            <LangMiniBadge key={lang} language={lang} />
+                          ))
+                        ) : (
+                          <span className="text-xs text-[var(--text-muted)]">—</span>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}
