@@ -8,10 +8,13 @@ import {
   Cpu,
   Database,
   Flame,
+  GitBranch,
   Moon,
+  Network,
   RefreshCw,
   Search,
   Sun,
+  Terminal,
   UserPlus,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
@@ -36,6 +39,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
     activeProfile,
     toolchains,
     sqliteEngine,
+    shellToolchains,
     theme,
     solvedToday,
     toggleTheme,
@@ -68,6 +72,9 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
   const isProblems =
     location.pathname === "/" || location.pathname.startsWith("/problems");
   const isSql = location.pathname.startsWith("/sql");
+  const isBash = location.pathname.startsWith("/bash");
+  const isGit = location.pathname.startsWith("/git");
+  const isSystemDesign = location.pathname.startsWith("/system-design");
   const isProfile = location.pathname.startsWith("/profile");
 
   const handleRefreshTc = async () => {
@@ -81,10 +88,10 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
       <header className="sticky top-0 z-40 h-12 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
         <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between px-4">
           {/* Left: Logo + Nav Links */}
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
             <Link
               to="/problems"
-              className="flex items-center gap-2 font-bold tracking-tight text-[var(--text-primary)]"
+              className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-[var(--text-primary)]"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#ffa116]/15 border border-[#ffa116]/35">
                 <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
@@ -99,16 +106,16 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
               </span>
             </Link>
 
-            <nav className="flex h-12 items-center gap-1" aria-label="Primary navigation">
+            <nav className="flex h-12 items-center gap-0.5" aria-label="Primary navigation">
               <Link
                 to="/problems"
-                className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
+                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
                   isProblems
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Code2 className="h-4 w-4" />
+                <Code2 className="h-3.5 w-3.5" />
                 <span>DSA</span>
                 {isProblems && (
                   <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#ffa116]" />
@@ -116,28 +123,72 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
               </Link>
               <Link
                 to="/sql"
-                className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
+                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
                   isSql
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Database className="h-4 w-4" />
+                <Database className="h-3.5 w-3.5" />
                 <span>SQL</span>
                 {isSql && (
                   <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#38bdf8]" />
                 )}
               </Link>
               <Link
+                to="/bash"
+                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
+                  isBash
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Terminal className="h-3.5 w-3.5" />
+                <span>Bash</span>
+                {isBash && (
+                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#22c55e]" />
+                )}
+              </Link>
+              <Link
+                to="/git"
+                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
+                  isGit
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <GitBranch className="h-3.5 w-3.5" />
+                <span>Git</span>
+                {isGit && (
+                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#f97316]" />
+                )}
+              </Link>
+              <Link
+                to="/system-design"
+                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
+                  isSystemDesign
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Network className="h-3.5 w-3.5" />
+                <span className="hidden lg:inline">System Design</span>
+                <span className="lg:hidden">SD</span>
+                {isSystemDesign && (
+                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#a855f7]" />
+                )}
+              </Link>
+              <Link
                 to="/profile"
-                className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
+                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
                   isProfile
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <BarChart3 className="h-4 w-4" />
-                <span>Profile / Tracker</span>
+                <BarChart3 className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">Profile / Tracker</span>
+                <span className="xl:hidden">Profile</span>
                 {isProfile && (
                   <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#ffa116]" />
                 )}
@@ -278,6 +329,37 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                         <span className="shrink-0 rounded bg-[#38bdf8]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#38bdf8]">
                           Ready
                         </span>
+                      </div>
+                    )}
+                    {shellToolchains && (
+                      <div className="rounded-lg border border-[#22c55e]/20 bg-[var(--bg-subtle)] px-2.5 py-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${
+                                shellToolchains.bash.available &&
+                                shellToolchains.git.available
+                                  ? "bg-[#22c55e]"
+                                  : "bg-[#ffc01e]"
+                              }`}
+                            />
+                            <span className="text-xs font-semibold">
+                              Bash / Git Sandbox
+                            </span>
+                          </div>
+                          <span className="shrink-0 rounded bg-[#22c55e]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#22c55e]">
+                            {shellToolchains.sandbox_mode === "bubblewrap"
+                              ? "bwrap"
+                              : "rlimit"}
+                          </span>
+                        </div>
+                        <p className="mt-1 truncate pl-3.5 font-mono text-[10.5px] text-[var(--text-muted)]">
+                          bash {shellToolchains.bash.available ? "✓" : "✗"} · git{" "}
+                          {shellToolchains.git.available ? "✓" : "✗"} · awk{" "}
+                          {shellToolchains.awk.available ? "✓" : "✗"} · sed{" "}
+                          {shellToolchains.sed.available ? "✓" : "✗"} · grep{" "}
+                          {shellToolchains.grep.available ? "✓" : "✗"}
+                        </p>
                       </div>
                     )}
                   </div>

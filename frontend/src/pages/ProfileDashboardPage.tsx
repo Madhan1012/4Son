@@ -8,12 +8,22 @@ import {
   Code2,
   Database,
   Flame,
+  GitBranch,
   Loader2,
+  Network,
   Target,
+  Terminal,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { api, LANGUAGE_META } from "../lib/api";
-import type { Language, ProfileStats, SqlSubmission, Submission } from "../types/api";
+import type {
+  Language,
+  ProfileStats,
+  SdAttempt,
+  ShellSubmission,
+  SqlSubmission,
+  Submission,
+} from "../types/api";
 import { DifficultyBadge, VerdictText } from "../components/Badges";
 import { ContributionHeatmap } from "../components/ContributionHeatmap";
 import { DifficultyDonut } from "../components/DifficultyDonut";
@@ -33,7 +43,10 @@ export function ProfileDashboardPage() {
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [recentSubs, setRecentSubs] = useState<Submission[]>([]);
   const [recentSqlSubs, setRecentSqlSubs] = useState<SqlSubmission[]>([]);
-  const [subTab, setSubTab] = useState<"dsa" | "sql">("dsa");
+  const [recentBashSubs, setRecentBashSubs] = useState<ShellSubmission[]>([]);
+  const [recentGitSubs, setRecentGitSubs] = useState<ShellSubmission[]>([]);
+  const [recentSdAttempts, setRecentSdAttempts] = useState<SdAttempt[]>([]);
+  const [subTab, setSubTab] = useState<"dsa" | "sql" | "bash" | "git" | "sd">("dsa");
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,15 +60,21 @@ export function ProfileDashboardPage() {
 
     (async () => {
       try {
-        const [st, subs, sqlSubs] = await Promise.all([
+        const [st, subs, sqlSubs, bashSubs, gitSubs, sdAtts] = await Promise.all([
           api.getProfileStats(activeProfile.id, selectedYear),
           api.getSubmissions({ profile_id: activeProfile.id, limit: 25 }),
           api.getSqlSubmissions({ profile_id: activeProfile.id, limit: 25 }),
+          api.getShellSubmissions({ profile_id: activeProfile.id, track: "bash", limit: 25 }),
+          api.getShellSubmissions({ profile_id: activeProfile.id, track: "git", limit: 25 }),
+          api.getSdAttempts({ profile_id: activeProfile.id, limit: 25 }),
         ]);
         if (!cancelled) {
           setStats(st);
           setRecentSubs(subs);
           setRecentSqlSubs(sqlSubs);
+          setRecentBashSubs(bashSubs);
+          setRecentGitSubs(gitSubs);
+          setRecentSdAttempts(sdAtts);
         }
       } catch (err) {
         if (!cancelled) {
@@ -436,12 +455,318 @@ export function ProfileDashboardPage() {
         </section>
       )}
 
-      {/* Recent Submissions List (DSA / SQL switcher) */}
+      {/* Separate Bash & Git Progress Sections */}
+      {(stats.bash || stats.git) && (
+        <section className="grid gap-5 lg:grid-cols-2">
+          {stats.bash && (
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Terminal className="h-4 w-4 text-[#22c55e]" />
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                    Bash Scripting Progress
+                  </h2>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="font-mono text-[var(--text-secondary)]">
+                    <strong className="text-[var(--text-primary)]">
+                      {stats.bash.total_solved}
+                    </strong>{" "}
+                    / {stats.bash.total_target} solved ({stats.bash.total_available} loaded)
+                  </span>
+                  <Link
+                    to="/bash"
+                    className="font-medium text-[#22c55e] hover:underline"
+                  >
+                    Open Bash →
+                  </Link>
+                </div>
+              </div>
+
+              <div className="mb-4 grid grid-cols-3 gap-2.5">
+                {(["Easy", "Medium", "Hard"] as const).map((diff) => {
+                  const info = stats.bash!.difficulty[diff];
+                  const pct =
+                    info.target > 0
+                      ? Math.round((info.solved / info.target) * 100)
+                      : 0;
+                  const barColor =
+                    diff === "Easy"
+                      ? "#00b8a3"
+                      : diff === "Medium"
+                      ? "#ffc01e"
+                      : "#ff375f";
+                  return (
+                    <div
+                      key={diff}
+                      className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-2.5"
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {diff}
+                        </span>
+                        <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                          {info.solved}/{info.target}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%`, backgroundColor: barColor }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {stats.bash.topics.length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {stats.bash.topics.slice(0, 8).map((t) => {
+                    const pct =
+                      t.total > 0 ? Math.round((t.solved / t.total) * 100) : 0;
+                    return (
+                      <div
+                        key={t.name}
+                        className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="truncate font-medium text-[var(--text-primary)]">
+                            {t.name}
+                          </span>
+                          <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)]">
+                            {t.solved}/{t.total}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                          <div
+                            className="h-full rounded-full bg-[#22c55e] transition-all duration-300"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {stats.git && (
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <GitBranch className="h-4 w-4 text-[#f97316]" />
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                    Git CLI Progress
+                  </h2>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="font-mono text-[var(--text-secondary)]">
+                    <strong className="text-[var(--text-primary)]">
+                      {stats.git.total_solved}
+                    </strong>{" "}
+                    / {stats.git.total_target} solved ({stats.git.total_available} loaded)
+                  </span>
+                  <Link
+                    to="/git"
+                    className="font-medium text-[#f97316] hover:underline"
+                  >
+                    Open Git →
+                  </Link>
+                </div>
+              </div>
+
+              <div className="mb-4 grid grid-cols-3 gap-2.5">
+                {(["Easy", "Medium", "Hard"] as const).map((diff) => {
+                  const info = stats.git!.difficulty[diff];
+                  const denom = Math.max(1, info.available || info.target);
+                  const pct = Math.round((info.solved / denom) * 100);
+                  const barColor =
+                    diff === "Easy"
+                      ? "#00b8a3"
+                      : diff === "Medium"
+                      ? "#ffc01e"
+                      : "#ff375f";
+                  return (
+                    <div
+                      key={diff}
+                      className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-2.5"
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {diff}
+                        </span>
+                        <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                          {info.solved}/{info.available}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%`, backgroundColor: barColor }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {stats.git.topics.length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {stats.git.topics.slice(0, 8).map((t) => {
+                    const pct =
+                      t.total > 0 ? Math.round((t.solved / t.total) * 100) : 0;
+                    return (
+                      <div
+                        key={t.name}
+                        className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="truncate font-medium text-[var(--text-primary)]">
+                            {t.name}
+                          </span>
+                          <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)]">
+                            {t.solved}/{t.total}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                          <div
+                            className="h-full rounded-full bg-[#f97316] transition-all duration-300"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Separate System Design Progress Section */}
+      {stats.system_design && (
+        <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Network className="h-4 w-4 text-[#c084fc]" />
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                System Design Progress
+              </h2>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="font-mono text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">
+                  {stats.system_design.total_solved}
+                </strong>{" "}
+                / {stats.system_design.total_target} completed ({stats.system_design.total_available} loaded)
+              </span>
+              <Link
+                to="/system-design"
+                className="font-medium text-[#c084fc] hover:underline"
+              >
+                Open SD Bank →
+              </Link>
+            </div>
+          </div>
+
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {(["Easy", "Medium"] as const).map((diff) => {
+              const info = stats.system_design!.difficulty[diff];
+              const pct =
+                info.available > 0
+                  ? Math.round((info.solved / info.available) * 100)
+                  : 0;
+              const barColor = diff === "Easy" ? "#00b8a3" : "#ffc01e";
+              return (
+                <div
+                  key={diff}
+                  className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {diff} Tier
+                    </span>
+                    <span className="font-mono text-[var(--text-secondary)]">
+                      {info.solved}/{info.available}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${pct}%`, backgroundColor: barColor }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+            <div className="col-span-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3">
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-semibold text-[var(--text-primary)]">
+                  4-Language Lab Mastery
+                </span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  {stats.system_design.total_code_accepted} AC runs
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {LANGUAGES.map((lang) => (
+                  <div
+                    key={lang}
+                    className="flex items-center justify-between rounded border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-1 font-mono text-[11px]"
+                  >
+                    <span style={{ color: LANGUAGE_META[lang].color }}>
+                      {LANGUAGE_META[lang].short}
+                    </span>
+                    <span className="font-bold text-[var(--text-primary)]">
+                      {stats.system_design!.languages[lang] ?? 0}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {stats.system_design.topics.length > 0 && (
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {stats.system_design.topics.slice(0, 12).map((t) => {
+                const pct =
+                  t.total > 0 ? Math.round((t.solved / t.total) * 100) : 0;
+                return (
+                  <div
+                    key={t.name}
+                    className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="truncate font-medium text-[var(--text-primary)]">
+                        {t.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)]">
+                        {t.solved}/{t.total}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                      <div
+                        className="h-full rounded-full bg-[#a855f7] transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Recent Submissions List (DSA / SQL / System Design switcher) */}
       <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] px-5 py-3.5">
           <div className="flex items-center gap-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Recent Submissions
+              Recent Activity
             </h2>
             <div className="flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5 text-xs">
               <button
@@ -466,14 +791,196 @@ export function ProfileDashboardPage() {
               >
                 SQL ({recentSqlSubs.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setSubTab("bash")}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  subTab === "bash"
+                    ? "bg-[var(--bg-surface)] text-[#22c55e] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Bash ({recentBashSubs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubTab("git")}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  subTab === "git"
+                    ? "bg-[var(--bg-surface)] text-[#f97316] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Git ({recentGitSubs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubTab("sd")}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  subTab === "sd"
+                    ? "bg-[var(--bg-surface)] text-[#c084fc] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                System Design ({recentSdAttempts.length})
+              </button>
             </div>
           </div>
           <span className="text-xs text-[var(--text-muted)]">
-            {subTab === "dsa" ? "Click any row to inspect submitted code" : "Click a problem to reopen query workspace"}
+            {subTab === "dsa"
+              ? "Click any row to inspect submitted code"
+              : subTab === "sql"
+              ? "Click a problem to reopen query workspace"
+              : subTab === "bash" || subTab === "git"
+              ? "Click a challenge to reopen shell workspace"
+              : "Click a prompt to reopen architecture studio"}
           </span>
         </div>
 
-        {subTab === "sql" ? (
+        {subTab === "bash" || subTab === "git" ? (
+          (subTab === "bash" ? recentBashSubs : recentGitSubs).length === 0 ? (
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
+              No {subTab === "bash" ? "Bash" : "Git"} submissions recorded yet.{" "}
+              <Link
+                to={subTab === "bash" ? "/bash" : "/git"}
+                className="font-semibold hover:underline"
+                style={{ color: subTab === "bash" ? "#22c55e" : "#f97316" }}
+              >
+                Open the {subTab === "bash" ? "Bash" : "Git"} bank to get started
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 pl-5">
+                      {subTab === "bash" ? "Bash Challenge" : "Git Challenge"}
+                    </th>
+                    <th className="px-3 py-2.5">Difficulty</th>
+                    <th className="px-3 py-2.5">Verdict</th>
+                    <th className="px-3 py-2.5">Cases</th>
+                    <th className="px-3 py-2.5">Runtime</th>
+                    <th className="py-2.5 pr-5 pl-3 text-right">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {(subTab === "bash" ? recentBashSubs : recentGitSubs).map((sub) => (
+                    <tr
+                      key={sub.id}
+                      className="transition-colors hover:bg-[var(--bg-surface-hover)]"
+                    >
+                      <td className="py-3 pr-3 pl-5">
+                        {sub.problem_slug ? (
+                          <Link
+                            to={`/${sub.track}/${sub.problem_slug}`}
+                            className="font-medium text-[var(--text-primary)] hover:underline"
+                          >
+                            <span className="mr-1.5 font-mono text-[var(--text-muted)]">
+                              {sub.problem_number}.
+                            </span>
+                            {sub.problem_title}
+                          </Link>
+                        ) : (
+                          <span>#{sub.problem_id}</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
+                        {sub.problem_difficulty && (
+                          <DifficultyBadge difficulty={sub.problem_difficulty} compact />
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
+                        <VerdictText verdict={sub.status} />
+                      </td>
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)]">
+                        {sub.passed_cases}/{sub.total_cases}
+                      </td>
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)]">
+                        {sub.runtime_ms !== null ? `${sub.runtime_ms} ms` : "—"}
+                      </td>
+                      <td className="py-3 pr-5 pl-3 text-right font-mono text-[11px] text-[var(--text-muted)]">
+                        {sub.submitted_at}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : subTab === "sd" ? (
+          recentSdAttempts.length === 0 ? (
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
+              No System Design snapshots recorded yet.{" "}
+              <Link
+                to="/system-design"
+                className="font-semibold text-[#c084fc] hover:underline"
+              >
+                Open the System Design bank to start sketching
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 pl-5">Design Prompt</th>
+                    <th className="px-3 py-2.5">Tier</th>
+                    <th className="px-3 py-2.5">Status</th>
+                    <th className="px-3 py-2.5">Readiness</th>
+                    <th className="px-3 py-2.5">Rubric</th>
+                    <th className="py-2.5 pr-5 pl-3 text-right">Saved</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {recentSdAttempts.map((att) => (
+                    <tr
+                      key={att.id}
+                      className="transition-colors hover:bg-[var(--bg-surface-hover)]"
+                    >
+                      <td className="py-3 pr-3 pl-5">
+                        <Link
+                          to={`/system-design/${att.problem_slug}`}
+                          className="font-medium text-[var(--text-primary)] hover:text-[#c084fc]"
+                        >
+                          <span className="mr-1.5 font-mono text-[var(--text-muted)]">
+                            {att.problem_number}.
+                          </span>
+                          {att.problem_title}
+                        </Link>
+                      </td>
+                      <td className="px-3 py-3">
+                        <DifficultyBadge difficulty={att.problem_difficulty} compact />
+                      </td>
+                      <td className="px-3 py-3">
+                        <span
+                          className={`font-semibold ${
+                            att.completed
+                              ? "text-[var(--accept)]"
+                              : "text-[var(--medium)]"
+                          }`}
+                        >
+                          {att.completed ? "Completed" : "Snapshot"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-[var(--text-secondary)]">
+                        {att.readiness}
+                      </td>
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)]">
+                        {att.checked_count}/{att.total_checks}
+                      </td>
+                      <td className="py-3 pr-5 pl-3 text-right font-mono text-[11px] text-[var(--text-muted)]">
+                        {att.submitted_at}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : subTab === "sql" ? (
           recentSqlSubs.length === 0 ? (
             <div className="py-12 text-center text-xs text-[var(--text-muted)]">
               No SQL submissions recorded yet.{" "}

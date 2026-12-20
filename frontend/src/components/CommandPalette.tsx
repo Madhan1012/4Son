@@ -5,10 +5,13 @@ import {
   CheckCircle2,
   Code2,
   Database,
+  GitBranch,
   Moon,
+  Network,
   Search,
   Shuffle,
   Sun,
+  Terminal,
   X,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
@@ -23,7 +26,7 @@ interface CommandPaletteProps {
 
 interface UnifiedSearchItem {
   key: string;
-  section: "DSA" | "SQL";
+  section: "DSA" | "SQL" | "BASH" | "GIT" | "SD";
   number: number;
   slug: string;
   title: string;
@@ -51,8 +54,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     void Promise.all([
       api.getProblems({ profile_id: activeProfile.id }),
       api.getSqlProblems({ profile_id: activeProfile.id }),
+      api.getShellProblems({ track: "bash", profile_id: activeProfile.id }),
+      api.getShellProblems({ track: "git", profile_id: activeProfile.id }),
+      api.getSdProblems({ profile_id: activeProfile.id }),
     ])
-      .then(([dsaRes, sqlRes]) => {
+      .then(([dsaRes, sqlRes, bashRes, gitRes, sdRes]) => {
         const dsaItems: UnifiedSearchItem[] = dsaRes.problems.map((p) => ({
           key: `dsa-${p.id}`,
           section: "DSA",
@@ -77,7 +83,43 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           status: p.status,
           href: `/sql/${p.slug}`,
         }));
-        setItems([...dsaItems, ...sqlItems]);
+        const bashItems: UnifiedSearchItem[] = bashRes.problems.map((p) => ({
+          key: `bash-${p.id}`,
+          section: "BASH",
+          number: p.number,
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          source: p.source,
+          topics: p.topics,
+          status: p.status,
+          href: `/bash/${p.slug}`,
+        }));
+        const gitItems: UnifiedSearchItem[] = gitRes.problems.map((p) => ({
+          key: `git-${p.id}`,
+          section: "GIT",
+          number: p.number,
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          source: p.source,
+          topics: p.topics,
+          status: p.status,
+          href: `/git/${p.slug}`,
+        }));
+        const sdItems: UnifiedSearchItem[] = sdRes.problems.map((p) => ({
+          key: `sd-${p.id}`,
+          section: "SD",
+          number: p.number,
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          source: p.domains.join(" "),
+          topics: p.topics,
+          status: p.status,
+          href: `/system-design/${p.slug}`,
+        }));
+        setItems([...dsaItems, ...sqlItems, ...bashItems, ...gitItems, ...sdItems]);
       })
       .catch(() => {});
   }, [open, activeProfile]);
@@ -116,6 +158,42 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         },
       },
       {
+        id: "action-random-bash",
+        label: "Pick Random Bash Problem",
+        icon: Terminal,
+        run: async () => {
+          if (!activeProfile) return;
+          const rnd = await api.getRandomShellProblem({
+            track: "bash",
+            profile_id: activeProfile.id,
+          });
+          navigate(`/bash/${rnd.slug}`);
+        },
+      },
+      {
+        id: "action-random-git",
+        label: "Pick Random Git Problem",
+        icon: GitBranch,
+        run: async () => {
+          if (!activeProfile) return;
+          const rnd = await api.getRandomShellProblem({
+            track: "git",
+            profile_id: activeProfile.id,
+          });
+          navigate(`/git/${rnd.slug}`);
+        },
+      },
+      {
+        id: "action-random-sd",
+        label: "Pick Random System Design Prompt",
+        icon: Network,
+        run: async () => {
+          if (!activeProfile) return;
+          const rnd = await api.getRandomSdProblem({ profile_id: activeProfile.id });
+          navigate(`/system-design/${rnd.slug}`);
+        },
+      },
+      {
         id: "action-problems",
         label: "Go to DSA Problem Bank",
         icon: Code2,
@@ -126,6 +204,24 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         label: "Go to SQL Practice Bank",
         icon: Database,
         run: () => navigate("/sql"),
+      },
+      {
+        id: "action-bash",
+        label: "Go to Bash Practice Bank",
+        icon: Terminal,
+        run: () => navigate("/bash"),
+      },
+      {
+        id: "action-git",
+        label: "Go to Git Practice Bank",
+        icon: GitBranch,
+        run: () => navigate("/git"),
+      },
+      {
+        id: "action-sd",
+        label: "Go to System Design Bank",
+        icon: Network,
+        run: () => navigate("/system-design"),
       },
       {
         id: "action-profile",
@@ -208,7 +304,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               setQuery(e.target.value);
               setSelectedIdx(0);
             }}
-            placeholder="Jump to DSA or SQL problem (#, title, topic) or command..."
+            placeholder="Jump to DSA, SQL, Bash, Git, or System Design (#, title, topic)..."
             className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <button
@@ -225,7 +321,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           {filtered.length > 0 && (
             <div className="mb-2">
               <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Problems (DSA & SQL)
+                Problems (DSA · SQL · Bash · Git · System Design)
               </div>
               {filtered.map((p, idx) => {
                 const active = idx === selectedIdx;
@@ -238,6 +334,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       if (!activeProfile) return;
                       if (p.section === "SQL") {
                         api.prefetchSqlProblemDetail(p.slug, activeProfile.id);
+                      } else if (p.section === "SD") {
+                        api.prefetchSdProblemDetail(p.slug, activeProfile.id);
+                      } else if (p.section === "BASH" || p.section === "GIT") {
+                        api.prefetchShellProblemDetail(p.slug, activeProfile.id);
                       } else {
                         api.prefetchProblemDetail(p.slug, activeProfile.id);
                       }
@@ -262,6 +362,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                         className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                           p.section === "SQL"
                             ? "bg-[#38bdf8]/15 text-[#38bdf8]"
+                            : p.section === "BASH"
+                            ? "bg-[#22c55e]/15 text-[#22c55e]"
+                            : p.section === "GIT"
+                            ? "bg-[#f97316]/15 text-[#f97316]"
+                            : p.section === "SD"
+                            ? "bg-[#a855f7]/15 text-[#c084fc]"
                             : "bg-[#ffa116]/15 text-[#ffa116]"
                         }`}
                       >
