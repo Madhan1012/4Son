@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import functools
 import math
+import re
 import sqlite3
 import time
 from dataclasses import dataclass, field
@@ -58,6 +60,23 @@ class SqlExecutionSummary:
     error_output: str | None = None
     cases: list[SqlCaseOutcome] = field(default_factory=list)
     first_failed_case: SqlCaseOutcome | None = None
+
+
+@functools.lru_cache(maxsize=128)
+def _compile_regex(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern)
+
+
+def _sqlite_regexp(pattern: Any, value: Any) -> bool:
+    if pattern is None or value is None:
+        return False
+    return _compile_regex(str(pattern)).search(str(value)) is not None
+
+
+def _open_memory_db() -> sqlite3.Connection:
+    conn = sqlite3.connect(":memory:")
+    conn.create_function("regexp", 2, _sqlite_regexp)
+    return conn
 
 
 def detect_sqlite_engine() -> dict[str, Any]:
@@ -281,7 +300,7 @@ def _run_single_sql_case(
     verify_sql: str | None,
     time_limit_ms: int,
 ) -> SqlCaseOutcome:
-    conn = sqlite3.connect(":memory:")
+    conn = _open_memory_db()
     input_snaps: list[SqlTableSnapshot] = []
     try:
         conn.executescript(schema_sql)

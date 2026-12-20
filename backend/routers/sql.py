@@ -25,7 +25,6 @@ SQL_TARGET_CAPACITY = 100
 router = APIRouter(prefix="/api/sql", tags=["sql"])
 
 SqlDifficulty = Literal["Easy", "Medium", "Hard"]
-SqlSource = Literal["LeetCode", "HackerRank", "CodeChef", "StrataScratch", "Custom"]
 SqlQueryMode = Literal["select", "dml"]
 SqlVerdict = Literal["Accepted", "Wrong Answer", "Time Limit Exceeded", "Runtime Error"]
 
@@ -76,7 +75,7 @@ class SqlImportProblemIn(BaseModel):
     slug: str
     title: str
     difficulty: SqlDifficulty
-    source: SqlSource = "LeetCode"
+    source: str = Field(default="LeetCode", min_length=1, max_length=60)
     source_url: str | None = None
     topics: list[str] = Field(default_factory=list)
     description_md: str

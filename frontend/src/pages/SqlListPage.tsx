@@ -291,10 +291,11 @@ export function SqlListPage() {
         >
           <option value="">Source</option>
           <option value="LeetCode">LeetCode</option>
+          <option value="DataLemur">DataLemur</option>
+          <option value="StrataScratch">StrataScratch</option>
+          <option value="8 Week SQL Challenge">8 Week SQL Challenge</option>
           <option value="HackerRank">HackerRank</option>
           <option value="CodeChef">CodeChef</option>
-          <option value="StrataScratch">StrataScratch</option>
-          <option value="Custom">Custom</option>
         </select>
 
         <button

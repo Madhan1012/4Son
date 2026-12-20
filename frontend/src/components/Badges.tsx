@@ -35,16 +35,22 @@ export function SourceBadge({
 }: {
   source: SourcePlatform | SqlSourcePlatform;
 }) {
-  const styles: Record<SqlSourcePlatform, string> = {
+  const styles: Record<string, string> = {
     LeetCode: "text-[#ffa116] bg-[#ffa116]/12 border-[#ffa116]/25",
     HackerRank: "text-[#00b8a3] bg-[#00b8a3]/12 border-[#00b8a3]/25",
     CodeChef: "text-[#a78bfa] bg-[#a78bfa]/12 border-[#a78bfa]/25",
     StrataScratch: "text-[#38bdf8] bg-[#38bdf8]/12 border-[#38bdf8]/25",
-    Custom: "text-[var(--text-secondary)] bg-[var(--bg-surface-elevated)] border-[var(--border-strong)]",
+    DataLemur: "text-[#34d399] bg-[#34d399]/12 border-[#34d399]/25",
+    "8 Week SQL Challenge": "text-[#f472b6] bg-[#f472b6]/12 border-[#f472b6]/25",
+    Custom:
+      "text-[var(--text-secondary)] bg-[var(--bg-surface-elevated)] border-[var(--border-strong)]",
   };
+  const cls =
+    styles[source] ??
+    "text-[var(--text-secondary)] bg-[var(--bg-surface-elevated)] border-[var(--border-strong)]";
   return (
     <span
-      className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${styles[source]}`}
+      className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${cls}`}
     >
       {source}
     </span>

@@ -1,7 +1,7 @@
 export type Language = "python" | "c" | "rust" | "java";
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type SourcePlatform = "LeetCode" | "HackerRank" | "CodeChef";
-export type SqlSourcePlatform = "LeetCode" | "HackerRank" | "CodeChef" | "StrataScratch" | "Custom";
+export type SqlSourcePlatform = string;
 export type ProblemStatus = "Solved" | "Attempted" | "Todo";
 export type Verdict =
   | "Accepted"

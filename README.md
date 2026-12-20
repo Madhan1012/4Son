@@ -30,7 +30,7 @@ Import DSA or SQL JSON question files (idempotent upsert by `slug`):
 make import FILE=data/4son_200_problems.json
 
 # SQL bank (100 case-based SQLite problems)
-make import-sql FILE=data/4son_100_sql.json
+make import-sql FILE=data/4son_100_sql_problems.json
 ```
 
 You can also POST JSON arrays directly to `POST /api/admin/import` (DSA) or `POST /api/sql/admin/import` (SQL).

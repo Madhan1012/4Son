@@ -101,3 +101,34 @@ def test_sql_sandbox_authorizer_dml_and_tle() -> None:
     meta = introspect_schema(schema)
     assert meta[0]["table"] == "Items"
     assert [c["name"] for c in meta[0]["columns"]] == ["id", "email"]
+
+
+def test_sql_regexp_and_full_100_sql_bank() -> None:
+    full_path = Path(__file__).resolve().parent.parent.parent / "data" / "4son_100_sql_problems.json"
+    if not full_path.exists():
+        return
+    problems = json.loads(full_path.read_text(encoding="utf-8"))
+    assert len(problems) == 100
+    for p in problems:
+        cases = [
+            SqlCaseInput(
+                case_name=tc.get("case_name") or f"Case {i + 1}",
+                seed_sql=tc["seed_sql"],
+                expected_columns=tc["expected_columns"],
+                expected_rows=tc["expected_rows"],
+            )
+            for i, tc in enumerate(p["test_cases"])
+        ]
+        res = execute_sql_query(
+            schema_sql=p["schema_sql"],
+            user_sql=p["reference_sql"],
+            cases=cases,
+            order_sensitive=bool(p.get("order_sensitive", False)),
+            query_mode=p.get("query_mode", "select"),
+            verify_sql=p.get("verify_sql"),
+            time_limit_ms=int(p.get("time_limit_ms", 2000)),
+            stop_on_first_failure=True,
+        )
+        assert res.status == "Accepted", f"SQL #{p['number']} {p['slug']} failed: {res}"
+        assert res.passed_cases == len(cases)
+

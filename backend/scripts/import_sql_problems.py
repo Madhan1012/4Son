@@ -25,7 +25,6 @@ from backend.judge.sql_runner import (  # noqa: E402
 )
 
 VALID_DIFFICULTIES = {"Easy", "Medium", "Hard"}
-VALID_SOURCES = {"LeetCode", "HackerRank", "CodeChef", "StrataScratch", "Custom"}
 VALID_QUERY_MODES = {"select", "dml"}
 DEFAULT_STARTER_SQL = "-- Write your SQLite query below.\n"
 
@@ -50,8 +49,8 @@ def upsert_sql_problem(conn: sqlite3.Connection, item: dict[str, Any]) -> tuple[
 
     if difficulty not in VALID_DIFFICULTIES:
         raise ValueError(f"SQL problem '{slug}': invalid difficulty '{difficulty}'")
-    if source not in VALID_SOURCES:
-        raise ValueError(f"SQL problem '{slug}': invalid source '{source}'")
+    if not source:
+        raise ValueError(f"SQL problem '{slug}': source cannot be empty")
     if query_mode not in VALID_QUERY_MODES:
         raise ValueError(f"SQL problem '{slug}': invalid query_mode '{query_mode}'")
 

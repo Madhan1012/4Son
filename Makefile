@@ -24,7 +24,7 @@ seed:
 	$(VENV_PY) -m backend.scripts.import_problems --replace data/4son_200_problems.json
 
 seed-sql:
-	$(VENV_PY) -m backend.scripts.import_sql_problems --replace data/seed_sql_sample.json
+	$(VENV_PY) -m backend.scripts.import_sql_problems --replace data/4son_100_sql_problems.json
 
 import:
 	@if [ -z "$(FILE)" ]; then echo "Usage: make import FILE=path/to/problems.json"; exit 1; fi

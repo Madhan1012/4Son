@@ -12,7 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "4son.db"
 SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_200_problems.json"
 SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sample.json"
-SQL_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_sql.json"
+SQL_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_sql_problems.json"
 SQL_SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sql_sample.json"
 
 SUPPORTED_LANGUAGES = ("python", "c", "rust", "java")
@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS sql_problems (
     slug TEXT UNIQUE NOT NULL,
     title TEXT NOT NULL,
     difficulty TEXT NOT NULL CHECK(difficulty IN ('Easy','Medium','Hard')),
-    source TEXT NOT NULL CHECK(source IN ('LeetCode','HackerRank','CodeChef','StrataScratch','Custom')),
+    source TEXT NOT NULL,
     source_url TEXT,
     description_md TEXT NOT NULL,
     schema_sql TEXT NOT NULL,
@@ -267,6 +267,59 @@ def init_db(
     try:
         conn.executescript(SCHEMA_SQL)
         conn.executescript(SQL_SCHEMA_SQL)
+
+        # Migrate legacy sql_problems table if it still has the old restricted source CHECK
+        # or if child tables reference sql_problems_old from an earlier rename.
+        sql_ddl = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'sql_problems'"
+        ).fetchone()
+        broken_fk = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND sql LIKE '%sql_problems_old%' LIMIT 1"
+        ).fetchone()
+        if (sql_ddl and "CHECK(source IN (" in str(sql_ddl["sql"])) or broken_fk:
+            conn.execute("PRAGMA foreign_keys = OFF;")
+            conn.execute("PRAGMA legacy_alter_table = ON;")
+            if sql_ddl and "CHECK(source IN (" in str(sql_ddl["sql"]):
+                conn.executescript(
+                    """
+                    ALTER TABLE sql_problems RENAME TO sql_problems_old;
+                    CREATE TABLE sql_problems (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        number INTEGER UNIQUE NOT NULL,
+                        slug TEXT UNIQUE NOT NULL,
+                        title TEXT NOT NULL,
+                        difficulty TEXT NOT NULL CHECK(difficulty IN ('Easy','Medium','Hard')),
+                        source TEXT NOT NULL,
+                        source_url TEXT,
+                        description_md TEXT NOT NULL,
+                        schema_sql TEXT NOT NULL,
+                        schema_meta_json TEXT NOT NULL DEFAULT '[]',
+                        examples_json TEXT NOT NULL DEFAULT '[]',
+                        hints_json TEXT NOT NULL DEFAULT '[]',
+                        starter_sql TEXT NOT NULL DEFAULT '-- Write your SQLite query below.\n',
+                        reference_sql TEXT,
+                        order_sensitive INTEGER NOT NULL DEFAULT 0,
+                        query_mode TEXT NOT NULL DEFAULT 'select' CHECK(query_mode IN ('select','dml')),
+                        verify_sql TEXT,
+                        time_limit_ms INTEGER NOT NULL DEFAULT 2000
+                    );
+                    INSERT INTO sql_problems SELECT * FROM sql_problems_old;
+                    DROP TABLE sql_problems_old;
+                    """
+                )
+            if broken_fk:
+                conn.executescript(
+                    """
+                    DROP TABLE IF EXISTS sql_problem_topics;
+                    DROP TABLE IF EXISTS sql_test_cases;
+                    DROP TABLE IF EXISTS sql_submissions;
+                    DROP TABLE IF EXISTS sql_drafts;
+                    DROP TABLE IF EXISTS sql_notes;
+                    """
+                )
+                conn.executescript(SQL_SCHEMA_SQL)
+            conn.execute("PRAGMA legacy_alter_table = OFF;")
+            conn.execute("PRAGMA foreign_keys = ON;")
 
         profile_count = conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0]
         if profile_count == 0:

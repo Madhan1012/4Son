@@ -161,3 +161,19 @@ def test_sql_run_submit_verdicts_and_shared_streak(sql_client: TestClient) -> No
     imp = sql_client.post("/api/sql/admin/import", json=seed[:2])
     assert imp.status_code == 200
     assert imp.json()["updated"] == 2
+
+
+def test_full_100_sql_problems_bank(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    full_sql = Path(__file__).resolve().parent.parent.parent / "data" / "4son_100_sql_problems.json"
+    if not full_sql.exists():
+        pytest.skip("data/4son_100_sql_problems.json not present")
+    db_file = tmp_path / "full_100_sql.db"
+    monkeypatch.setenv("FOURSON_DB_PATH", str(db_file))
+    init_db(db_path=db_file, seed_if_empty=False, seed_sql_if_empty=True)
+    with TestClient(app) as tc:
+        res = tc.get("/api/sql/problems?profile_id=1").json()
+        assert res["total_count"] == 100
+        assert res["counts"] == {"Total": 100, "Easy": 50, "Medium": 30, "Hard": 20}
+        assert tc.get("/api/sql/problems?source=DataLemur").json()["total_count"] == 24
+        assert tc.get("/api/sql/problems?source=8%20Week%20SQL%20Challenge").json()["total_count"] == 16
+
