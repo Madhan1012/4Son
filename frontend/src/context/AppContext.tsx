@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, invalidateApiCache, localTodayIso } from "../lib/api";
-import type { Language, Profile, ToolchainInfo } from "../types/api";
+import type { Language, Profile, SqliteEngineInfo, ToolchainInfo } from "../types/api";
 
 type Theme = "dark" | "light";
 
@@ -9,6 +9,7 @@ interface AppContextValue {
   activeProfile: Profile | null;
   loadingProfiles: boolean;
   toolchains: Record<Language, ToolchainInfo> | null;
+  sqliteEngine: SqliteEngineInfo | null;
   theme: Theme;
   solvedToday: boolean;
   toggleTheme: () => void;
@@ -39,6 +40,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
   const [loadingProfiles, setLoadingProfiles] = useState(true);
   const [toolchains, setToolchains] = useState<Record<Language, ToolchainInfo> | null>(null);
+  const [sqliteEngine, setSqliteEngine] = useState<SqliteEngineInfo | null>(null);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     return saved === "light" ? "light" : "dark";
@@ -77,6 +79,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api.getToolchains(force);
       setToolchains(res.toolchains);
+      if (res.sqlite) setSqliteEngine(res.sqlite);
     } catch {
       // keep previous state on transient error
     }
@@ -133,6 +136,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activeProfile,
         loadingProfiles,
         toolchains,
+        sqliteEngine,
         theme,
         solvedToday,
         toggleTheme,

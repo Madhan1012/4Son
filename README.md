@@ -23,15 +23,17 @@ Override ports anytime via `FOURSON_BACKEND_PORT` / `FOURSON_FRONTEND_PORT`.
 
 ## Importing Questions
 
-Import one or more JSON question files (idempotent upsert by `slug`):
+Import DSA or SQL JSON question files (idempotent upsert by `slug`):
 
 ```bash
-backend/.venv/bin/python -m backend.scripts.import_problems data/seed_sample.json
-# or via Makefile
-make import FILE=data/my_200_problems.json
+# DSA bank (200 problems)
+make import FILE=data/4son_200_problems.json
+
+# SQL bank (100 case-based SQLite problems)
+make import-sql FILE=data/4son_100_sql.json
 ```
 
-You can also POST the JSON array directly to `POST /api/admin/import`.
+You can also POST JSON arrays directly to `POST /api/admin/import` (DSA) or `POST /api/sql/admin/import` (SQL).
 
 ## Running Tests & Production Build
 

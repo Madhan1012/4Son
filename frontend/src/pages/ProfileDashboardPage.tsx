@@ -6,13 +6,14 @@ import {
   CalendarDays,
   Clock,
   Code2,
+  Database,
   Flame,
   Loader2,
   Target,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { api, LANGUAGE_META } from "../lib/api";
-import type { Language, ProfileStats, Submission } from "../types/api";
+import type { Language, ProfileStats, SqlSubmission, Submission } from "../types/api";
 import { DifficultyBadge, VerdictText } from "../components/Badges";
 import { ContributionHeatmap } from "../components/ContributionHeatmap";
 import { DifficultyDonut } from "../components/DifficultyDonut";
@@ -31,6 +32,8 @@ export function ProfileDashboardPage() {
 
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [recentSubs, setRecentSubs] = useState<Submission[]>([]);
+  const [recentSqlSubs, setRecentSqlSubs] = useState<SqlSubmission[]>([]);
+  const [subTab, setSubTab] = useState<"dsa" | "sql">("dsa");
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -44,13 +47,15 @@ export function ProfileDashboardPage() {
 
     (async () => {
       try {
-        const [st, subs] = await Promise.all([
+        const [st, subs, sqlSubs] = await Promise.all([
           api.getProfileStats(activeProfile.id, selectedYear),
           api.getSubmissions({ profile_id: activeProfile.id, limit: 25 }),
+          api.getSqlSubmissions({ profile_id: activeProfile.id, limit: 25 }),
         ]);
         if (!cancelled) {
           setStats(st);
           setRecentSubs(subs);
+          setRecentSqlSubs(sqlSubs);
         }
       } catch (err) {
         if (!cancelled) {
@@ -346,18 +351,195 @@ export function ProfileDashboardPage() {
         )}
       </section>
 
-      {/* Recent Submissions List */}
+      {/* Separate SQL Mastery Section */}
+      {stats.sql && (
+        <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 text-[#38bdf8]" />
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                SQL Practice Progress
+              </h2>
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="font-mono text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">
+                  {stats.sql.total_solved}
+                </strong>{" "}
+                / {stats.sql.total_target} solved ({stats.sql.total_available} loaded)
+              </span>
+              <Link
+                to="/sql"
+                className="font-medium text-[#38bdf8] hover:underline"
+              >
+                Open SQL Bank →
+              </Link>
+            </div>
+          </div>
+
+          <div className="mb-4 grid grid-cols-3 gap-3">
+            {(["Easy", "Medium", "Hard"] as const).map((diff) => {
+              const info = stats.sql!.difficulty[diff];
+              const pct = info.available > 0 ? Math.round((info.solved / info.available) * 100) : 0;
+              const barColor =
+                diff === "Easy" ? "#00b8a3" : diff === "Medium" ? "#ffc01e" : "#ff375f";
+              return (
+                <div
+                  key={diff}
+                  className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">{diff}</span>
+                    <span className="font-mono text-[var(--text-secondary)]">
+                      {info.solved}/{info.available}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${pct}%`, backgroundColor: barColor }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {stats.sql.topics.length > 0 && (
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {stats.sql.topics.map((t) => {
+                const pct = t.total > 0 ? Math.round((t.solved / t.total) * 100) : 0;
+                return (
+                  <div
+                    key={t.name}
+                    className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="truncate font-medium text-[var(--text-primary)]">
+                        {t.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)]">
+                        {t.solved}/{t.total}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-default)]">
+                      <div
+                        className="h-full rounded-full bg-[#38bdf8] transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Recent Submissions List (DSA / SQL switcher) */}
       <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            Recent Submissions
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] px-5 py-3.5">
+          <div className="flex items-center gap-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Recent Submissions
+            </h2>
+            <div className="flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setSubTab("dsa")}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  subTab === "dsa"
+                    ? "bg-[var(--bg-surface)] text-[#ffa116] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                DSA ({recentSubs.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubTab("sql")}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  subTab === "sql"
+                    ? "bg-[var(--bg-surface)] text-[#38bdf8] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                SQL ({recentSqlSubs.length})
+              </button>
+            </div>
+          </div>
           <span className="text-xs text-[var(--text-muted)]">
-            Click any row to inspect submitted code
+            {subTab === "dsa" ? "Click any row to inspect submitted code" : "Click a problem to reopen query workspace"}
           </span>
         </div>
 
-        {recentSubs.length === 0 ? (
+        {subTab === "sql" ? (
+          recentSqlSubs.length === 0 ? (
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
+              No SQL submissions recorded yet.{" "}
+              <Link to="/sql" className="font-semibold text-[#38bdf8] hover:underline">
+                Open the SQL bank to try a query
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 pl-5">SQL Problem</th>
+                    <th className="px-3 py-2.5">Difficulty</th>
+                    <th className="px-3 py-2.5">Verdict</th>
+                    <th className="px-3 py-2.5">Cases</th>
+                    <th className="px-3 py-2.5">Runtime</th>
+                    <th className="py-2.5 pr-5 pl-3 text-right">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {recentSqlSubs.map((sub) => (
+                    <tr
+                      key={sub.id}
+                      className="transition-colors hover:bg-[var(--bg-surface-hover)]"
+                    >
+                      <td className="py-3 pr-3 pl-5">
+                        {sub.problem_slug ? (
+                          <Link
+                            to={`/sql/${sub.problem_slug}`}
+                            className="font-medium text-[var(--text-primary)] hover:text-[#38bdf8]"
+                          >
+                            <span className="mr-1.5 font-mono text-[var(--text-muted)]">
+                              {sub.problem_number}.
+                            </span>
+                            {sub.problem_title}
+                          </Link>
+                        ) : (
+                          <span>SQL #{sub.problem_id}</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
+                        {sub.problem_difficulty && (
+                          <DifficultyBadge difficulty={sub.problem_difficulty} compact />
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
+                        <VerdictText verdict={sub.status} />
+                      </td>
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)]">
+                        {sub.passed_cases}/{sub.total_cases}
+                      </td>
+                      <td className="px-3 py-3 font-mono text-[var(--text-secondary)]">
+                        {sub.runtime_ms !== null ? `${sub.runtime_ms} ms` : "—"}
+                      </td>
+                      <td className="py-3 pr-5 pl-3 text-right font-mono text-[11px] text-[var(--text-muted)]">
+                        {sub.submitted_at}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : recentSubs.length === 0 ? (
           <div className="py-12 text-center text-xs text-[var(--text-muted)]">
             No submissions recorded yet.{" "}
             <Link to="/problems" className="font-semibold text-[#ffa116] hover:underline">

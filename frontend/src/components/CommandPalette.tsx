@@ -4,6 +4,7 @@ import {
   BarChart3,
   CheckCircle2,
   Code2,
+  Database,
   Moon,
   Search,
   Shuffle,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { api } from "../lib/api";
-import type { ProblemSummary } from "../types/api";
+import type { Difficulty, ProblemStatus } from "../types/api";
 import { DifficultyBadge } from "./Badges";
 
 interface CommandPaletteProps {
@@ -20,11 +21,24 @@ interface CommandPaletteProps {
   onClose: () => void;
 }
 
+interface UnifiedSearchItem {
+  key: string;
+  section: "DSA" | "SQL";
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: string;
+  topics: string[];
+  status: ProblemStatus;
+  href: string;
+}
+
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate();
   const { activeProfile, theme, toggleTheme } = useApp();
   const [query, setQuery] = useState("");
-  const [problems, setProblems] = useState<ProblemSummary[]>([]);
+  const [items, setItems] = useState<UnifiedSearchItem[]>([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -33,28 +47,57 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     setQuery("");
     setSelectedIdx(0);
     window.setTimeout(() => inputRef.current?.focus(), 10);
-    void api
-      .getProblems({ profile_id: activeProfile.id })
-      .then((res) => setProblems(res.problems))
+
+    void Promise.all([
+      api.getProblems({ profile_id: activeProfile.id }),
+      api.getSqlProblems({ profile_id: activeProfile.id }),
+    ])
+      .then(([dsaRes, sqlRes]) => {
+        const dsaItems: UnifiedSearchItem[] = dsaRes.problems.map((p) => ({
+          key: `dsa-${p.id}`,
+          section: "DSA",
+          number: p.number,
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          source: p.source,
+          topics: p.topics,
+          status: p.status,
+          href: `/problems/${p.slug}`,
+        }));
+        const sqlItems: UnifiedSearchItem[] = sqlRes.problems.map((p) => ({
+          key: `sql-${p.id}`,
+          section: "SQL",
+          number: p.number,
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          source: p.source,
+          topics: p.topics,
+          status: p.status,
+          href: `/sql/${p.slug}`,
+        }));
+        setItems([...dsaItems, ...sqlItems]);
+      })
       .catch(() => {});
   }, [open, activeProfile]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return problems.slice(0, 12);
-    return problems
+    if (!q) return items.slice(0, 12);
+    return items
       .filter((p) => {
-        const hay = `${p.number} ${p.title} ${p.slug} ${p.difficulty} ${p.source} ${p.topics.join(" ")}`.toLowerCase();
+        const hay = `${p.section} ${p.number} ${p.title} ${p.slug} ${p.difficulty} ${p.source} ${p.topics.join(" ")}`.toLowerCase();
         return hay.includes(q);
       })
-      .slice(0, 12);
-  }, [problems, query]);
+      .slice(0, 14);
+  }, [items, query]);
 
   const actions = useMemo(
     () => [
       {
-        id: "action-random",
-        label: "Pick a Random Unsolved Problem",
+        id: "action-random-dsa",
+        label: "Pick Random DSA Problem",
         icon: Shuffle,
         run: async () => {
           if (!activeProfile) return;
@@ -63,10 +106,26 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         },
       },
       {
+        id: "action-random-sql",
+        label: "Pick Random SQL Problem",
+        icon: Database,
+        run: async () => {
+          if (!activeProfile) return;
+          const rnd = await api.getRandomSqlProblem({ profile_id: activeProfile.id });
+          navigate(`/sql/${rnd.slug}`);
+        },
+      },
+      {
         id: "action-problems",
-        label: "Go to Problems List",
+        label: "Go to DSA Problem Bank",
         icon: Code2,
         run: () => navigate("/problems"),
+      },
+      {
+        id: "action-sql",
+        label: "Go to SQL Practice Bank",
+        icon: Database,
+        run: () => navigate("/sql"),
       },
       {
         id: "action-profile",
@@ -109,7 +168,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         if (selectedIdx < filtered.length) {
           const prob = filtered[selectedIdx];
           if (prob) {
-            navigate(`/problems/${prob.slug}`);
+            navigate(prob.href);
             onClose();
           }
         } else {
@@ -149,7 +208,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               setQuery(e.target.value);
               setSelectedIdx(0);
             }}
-            placeholder="Jump to problem (#, title, topic) or run a command..."
+            placeholder="Jump to DSA or SQL problem (#, title, topic) or command..."
             className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <button
@@ -166,20 +225,25 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           {filtered.length > 0 && (
             <div className="mb-2">
               <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Problems
+                Problems (DSA & SQL)
               </div>
               {filtered.map((p, idx) => {
                 const active = idx === selectedIdx;
                 return (
                   <button
-                    key={p.id}
+                    key={p.key}
                     type="button"
                     onMouseEnter={() => {
                       setSelectedIdx(idx);
-                      if (activeProfile) api.prefetchProblemDetail(p.slug, activeProfile.id);
+                      if (!activeProfile) return;
+                      if (p.section === "SQL") {
+                        api.prefetchSqlProblemDetail(p.slug, activeProfile.id);
+                      } else {
+                        api.prefetchProblemDetail(p.slug, activeProfile.id);
+                      }
                     }}
                     onClick={() => {
-                      navigate(`/problems/${p.slug}`);
+                      navigate(p.href);
                       onClose();
                     }}
                     className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
@@ -194,6 +258,15 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       ) : (
                         <span className="h-3.5 w-3.5 shrink-0" />
                       )}
+                      <span
+                        className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          p.section === "SQL"
+                            ? "bg-[#38bdf8]/15 text-[#38bdf8]"
+                            : "bg-[#ffa116]/15 text-[#ffa116]"
+                        }`}
+                      >
+                        {p.section}
+                      </span>
                       <span className="font-mono text-[11px] text-[var(--text-muted)]">
                         #{p.number}
                       </span>

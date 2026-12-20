@@ -10,6 +10,12 @@ const ProblemListPage = lazy(() =>
 const ProblemWorkspacePage = lazy(() =>
   import("./pages/ProblemWorkspacePage").then((m) => ({ default: m.ProblemWorkspacePage }))
 );
+const SqlListPage = lazy(() =>
+  import("./pages/SqlListPage").then((m) => ({ default: m.SqlListPage }))
+);
+const SqlWorkspacePage = lazy(() =>
+  import("./pages/SqlWorkspacePage").then((m) => ({ default: m.SqlWorkspacePage }))
+);
 const ProfileDashboardPage = lazy(() =>
   import("./pages/ProfileDashboardPage").then((m) => ({ default: m.ProfileDashboardPage }))
 );
@@ -45,6 +51,8 @@ export default function App() {
           <Route path="/" element={<Navigate to="/problems" replace />} />
           <Route path="/problems" element={<ProblemListPage />} />
           <Route path="/problems/:slug" element={<ProblemWorkspacePage />} />
+          <Route path="/sql" element={<SqlListPage />} />
+          <Route path="/sql/:slug" element={<SqlWorkspacePage />} />
           <Route path="/profile" element={<ProfileDashboardPage />} />
           <Route path="*" element={<Navigate to="/problems" replace />} />
         </Routes>

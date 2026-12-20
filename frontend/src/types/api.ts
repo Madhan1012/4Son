@@ -1,12 +1,18 @@
 export type Language = "python" | "c" | "rust" | "java";
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type SourcePlatform = "LeetCode" | "HackerRank" | "CodeChef";
+export type SqlSourcePlatform = "LeetCode" | "HackerRank" | "CodeChef" | "StrataScratch" | "Custom";
 export type ProblemStatus = "Solved" | "Attempted" | "Todo";
 export type Verdict =
   | "Accepted"
   | "Wrong Answer"
   | "Time Limit Exceeded"
   | "Compilation Error"
+  | "Runtime Error";
+export type SqlVerdict =
+  | "Accepted"
+  | "Wrong Answer"
+  | "Time Limit Exceeded"
   | "Runtime Error";
 
 export interface Profile {
@@ -29,9 +35,17 @@ export interface ToolchainInfo {
   version: string | null;
 }
 
+export interface SqliteEngineInfo {
+  engine: string;
+  label: string;
+  available: boolean;
+  version: string;
+}
+
 export interface ToolchainsResponse {
   toolchains: Record<Language, ToolchainInfo>;
   supported_languages: Language[];
+  sqlite?: SqliteEngineInfo;
 }
 
 export interface TopicCount {
@@ -201,6 +215,19 @@ export interface ProfileStats {
   };
   languages: Record<Language, number>;
   topics: { name: string; solved: number; total: number }[];
+  sql?: {
+    difficulty: {
+      Easy: { solved: number; available: number };
+      Medium: { solved: number; available: number };
+      Hard: { solved: number; available: number };
+    };
+    total_solved: number;
+    total_available: number;
+    total_target: number;
+    topics: { name: string; solved: number; total: number }[];
+    total_submissions: number;
+    total_accepted: number;
+  };
   activity: {
     current_streak: number;
     longest_streak: number;
@@ -214,4 +241,147 @@ export interface ProfileStats {
   available_years: number[];
   selected_year: number | null;
   heatmap: HeatmapDay[];
+}
+
+// ---------------------------------------------------------------------------
+// Dedicated SQL Practice Section Types
+// ---------------------------------------------------------------------------
+
+export interface SqlColumnMeta {
+  name: string;
+  type: string;
+  pk?: boolean;
+}
+
+export interface SqlTableSchema {
+  table: string;
+  columns: SqlColumnMeta[];
+}
+
+export interface SqlTableSnapshot {
+  table: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+  truncated?: boolean;
+}
+
+export interface SqlProblemSummary {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: SqlSourcePlatform;
+  source_url: string | null;
+  topics: string[];
+  status: ProblemStatus;
+  is_bookmarked: boolean;
+  order_sensitive: boolean;
+  query_mode: "select" | "dml";
+}
+
+export interface SqlProblemListResponse {
+  problems: SqlProblemSummary[];
+  total_count: number;
+  counts: Record<string, number>;
+  solved_counts: Record<string, number>;
+  total_target: number;
+  topics: TopicCount[];
+}
+
+export interface SqlSampleCase {
+  id: number;
+  case_name: string;
+  seed_sql: string;
+  input_tables: SqlTableSnapshot[];
+  expected_columns: string[];
+  expected_rows: (string | number | null)[][];
+  is_sample: boolean;
+  order_index: number;
+}
+
+export interface SqlProblemDetail {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: SqlSourcePlatform;
+  source_url: string | null;
+  description_md: string;
+  schema_sql: string;
+  schema_meta: SqlTableSchema[];
+  examples: ExampleItem[];
+  hints: string[];
+  starter_sql: string;
+  order_sensitive: boolean;
+  query_mode: "select" | "dml";
+  time_limit_ms: number;
+  topics: string[];
+  sample_cases: SqlSampleCase[];
+  draft_sql: string | null;
+  notes_md: string;
+  is_bookmarked: boolean;
+  status: ProblemStatus;
+  total_test_cases: number;
+  prev_slug: string | null;
+  next_slug: string | null;
+}
+
+export interface SqlCaseResult {
+  case_index: number;
+  case_name: string;
+  status: SqlVerdict;
+  runtime_ms: number;
+  seed_sql: string;
+  input_tables: SqlTableSnapshot[];
+  expected_columns: string[] | null;
+  expected_rows: (string | number | null)[][] | null;
+  actual_columns: string[];
+  actual_rows: (string | number | null)[][];
+  error: string;
+  passed: boolean | null;
+  is_custom: boolean;
+  truncated?: boolean;
+}
+
+export interface SqlRunResponse {
+  status: SqlVerdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  cases: SqlCaseResult[];
+}
+
+export interface SqlSubmitResponse {
+  submission_id: number;
+  status: SqlVerdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: SqlCaseResult | null;
+  submitted_at: string;
+  current_streak: number;
+  longest_streak: number;
+  newly_solved: boolean;
+}
+
+export interface SqlSubmission {
+  id: number;
+  profile_id: number;
+  problem_id: number;
+  problem_number: number | null;
+  problem_slug: string | null;
+  problem_title: string | null;
+  problem_difficulty: Difficulty | null;
+  query_sql: string;
+  status: SqlVerdict;
+  runtime_ms: number | null;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: SqlCaseResult | null;
+  submitted_at: string;
 }

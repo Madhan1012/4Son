@@ -5,6 +5,11 @@ import type {
   Profile,
   ProfileStats,
   RunResponse,
+  SqlProblemDetail,
+  SqlProblemListResponse,
+  SqlRunResponse,
+  SqlSubmission,
+  SqlSubmitResponse,
   Submission,
   SubmitResponse,
   ToolchainsResponse,
@@ -241,6 +246,132 @@ export const api = {
     if (params.problem_id !== undefined) qs.set("problem_id", String(params.problem_id));
     if (params.limit !== undefined) qs.set("limit", String(params.limit));
     return request<Submission[]>(`/api/submissions?${qs.toString()}`);
+  },
+
+  // --- Dedicated SQL Practice Section ---
+  getSqlProblems: (
+    params: {
+      profile_id: number;
+      difficulty?: string;
+      source?: string;
+      topic?: string;
+      status?: string;
+      search?: string;
+      bookmarked?: boolean;
+    },
+    signal?: AbortSignal
+  ) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.difficulty) qs.set("difficulty", params.difficulty);
+    if (params.source) qs.set("source", params.source);
+    if (params.topic) qs.set("topic", params.topic);
+    if (params.status) qs.set("status", params.status);
+    if (params.search) qs.set("search", params.search);
+    if (params.bookmarked) qs.set("bookmarked", "true");
+    const url = `/api/sql/problems?${qs.toString()}`;
+    if (signal) return request<SqlProblemListResponse>(url, { signal });
+    return cachedGet<SqlProblemListResponse>(url, 12_000);
+  },
+
+  getRandomSqlProblem: (params: {
+    profile_id: number;
+    difficulty?: string;
+    source?: string;
+    topic?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.difficulty) qs.set("difficulty", params.difficulty);
+    if (params.source) qs.set("source", params.source);
+    if (params.topic) qs.set("topic", params.topic);
+    return request<{ slug: string; number: number; title: string; difficulty: string }>(
+      `/api/sql/problems/random?${qs.toString()}`
+    );
+  },
+
+  getSqlProblemDetail: (slug: string, profileId: number, forceFresh = false) => {
+    const url = `/api/sql/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    if (forceFresh) {
+      responseCache.delete(url);
+      return request<SqlProblemDetail>(url);
+    }
+    return cachedGet<SqlProblemDetail>(url, 20_000);
+  },
+
+  prefetchSqlProblemDetail: (slug: string, profileId: number) => {
+    const url = `/api/sql/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    void cachedGet<SqlProblemDetail>(url, 20_000).catch(() => {});
+  },
+
+  runSqlQuery: (payload: {
+    profile_id: number;
+    problem_id: number;
+    query_sql: string;
+    custom_cases?: {
+      case_name: string;
+      seed_sql: string;
+      expected_columns?: string[] | null;
+      expected_rows?: (string | number | null)[][] | null;
+    }[];
+  }) =>
+    request<SqlRunResponse>("/api/sql/execute/run", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  submitSqlQuery: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    query_sql: string;
+  }) => {
+    const res = await request<SqlSubmitResponse>("/api/sql/execute/submit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/sql/problems");
+    invalidateApiCache(`/api/profiles/${payload.profile_id}`);
+    return res;
+  },
+
+  saveSqlDraft: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    query_sql: string;
+  }) => {
+    const res = await request<{ saved: boolean; updated_at: string }>("/api/sql/drafts", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/sql/problems/");
+    return res;
+  },
+
+  saveSqlNotes: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    notes_md?: string;
+    is_bookmarked?: boolean;
+  }) => {
+    const res = await request<{
+      saved: boolean;
+      notes_md: string;
+      is_bookmarked: boolean;
+      updated_at: string;
+    }>("/api/sql/notes", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/sql/problems");
+    return res;
+  },
+
+  getSqlSubmissions: (params: { profile_id: number; problem_id?: number; limit?: number }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.problem_id !== undefined) qs.set("problem_id", String(params.problem_id));
+    if (params.limit !== undefined) qs.set("limit", String(params.limit));
+    return request<SqlSubmission[]>(`/api/sql/submissions?${qs.toString()}`);
   },
 };
 

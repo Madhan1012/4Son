@@ -1,4 +1,10 @@
-import type { Difficulty, Language, SourcePlatform, Verdict } from "../types/api";
+import type {
+  Difficulty,
+  Language,
+  SourcePlatform,
+  SqlSourcePlatform,
+  Verdict,
+} from "../types/api";
 import { LANGUAGE_META } from "../lib/api";
 
 export function DifficultyBadge({
@@ -24,11 +30,17 @@ export function DifficultyBadge({
   );
 }
 
-export function SourceBadge({ source }: { source: SourcePlatform }) {
-  const styles: Record<SourcePlatform, string> = {
+export function SourceBadge({
+  source,
+}: {
+  source: SourcePlatform | SqlSourcePlatform;
+}) {
+  const styles: Record<SqlSourcePlatform, string> = {
     LeetCode: "text-[#ffa116] bg-[#ffa116]/12 border-[#ffa116]/25",
     HackerRank: "text-[#00b8a3] bg-[#00b8a3]/12 border-[#00b8a3]/25",
     CodeChef: "text-[#a78bfa] bg-[#a78bfa]/12 border-[#a78bfa]/25",
+    StrataScratch: "text-[#38bdf8] bg-[#38bdf8]/12 border-[#38bdf8]/25",
+    Custom: "text-[var(--text-secondary)] bg-[var(--bg-surface-elevated)] border-[var(--border-strong)]",
   };
   return (
     <span

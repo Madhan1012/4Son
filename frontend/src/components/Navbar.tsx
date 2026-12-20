@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Code2,
   Cpu,
+  Database,
   Flame,
   Moon,
   RefreshCw,
@@ -34,6 +35,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
     profiles,
     activeProfile,
     toolchains,
+    sqliteEngine,
     theme,
     solvedToday,
     toggleTheme,
@@ -65,6 +67,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
 
   const isProblems =
     location.pathname === "/" || location.pathname.startsWith("/problems");
+  const isSql = location.pathname.startsWith("/sql");
   const isProfile = location.pathname.startsWith("/profile");
 
   const handleRefreshTc = async () => {
@@ -106,9 +109,23 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                 }`}
               >
                 <Code2 className="h-4 w-4" />
-                <span>Problems</span>
+                <span>DSA</span>
                 {isProblems && (
                   <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#ffa116]" />
+                )}
+              </Link>
+              <Link
+                to="/sql"
+                className={`relative flex h-full items-center gap-1.5 px-3 text-sm font-medium transition-colors ${
+                  isSql
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Database className="h-4 w-4" />
+                <span>SQL</span>
+                {isSql && (
+                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#38bdf8]" />
                 )}
               </Link>
               <Link
@@ -247,6 +264,22 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                         </div>
                       );
                     })}
+                    {sqliteEngine && (
+                      <div className="flex items-start justify-between gap-2 rounded-lg border border-[#38bdf8]/20 bg-[var(--bg-subtle)] px-2.5 py-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#38bdf8]" />
+                            <span className="text-xs font-semibold">SQL Engine</span>
+                          </div>
+                          <p className="mt-0.5 truncate pl-3.5 font-mono text-[11px] text-[var(--text-muted)]">
+                            {sqliteEngine.version} (in-memory)
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded bg-[#38bdf8]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#38bdf8]">
+                          Ready
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
