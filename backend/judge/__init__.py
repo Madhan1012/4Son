@@ -17,19 +17,37 @@ from backend.judge.sql_runner import (
     introspect_schema,
     preview_case_tables,
 )
+from backend.judge.workspace_runner import (
+    SANDBOX_MANAGER,
+    ShellCaseInput,
+    ShellCaseOutcome,
+    ShellExecutionSummary,
+    check_shell_constraints,
+    detect_shell_toolchains,
+    execute_shell_submission,
+    preview_shell_case,
+)
 
 __all__ = [
     "CaseInput",
     "CaseOutcome",
     "ExecutionSummary",
+    "SANDBOX_MANAGER",
+    "ShellCaseInput",
+    "ShellCaseOutcome",
+    "ShellExecutionSummary",
     "SqlCaseInput",
     "SqlCaseOutcome",
     "SqlExecutionSummary",
+    "check_shell_constraints",
+    "detect_shell_toolchains",
     "detect_sqlite_engine",
     "detect_toolchains",
     "execute_code",
+    "execute_shell_submission",
     "execute_sql_query",
     "introspect_schema",
     "normalize_output",
     "preview_case_tables",
+    "preview_shell_case",
 ]

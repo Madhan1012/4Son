@@ -1,0 +1,242 @@
+[
+  {
+    "number": 1,
+    "slug": "top-error-ips",
+    "title": "Top 3 Error IP Addresses",
+    "track": "bash",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": ["Text Processing", "Log Forensics", "Pipelines"],
+    "grade_mode": "stdout",
+    "stdout_order_sensitive": true,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Given `access.log` in the current directory where each line has the format `IP STATUS PATH`, print the **top 3 IP addresses** that returned HTTP `500` errors.\n\nFormat each line as `<count> <ip>`, sorted by **count descending**, breaking ties by **IP address ascending** (lexicographical). If fewer than 3 IPs had `500` errors, print all of them.",
+    "constraints_md": "- Use standard POSIX/GNU shell tools (`awk`, `grep`, `sort`, `uniq`, `head`).\n- Do not invoke `python`, `python3`, `perl`, `ruby`, or `node`.",
+    "constraints": {
+      "forbidden_patterns": ["\\bpython3?\\b", "\\bperl\\b", "\\bnode\\b", "\\bruby\\b"],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "access.log:\n10.0.0.1 500 /api\n10.0.0.2 200 /home\n10.0.0.1 500 /login\n10.0.0.3 500 /api",
+        "output": "2 10.0.0.1\n1 10.0.0.3",
+        "explanation": "10.0.0.1 had two 500 errors and 10.0.0.3 had one; 200 responses are ignored."
+      }
+    ],
+    "hints": [
+      "Filter rows where `$2 == 500` using `awk`, then pipe into `sort | uniq -c`.",
+      "Use `sort -k1,1nr -k2,2 | head -n 3` and clean leading whitespace with `awk '{ print $1, $2 }'`."
+    ],
+    "starter_code": "#!/usr/bin/env bash\n# Write your Bash solution below.\n",
+    "reference_solution": "awk '$2 == 500 { print $1 }' access.log | sort | uniq -c | sort -k1,1nr -k2,2 | head -n 3 | awk '{ print $1, $2 }'\n",
+    "test_cases": [
+      {
+        "case_name": "Standard access log",
+        "setup_sh": "cat <<'EOF' > access.log\n10.0.0.1 500 /api\n10.0.0.2 200 /home\n10.0.0.1 500 /login\n10.0.0.3 500 /api\nEOF",
+        "stdin_data": null,
+        "expected_stdout": "2 10.0.0.1\n1 10.0.0.3",
+        "verify_sh": null,
+        "is_sample": true
+      },
+      {
+        "case_name": "Tie-breaking and top-3 cap",
+        "setup_sh": "cat <<'EOF' > access.log\n192.168.1.9 500 /a\n192.168.1.2 500 /b\n192.168.1.5 500 /c\n192.168.1.2 500 /d\n192.168.1.9 500 /e\n192.168.1.8 500 /f\n192.168.1.1 500 /g\n192.168.1.1 404 /h\nEOF",
+        "stdin_data": null,
+        "expected_stdout": "2 192.168.1.2\n2 192.168.1.9\n1 192.168.1.1",
+        "verify_sh": null,
+        "is_sample": true
+      },
+      {
+        "case_name": "Ignore 500 inside path column",
+        "setup_sh": "cat <<'EOF' > access.log\n10.1.0.4 200 /items/500\n10.1.0.9 500 /checkout\n10.1.0.9 500 /checkout\n10.1.0.9 500 /checkout\n10.1.0.2 503 /health\n10.1.0.7 500 /pay\nEOF",
+        "stdin_data": null,
+        "expected_stdout": "3 10.1.0.9\n1 10.1.0.7",
+        "verify_sh": null,
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "archive-clean-service-logs",
+    "title": "Sanitize, Archive & Lock Service Logs",
+    "track": "bash",
+    "difficulty": "Medium",
+    "source": "LinuxLab",
+    "source_url": null,
+    "topics": ["File Systems", "Permissions", "Text Processing"],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "A service writes raw logs under `logs/` alongside stale empty `.tmp` files. Clean and archive them inside the workspace:\n\n1. Create `archive/` if it does not exist.\n2. For every `*.log` file directly inside `logs/`, copy only non-`DEBUG` lines (lines **not** starting with `DEBUG`) to `archive/<filename>` and set its permissions to `0640`.\n3. Delete all empty (`0`-byte) `*.tmp` files inside `logs/`, keeping non-empty `*.tmp` files intact.\n4. Write `archive/MANIFEST.txt` listing `<filename> <line_count>` for each archived `.log` file, sorted alphabetically by filename.",
+    "constraints_md": "- Do not delete the original files in `logs/*.log`.\n- Do not invoke Python, Perl, Ruby, or Node.",
+    "constraints": {
+      "forbidden_patterns": ["\\bpython3?\\b", "\\bperl\\b", "\\bnode\\b", "\\bruby\\b"],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "logs/api.log (1 DEBUG line, 2 ERROR lines), logs/empty.tmp (0 bytes), logs/active.tmp (5 bytes)",
+        "output": "archive/api.log (mode 0640, 2 lines), archive/MANIFEST.txt ('api.log 2'), logs/empty.tmp removed, logs/active.tmp preserved.",
+        "explanation": "DEBUG lines are stripped, archived logs locked to 0640, empty temp files cleaned."
+      }
+    ],
+    "hints": [
+      "Use `grep -v '^DEBUG' \"$f\" > \"archive/$base\" || true` so files with only DEBUG lines don't abort your script.",
+      "Use `find logs -maxdepth 1 -name '*.tmp' -size 0 -delete` to remove only 0-byte temp files."
+    ],
+    "starter_code": "#!/usr/bin/env bash\n# Sanitize logs/*.log into archive/, remove 0-byte logs/*.tmp, and write archive/MANIFEST.txt.\n",
+    "reference_solution": "mkdir -p archive\n: > archive/MANIFEST.txt\nfor f in logs/*.log; do\n  [ -e \"$f\" ] || continue\n  base=\"$(basename \"$f\")\"\n  grep -v '^DEBUG' \"$f\" > \"archive/$base\" || true\n  chmod 0640 \"archive/$base\"\n  cnt=\"$(wc -l < \"archive/$base\" | tr -d ' ')\"\n  echo \"$base $cnt\" >> archive/MANIFEST.txt\ndone\nLC_ALL=C sort -o archive/MANIFEST.txt archive/MANIFEST.txt\nfind logs -maxdepth 1 -type f -name '*.tmp' -size 0 -delete\n",
+    "test_cases": [
+      {
+        "case_name": "Mixed logs and empty/non-empty tmp files",
+        "setup_sh": "mkdir -p logs\ncat <<'EOF' > logs/api.log\nDEBUG boot\nINFO started\nERROR timeout\nEOF\ncat <<'EOF' > logs/auth.log\nINFO login ok\nDEBUG token refresh\nEOF\n: > logs/stale.tmp\necho 'busy' > logs/active.tmp\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -d archive || { echo 'archive/ directory missing' >&2; exit 1; }\ntest \"$(stat -c '%a' archive/api.log)\" = \"640\" || { echo 'archive/api.log mode must be 0640' >&2; exit 1; }\ntest \"$(stat -c '%a' archive/auth.log)\" = \"640\" || { echo 'archive/auth.log mode must be 0640' >&2; exit 1; }\n! grep -q '^DEBUG' archive/api.log || { echo 'DEBUG line leaked into archive/api.log' >&2; exit 1; }\ntest ! -e logs/stale.tmp || { echo 'Empty logs/stale.tmp should be deleted' >&2; exit 1; }\ntest -f logs/active.tmp || { echo 'Non-empty logs/active.tmp must be preserved' >&2; exit 1; }\ntest -f logs/api.log || { echo 'Original logs/api.log must remain' >&2; exit 1; }\nexpected=$'api.log 2\\nauth.log 1'\ntest \"$(cat archive/MANIFEST.txt)\" = \"$expected\" || { echo \"MANIFEST mismatch: got $(cat archive/MANIFEST.txt)\" >&2; exit 1; }\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Log containing only DEBUG lines produces 0-line archive",
+        "setup_sh": "mkdir -p logs\ncat <<'EOF' > logs/worker.log\nDEBUG tick 1\nDEBUG tick 2\nEOF\n: > logs/dead.tmp\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test -f archive/worker.log || { echo 'archive/worker.log missing' >&2; exit 1; }\ntest \"$(stat -c '%a' archive/worker.log)\" = \"640\" || { echo 'archive/worker.log mode must be 0640' >&2; exit 1; }\ntest ! -e logs/dead.tmp || { echo 'Empty logs/dead.tmp not removed' >&2; exit 1; }\ntest \"$(cat archive/MANIFEST.txt)\" = \"worker.log 0\" || { echo \"Expected 'worker.log 0', got '$(cat archive/MANIFEST.txt)'\" >&2; exit 1; }\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Multiple logs preserve non-leading DEBUG text",
+        "setup_sh": "mkdir -p logs\ncat <<'EOF' > logs/z_svc.log\nWARN DEBUG mode active\nDEBUG verbose\nEOF\ncat <<'EOF' > logs/a_svc.log\nERROR crash\nINFO recover\nINFO healthy\nEOF\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "grep -q 'WARN DEBUG mode active' archive/z_svc.log || { echo 'Only lines starting with DEBUG should be stripped' >&2; exit 1; }\nexpected=$'a_svc.log 3\\nz_svc.log 1'\ntest \"$(cat archive/MANIFEST.txt)\" = \"$expected\" || { echo \"MANIFEST mismatch\" >&2; exit 1; }\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 1,
+    "slug": "git-init-and-first-commit",
+    "title": "Initialize Repository & Ignore Build Artifacts",
+    "track": "git",
+    "difficulty": "Easy",
+    "source": "4Son Original",
+    "source_url": null,
+    "topics": ["Initialization", "Staging & Ignore"],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "Initialize a new Git repository on branch `main`, create a `.gitignore` that ignores `*.log` and `build/`, and commit `.gitignore` and `README.md` with the exact commit message `Initial commit` without tracking any ignored build artifacts.",
+    "constraints_md": "- Working tree must be completely clean (`git status --porcelain` empty) after your commit.\n- `debug.log` and `build/app.o` must remain untracked/ignored.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Unversioned directory containing README.md, debug.log, and build/app.o",
+        "output": "Branch main with 1 commit ('Initial commit') tracking .gitignore and README.md; clean git status.",
+        "explanation": "Git ignores debug.log and build/app.o via .gitignore."
+      }
+    ],
+    "hints": [
+      "Use `git init -b main` to start directly on branch `main`.",
+      "Write `*.log` and `build/` to `.gitignore`, then `git add .` and `git commit -m \"Initial commit\"`."
+    ],
+    "starter_code": "# Write the Git CLI commands to run inside the workspace root.\n",
+    "reference_solution": "git init -b main\nprintf '*.log\\nbuild/\\n' > .gitignore\ngit add .gitignore README.md\ngit commit -m \"Initial commit\"\n",
+    "test_cases": [
+      {
+        "case_name": "Standard unversioned project",
+        "setup_sh": "mkdir -p build\necho '# 4Son' > README.md\necho 'trace' > debug.log\necho 'bin' > build/app.o\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\" || { echo 'Expected branch main' >&2; exit 1; }\ntest \"$(git rev-list --count HEAD)\" -eq 1 || { echo 'Expected exactly 1 commit' >&2; exit 1; }\ntest \"$(git log -1 --format=%s)\" = \"Initial commit\" || { echo 'Commit message mismatch' >&2; exit 1; }\ngit ls-files --error-unmatch README.md .gitignore >/dev/null || { echo 'README.md and .gitignore must be tracked' >&2; exit 1; }\n! git ls-files --error-unmatch debug.log >/dev/null 2>&1 || { echo 'debug.log must not be tracked' >&2; exit 1; }\n! git ls-files --error-unmatch build/app.o >/dev/null 2>&1 || { echo 'build/app.o must not be tracked' >&2; exit 1; }\ntest -z \"$(git status --porcelain)\" || { echo 'Working tree is not clean' >&2; exit 1; }\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Nested build files and multiple logs",
+        "setup_sh": "mkdir -p build/release\necho '# Service' > README.md\necho 'err' > error.log\necho 'access' > access.log\necho 'elf' > build/release/server\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\" || { echo 'Expected branch main' >&2; exit 1; }\ntest \"$(git rev-list --count HEAD)\" -eq 1 || { echo 'Expected 1 commit' >&2; exit 1; }\ntest \"$(git log -1 --format=%s)\" = \"Initial commit\" || { echo 'Commit message mismatch' >&2; exit 1; }\ntest \"$(git ls-files | wc -l | tr -d ' ')\" -eq 2 || { echo 'Only .gitignore and README.md should be tracked' >&2; exit 1; }\ntest -z \"$(git status --porcelain)\" || { echo 'Working tree is not clean (ignored files leaking?)' >&2; exit 1; }\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Preserves existing README content untouched",
+        "setup_sh": "mkdir -p build\nprintf '# Custom Docs\\nv2.4\\n' > README.md\necho 'debug' > app.log\necho 'obj' > build/main.o\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git show HEAD:README.md)\" = $'# Custom Docs\\nv2.4' || { echo 'README.md content changed' >&2; exit 1; }\ntest -z \"$(git status --porcelain)\" || { echo 'Working tree is not clean' >&2; exit 1; }\n",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "resolve-feature-merge-conflict",
+    "title": "Resolve Diverged Branch Merge Conflict",
+    "track": "git",
+    "difficulty": "Medium",
+    "source": "GitLab",
+    "source_url": null,
+    "topics": ["Branching", "Merging", "Conflict Resolution"],
+    "grade_mode": "workspace",
+    "stdout_order_sensitive": false,
+    "expected_exit_code": 0,
+    "allow_nonzero_user_exit": false,
+    "time_limit_ms": 3000,
+    "description_md": "You are on branch `main`. Both `main` and `feature/cache` diverged from a common ancestor and modified `config.env` on conflicting lines:\n\n- `main` updated `TIMEOUT=30` (leaving `CACHE=off`).\n- `feature/cache` enabled `CACHE=redis` (leaving `TIMEOUT=10`).\n\nMerge `feature/cache` into `main`, resolve the conflict in `config.env` so **both** changes are kept (`TIMEOUT=30` and `CACHE=redis`, with no conflict markers), and complete the merge commit on `main`.",
+    "constraints_md": "- Create a true **2-parent merge commit** on `main` (do not rebase or squash).\n- `config.env` must contain both `TIMEOUT=30` and `CACHE=redis`, and zero `<<<<<<<` / `=======` / `>>>>>>>` conflict markers.\n- Working tree must be clean when finished.",
+    "constraints": {
+      "forbidden_patterns": [],
+      "required_patterns": []
+    },
+    "examples": [
+      {
+        "input": "Diverged main (TIMEOUT=30) and feature/cache (CACHE=redis) both editing config.env",
+        "output": "2-parent merge commit on main with config.env containing TIMEOUT=30 and CACHE=redis; clean git status.",
+        "explanation": "Running `git merge feature/cache` hits a conflict (exit 1); resolve config.env, `git add config.env`, and `git commit --no-edit`."
+      }
+    ],
+    "hints": [
+      "Remember that `git merge feature/cache` exits non-zero when a conflict happens — handle it cleanly (`git merge feature/cache || true`).",
+      "Overwrite or edit `config.env` with the merged settings, then run `git add config.env && git commit -m \"Merge feature/cache\"`."
+    ],
+    "starter_code": "# Merge feature/cache into main, resolve config.env keeping both changes, and commit the merge.\n",
+    "reference_solution": "git merge feature/cache || true\nprintf 'APP=4son\\nTIMEOUT=30\\nCACHE=redis\\n' > config.env\ngit add config.env\ngit commit -m \"Merge feature/cache into main\"\n",
+    "test_cases": [
+      {
+        "case_name": "Standard two-branch config conflict",
+        "setup_sh": "git init -b main >/dev/null\nprintf 'APP=4son\\nTIMEOUT=10\\nCACHE=off\\n' > config.env\ngit add config.env && git commit -m 'Base config' >/dev/null\ngit checkout -b feature/cache >/dev/null\nprintf 'APP=4son\\nTIMEOUT=10\\nCACHE=redis\\n' > config.env\ngit add config.env && git commit -m 'Enable redis cache' >/dev/null\ngit checkout main >/dev/null\nprintf 'APP=4son\\nTIMEOUT=30\\nCACHE=off\\n' > config.env\ngit add config.env && git commit -m 'Raise timeout to 30' >/dev/null\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "test \"$(git branch --show-current)\" = \"main\" || { echo 'Must be on branch main' >&2; exit 1; }\nparents=\"$(git rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')\"\ntest \"$parents\" -eq 3 || { echo 'HEAD must be a 2-parent merge commit' >&2; exit 1; }\ngit merge-base --is-ancestor feature/cache main || { echo 'feature/cache is not merged into main' >&2; exit 1; }\ngrep -qx 'TIMEOUT=30' config.env || { echo 'config.env missing TIMEOUT=30' >&2; exit 1; }\ngrep -qx 'CACHE=redis' config.env || { echo 'config.env missing CACHE=redis' >&2; exit 1; }\n! grep -Eq '^(<<<<<<<|=======|>>>>>>>)' config.env || { echo 'Conflict markers remain in config.env' >&2; exit 1; }\ntest -z \"$(git status --porcelain)\" || { echo 'Working tree must be clean' >&2; exit 1; }\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Extra non-conflicting file on feature branch preserved",
+        "setup_sh": "git init -b main >/dev/null\nprintf 'APP=4son\\nTIMEOUT=10\\nCACHE=off\\n' > config.env\ngit add config.env && git commit -m 'Base config' >/dev/null\ngit checkout -b feature/cache >/dev/null\nprintf 'APP=4son\\nTIMEOUT=10\\nCACHE=redis\\n' > config.env\necho 'redis-host=127.0.0.1' > cache.ini\ngit add config.env cache.ini && git commit -m 'Add redis cache and ini' >/dev/null\ngit checkout main >/dev/null\nprintf 'APP=4son\\nTIMEOUT=30\\nCACHE=off\\n' > config.env\ngit add config.env && git commit -m 'Timeout 30' >/dev/null\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "parents=\"$(git rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')\"\ntest \"$parents\" -eq 3 || { echo 'HEAD must be a 2-parent merge commit' >&2; exit 1; }\ntest -f cache.ini || { echo 'Non-conflicting cache.ini from feature/cache was lost' >&2; exit 1; }\ngrep -qx 'TIMEOUT=30' config.env && grep -qx 'CACHE=redis' config.env || { echo 'Resolved config.env missing required keys' >&2; exit 1; }\ntest -z \"$(git status --porcelain)\" || { echo 'Working tree must be clean' >&2; exit 1; }\n",
+        "is_sample": true
+      },
+      {
+        "case_name": "Multiple commits ahead on both branches",
+        "setup_sh": "git init -b main >/dev/null\nprintf 'APP=4son\\nTIMEOUT=10\\nCACHE=off\\n' > config.env\ngit add config.env && git commit -m 'Base' >/dev/null\ngit checkout -b feature/cache >/dev/null\necho '# Cache' > CACHE.md\ngit add CACHE.md && git commit -m 'Doc cache' >/dev/null\nprintf 'APP=4son\\nTIMEOUT=10\\nCACHE=redis\\n' > config.env\ngit add config.env && git commit -m 'Enable redis' >/dev/null\ngit checkout main >/dev/null\necho 'v2' > VERSION\ngit add VERSION && git commit -m 'Bump version' >/dev/null\nprintf 'APP=4son\\nTIMEOUT=30\\nCACHE=off\\n' > config.env\ngit add config.env && git commit -m 'Timeout 30' >/dev/null\n",
+        "stdin_data": null,
+        "expected_stdout": null,
+        "verify_sh": "parents=\"$(git rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')\"\ntest \"$parents\" -eq 3 || { echo 'HEAD must be a 2-parent merge commit' >&2; exit 1; }\ntest -f CACHE.md && test -f VERSION || { echo 'Missing branch files after merge' >&2; exit 1; }\ngrep -qx 'TIMEOUT=30' config.env && grep -qx 'CACHE=redis' config.env || { echo 'Resolved config.env missing required keys' >&2; exit 1; }\ntest -z \"$(git status --porcelain)\" || { echo 'Working tree must be clean' >&2; exit 1; }\n",
+        "is_sample": false
+      }
+    ]
+  }
+]
