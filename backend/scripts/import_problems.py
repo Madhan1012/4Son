@@ -66,6 +66,16 @@ def upsert_problem(conn: sqlite3.Connection, item: dict[str, Any]) -> tuple[int,
         "SELECT id FROM problems WHERE slug = ?", (slug,)
     ).fetchone()
 
+    # Clear any number collision with a different slug by parking its number temporarily
+    collision = conn.execute(
+        "SELECT id FROM problems WHERE number = ? AND slug != ?",
+        (number, slug),
+    ).fetchone()
+    if collision:
+        min_num = conn.execute("SELECT COALESCE(MIN(number), 0) FROM problems").fetchone()[0]
+        parked = min(0, int(min_num)) - 1
+        conn.execute("UPDATE problems SET number = ? WHERE id = ?", (parked, int(collision["id"])))
+
     if existing:
         problem_id = int(existing["id"])
         created = False
@@ -182,8 +192,17 @@ def upsert_problem(conn: sqlite3.Connection, item: dict[str, Any]) -> tuple[int,
     return problem_id, created
 
 
-def import_problems_list(conn: sqlite3.Connection, items: list[dict[str, Any]]) -> dict[str, int]:
-    """Upsert a list of problem dicts into SQLite."""
+def import_problems_list(
+    conn: sqlite3.Connection,
+    items: list[dict[str, Any]],
+    *,
+    replace: bool = False,
+) -> dict[str, int]:
+    """Upsert a list of problem dicts into SQLite, optionally replacing existing problems."""
+    if replace:
+        conn.execute("DELETE FROM problems")
+        conn.execute("DELETE FROM topics")
+
     created_count = 0
     updated_count = 0
     for item in items:
@@ -192,6 +211,12 @@ def import_problems_list(conn: sqlite3.Connection, items: list[dict[str, Any]]) 
             created_count += 1
         else:
             updated_count += 1
+
+    # Prune any orphaned topics left without problems
+    conn.execute(
+        "DELETE FROM topics WHERE id NOT IN (SELECT DISTINCT topic_id FROM problem_topics)"
+    )
+
     return {
         "total": len(items),
         "created": created_count,
@@ -199,12 +224,17 @@ def import_problems_list(conn: sqlite3.Connection, items: list[dict[str, Any]]) 
     }
 
 
-def import_file_with_conn(conn: sqlite3.Connection, file_path: Path) -> dict[str, int]:
+def import_file_with_conn(
+    conn: sqlite3.Connection,
+    file_path: Path,
+    *,
+    replace: bool = False,
+) -> dict[str, int]:
     """Load JSON array from file_path and upsert into an open connection."""
     data = json.loads(file_path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
         raise ValueError(f"{file_path}: expected top-level JSON array of problem objects")
-    return import_problems_list(conn, data)
+    return import_problems_list(conn, data, replace=replace)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -223,17 +253,22 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional path to SQLite DB (defaults to data/4son.db).",
     )
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help="Replace existing problems and topics cleanly before importing (preserves profiles).",
+    )
     args = parser.parse_args(argv)
 
     db_path = init_db(db_path=args.db, seed_if_empty=False)
     totals = {"total": 0, "created": 0, "updated": 0}
 
     with get_db(db_path) as conn:
-        for file_path in args.files:
+        for idx, file_path in enumerate(args.files):
             if not file_path.exists():
                 print(f"Error: file not found: {file_path}", file=sys.stderr)
                 return 1
-            res = import_file_with_conn(conn, file_path)
+            res = import_file_with_conn(conn, file_path, replace=(args.replace and idx == 0))
             totals["total"] += res["total"]
             totals["created"] += res["created"]
             totals["updated"] += res["updated"]

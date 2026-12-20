@@ -13,13 +13,14 @@ from backend.database import init_db
 from backend.main import app
 
 SEED_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "seed_sample.json"
+FULL_BANK_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "4son_200_problems.json"
 
 
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     db_file = tmp_path / "test_4son.db"
     monkeypatch.setenv("FOURSON_DB_PATH", str(db_file))
-    init_db(db_path=db_file, seed_if_empty=True)
+    init_db(db_path=db_file, seed_if_empty=True, seed_path=SEED_PATH)
     with TestClient(app) as tc:
         yield tc
 
@@ -226,3 +227,22 @@ def test_admin_bulk_import(client: TestClient) -> None:
     resp = client.post("/api/admin/import", json=seed[:2])
     assert resp.status_code == 200
     assert resp.json()["updated"] == 2
+
+
+def test_full_200_problems_bank(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if not FULL_BANK_PATH.exists():
+        pytest.skip("data/4son_200_problems.json not present")
+    db_file = tmp_path / "full_200.db"
+    monkeypatch.setenv("FOURSON_DB_PATH", str(db_file))
+    init_db(db_path=db_file, seed_if_empty=True)
+    with TestClient(app) as tc:
+        probs = tc.get("/api/problems?profile_id=1").json()
+        assert probs["total_count"] == 200
+        assert probs["counts"] == {"Total": 200, "Easy": 100, "Medium": 75, "Hard": 25}
+
+        first_slug = probs["problems"][0]["slug"]
+        detail = tc.get(f"/api/problems/{first_slug}?profile_id=1").json()
+        assert detail["number"] == 1
+        assert set(detail["templates"].keys()) == {"python", "c", "rust", "java"}
+        assert len(detail["sample_cases"]) >= 1
+

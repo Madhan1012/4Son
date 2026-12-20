@@ -10,6 +10,7 @@ from typing import Iterator
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "4son.db"
+SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_200_problems.json"
 SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sample.json"
 
 SUPPORTED_LANGUAGES = ("python", "c", "rust", "java")
@@ -168,7 +169,11 @@ def get_db(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def init_db(db_path: Path | None = None, seed_if_empty: bool = True) -> Path:
+def init_db(
+    db_path: Path | None = None,
+    seed_if_empty: bool = True,
+    seed_path: Path | None = None,
+) -> Path:
     """Initialize schema (with persistent WAL mode), default profile, and optional seed data."""
     target = db_path or get_db_path()
     conn = open_connection(target, enable_wal=True)
@@ -187,10 +192,14 @@ def init_db(db_path: Path | None = None, seed_if_empty: bool = True) -> Path:
 
         if seed_if_empty:
             problem_count = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
-            if problem_count == 0 and SEED_SAMPLE_PATH.exists():
-                from backend.scripts.import_problems import import_file_with_conn
+            if problem_count == 0:
+                chosen_seed = seed_path or (
+                    SEED_FULL_PATH if SEED_FULL_PATH.exists() else SEED_SAMPLE_PATH
+                )
+                if chosen_seed.exists():
+                    from backend.scripts.import_problems import import_file_with_conn
 
-                import_file_with_conn(conn, SEED_SAMPLE_PATH)
+                    import_file_with_conn(conn, chosen_seed)
 
         conn.commit()
     except Exception:
