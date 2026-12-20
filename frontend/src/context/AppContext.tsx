@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, invalidateApiCache, localTodayIso } from "../lib/api";
-import type { Language, Profile, SqliteEngineInfo, ToolchainInfo } from "../types/api";
+import type {
+  Language,
+  Profile,
+  ShellToolchainsInfo,
+  SqliteEngineInfo,
+  ToolchainInfo,
+} from "../types/api";
 
 type Theme = "dark" | "light";
 
@@ -10,6 +16,7 @@ interface AppContextValue {
   loadingProfiles: boolean;
   toolchains: Record<Language, ToolchainInfo> | null;
   sqliteEngine: SqliteEngineInfo | null;
+  shellToolchains: ShellToolchainsInfo | null;
   theme: Theme;
   solvedToday: boolean;
   toggleTheme: () => void;
@@ -41,6 +48,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [loadingProfiles, setLoadingProfiles] = useState(true);
   const [toolchains, setToolchains] = useState<Record<Language, ToolchainInfo> | null>(null);
   const [sqliteEngine, setSqliteEngine] = useState<SqliteEngineInfo | null>(null);
+  const [shellToolchains, setShellToolchains] = useState<ShellToolchainsInfo | null>(null);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     return saved === "light" ? "light" : "dark";
@@ -80,6 +88,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const res = await api.getToolchains(force);
       setToolchains(res.toolchains);
       if (res.sqlite) setSqliteEngine(res.sqlite);
+      if (res.shell) setShellToolchains(res.shell);
     } catch {
       // keep previous state on transient error
     }
@@ -137,6 +146,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loadingProfiles,
         toolchains,
         sqliteEngine,
+        shellToolchains,
         theme,
         solvedToday,
         toggleTheme,

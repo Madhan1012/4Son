@@ -14,6 +14,14 @@ export type SqlVerdict =
   | "Wrong Answer"
   | "Time Limit Exceeded"
   | "Runtime Error";
+export type ShellTrack = "bash" | "git";
+export type ShellGradeMode = "stdout" | "workspace" | "both";
+export type ShellVerdict =
+  | "Accepted"
+  | "Wrong Answer"
+  | "Runtime Error"
+  | "Time Limit Exceeded"
+  | "Constraint Violation";
 
 export interface Profile {
   id: number;
@@ -42,10 +50,29 @@ export interface SqliteEngineInfo {
   version: string;
 }
 
+export interface ShellToolItem {
+  tool: string;
+  label: string;
+  command: string;
+  available: boolean;
+  version: string | null;
+}
+
+export interface ShellToolchainsInfo {
+  bash: ShellToolItem;
+  git: ShellToolItem;
+  awk: ShellToolItem;
+  sed: ShellToolItem;
+  grep: ShellToolItem;
+  sandbox_mode: "bubblewrap" | "rlimit_fallback";
+  bwrap_available: boolean;
+}
+
 export interface ToolchainsResponse {
   toolchains: Record<Language, ToolchainInfo>;
   supported_languages: Language[];
   sqlite?: SqliteEngineInfo;
+  shell?: ShellToolchainsInfo;
 }
 
 export interface TopicCount {
@@ -228,6 +255,47 @@ export interface ProfileStats {
     total_submissions: number;
     total_accepted: number;
   };
+  system_design?: {
+    difficulty: {
+      Easy: { solved: number; available: number };
+      Medium: { solved: number; available: number };
+      Hard: { solved: number; available: number };
+    };
+    total_solved: number;
+    total_available: number;
+    total_target: number;
+    languages: Record<Language, number>;
+    topics: { name: string; solved: number; total: number }[];
+    total_attempts: number;
+    total_code_submissions: number;
+    total_code_accepted: number;
+  };
+  bash?: {
+    difficulty: {
+      Easy: { solved: number; available: number; target: number };
+      Medium: { solved: number; available: number; target: number };
+      Hard: { solved: number; available: number; target: number };
+    };
+    total_solved: number;
+    total_available: number;
+    total_target: number;
+    topics: { name: string; solved: number; total: number }[];
+    total_submissions: number;
+    total_accepted: number;
+  };
+  git?: {
+    difficulty: {
+      Easy: { solved: number; available: number; target: number };
+      Medium: { solved: number; available: number; target: number };
+      Hard: { solved: number; available: number; target: number };
+    };
+    total_solved: number;
+    total_available: number;
+    total_target: number;
+    topics: { name: string; solved: number; total: number }[];
+    total_submissions: number;
+    total_accepted: number;
+  };
   activity: {
     current_streak: number;
     longest_streak: number;
@@ -384,4 +452,348 @@ export interface SqlSubmission {
   error_output: string | null;
   failed_case: SqlCaseResult | null;
   submitted_at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Dedicated System Design Section Types
+// ---------------------------------------------------------------------------
+
+export type SdReadiness = "Needs Review" | "Solid" | "Interview Ready";
+
+export interface SdScaleSpec {
+  label: string;
+  value: string;
+  detail?: string;
+}
+
+export interface SdCoreFocusItem {
+  title: string;
+  detail: string;
+}
+
+export interface SdRubricItem {
+  id: string;
+  category: string;
+  text: string;
+}
+
+export interface SdProblemSummary {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  domains: string[];
+  summary: string;
+  scale_specs: SdScaleSpec[];
+  topics: string[];
+  status: ProblemStatus;
+  design_completed: boolean;
+  solved_languages: Language[];
+  rubric_checked: number;
+  rubric_total: number;
+  readiness: SdReadiness | null;
+  is_bookmarked: boolean;
+}
+
+export interface SdProblemListResponse {
+  problems: SdProblemSummary[];
+  total_count: number;
+  counts: Record<string, number>;
+  solved_counts: Record<string, number>;
+  total_target: number;
+  domains: TopicCount[];
+  topics: TopicCount[];
+}
+
+export interface SdSampleCase {
+  id: number;
+  case_name: string;
+  input_data: string;
+  expected_output: string;
+  is_sample: boolean;
+  order_index: number;
+}
+
+export interface SdDraftState {
+  doc_md: string | null;
+  diagram_json: string | null;
+  whiteboard_json: string | null;
+  rubric_checks: string[];
+}
+
+export interface SdProblemDetail {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  domains: string[];
+  summary: string;
+  scale_specs: SdScaleSpec[];
+  description_md: string;
+  requirements: {
+    functional: string[];
+    non_functional: string[];
+  };
+  core_focus: SdCoreFocusItem[];
+  curveball_md: string;
+  mermaid_overview: string;
+  mermaid_reference: string;
+  reference_md: string;
+  hints: string[];
+  rubric: SdRubricItem[];
+  starter_doc_md: string;
+  starter_diagram: {
+    nodes: {
+      id: string;
+      type: string;
+      label: string;
+      subtitle: string;
+      x: number;
+      y: number;
+      width?: number;
+      height?: number;
+      color: "violet" | "sky" | "amber" | "emerald" | "rose" | "slate";
+    }[];
+    edges: {
+      id: string;
+      source: string;
+      target: string;
+      label: string;
+      style: "solid" | "dashed" | "dotted";
+      bidirectional?: boolean;
+      curved?: boolean;
+    }[];
+  };
+  code_prompt_md: string;
+  time_limit_ms: number;
+  topics: string[];
+  templates: Partial<Record<Language, ProblemTemplate>>;
+  sample_cases: SdSampleCase[];
+  total_test_cases: number;
+  draft: SdDraftState;
+  code_drafts: Partial<Record<Language, string>>;
+  notes_md: string;
+  is_bookmarked: boolean;
+  status: ProblemStatus;
+  design_completed: boolean;
+  solved_languages: Language[];
+  latest_readiness: SdReadiness | null;
+  prev_slug: string | null;
+  next_slug: string | null;
+}
+
+export interface SdAttempt {
+  id: number;
+  profile_id: number;
+  problem_id: number;
+  problem_number: number;
+  problem_slug: string;
+  problem_title: string;
+  problem_difficulty: Difficulty;
+  problem_domains: string[];
+  doc_md: string;
+  diagram_json: string;
+  whiteboard_json: string;
+  rubric_checks: string[];
+  checked_count: number;
+  total_checks: number;
+  readiness: SdReadiness;
+  duration_sec: number;
+  completed: boolean;
+  submitted_at: string;
+}
+
+export interface SdAttemptSaveResponse {
+  attempt_id: number;
+  checked_count: number;
+  total_checks: number;
+  readiness: SdReadiness;
+  completed: boolean;
+  submitted_at: string;
+  current_streak: number;
+  longest_streak: number;
+  newly_completed: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Dedicated Bash & Git Tracks (Unified Workspace Judge)
+// ---------------------------------------------------------------------------
+
+export interface WorkspaceFileEntry {
+  path: string;
+  type: "dir" | "file" | "symlink";
+  mode: string;
+  size: number;
+  preview?: string;
+}
+
+export interface GitSnapshot {
+  initialized: boolean;
+  graph: string;
+  status: string;
+  branches: string;
+  tags: string;
+  stashes: string;
+}
+
+export interface ShellProblemSummary {
+  id: number;
+  track: ShellTrack;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: string;
+  source_url: string | null;
+  grade_mode: ShellGradeMode;
+  stdout_order_sensitive: boolean;
+  topics: string[];
+  status: ProblemStatus;
+  is_bookmarked: boolean;
+}
+
+export interface ShellProblemListResponse {
+  track: ShellTrack;
+  problems: ShellProblemSummary[];
+  total_count: number;
+  counts: Record<string, number>;
+  solved_counts: Record<string, number>;
+  targets: {
+    Easy: number;
+    Medium: number;
+    Hard: number;
+    Total: number;
+  };
+  topics: TopicCount[];
+}
+
+export interface ShellSampleCase {
+  id: number;
+  case_name: string;
+  stdin_data: string | null;
+  expected_stdout: string | null;
+  files: WorkspaceFileEntry[];
+  git: GitSnapshot | null;
+  is_sample: boolean;
+  order_index: number;
+}
+
+export interface ShellProblemDetail {
+  id: number;
+  track: ShellTrack;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: string;
+  source_url: string | null;
+  grade_mode: ShellGradeMode;
+  stdout_order_sensitive: boolean;
+  expected_exit_code: number;
+  allow_nonzero_user_exit: boolean;
+  time_limit_ms: number;
+  description_md: string;
+  constraints_md: string;
+  constraints: {
+    forbidden_patterns?: string[];
+    required_patterns?: string[];
+  };
+  examples: ExampleItem[];
+  hints: string[];
+  starter_code: string;
+  topics: string[];
+  sample_cases: ShellSampleCase[];
+  initial_workspace: {
+    files: WorkspaceFileEntry[];
+    git: GitSnapshot | null;
+  };
+  draft_code: string | null;
+  notes_md: string;
+  is_bookmarked: boolean;
+  status: ProblemStatus;
+  total_test_cases: number;
+  prev_slug: string | null;
+  next_slug: string | null;
+}
+
+export interface ShellCaseResult {
+  case_index: number;
+  case_name: string;
+  status: ShellVerdict;
+  runtime_ms: number;
+  exit_code: number;
+  stdin_data: string | null;
+  expected_stdout: string | null;
+  actual_stdout: string;
+  stderr: string;
+  verify_message: string | null;
+  files_before: WorkspaceFileEntry[] | null;
+  files_after: WorkspaceFileEntry[] | null;
+  git_before: GitSnapshot | null;
+  git_after: GitSnapshot | null;
+  passed: boolean | null;
+  is_custom: boolean;
+}
+
+export interface ShellRunResponse {
+  status: ShellVerdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  cases: ShellCaseResult[];
+}
+
+export interface ShellSubmitResponse {
+  submission_id: number;
+  status: ShellVerdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: ShellCaseResult | null;
+  submitted_at: string;
+  current_streak: number;
+  longest_streak: number;
+  newly_solved: boolean;
+}
+
+export interface ShellSubmission {
+  id: number;
+  profile_id: number;
+  problem_id: number;
+  track: ShellTrack;
+  problem_number: number | null;
+  problem_slug: string | null;
+  problem_title: string | null;
+  problem_difficulty: Difficulty | null;
+  code: string;
+  status: ShellVerdict;
+  runtime_ms: number | null;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: ShellCaseResult | null;
+  submitted_at: string;
+}
+
+export interface SandboxResetResponse {
+  ok: boolean;
+  error: string | null;
+  workspace_snapshot: WorkspaceFileEntry[];
+  git_snapshot: GitSnapshot | null;
+  commands_history: string[];
+}
+
+export interface SandboxExecResponse {
+  stdout: string;
+  stderr: string;
+  exit_code: number;
+  runtime_ms?: number;
+  timed_out: boolean;
+  workspace_snapshot: WorkspaceFileEntry[];
+  git_snapshot: GitSnapshot | null;
+  commands_history: string[];
 }

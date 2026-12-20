@@ -5,6 +5,19 @@ import type {
   Profile,
   ProfileStats,
   RunResponse,
+  SandboxExecResponse,
+  SandboxResetResponse,
+  SdAttempt,
+  SdAttemptSaveResponse,
+  SdProblemDetail,
+  SdProblemListResponse,
+  SdReadiness,
+  ShellProblemDetail,
+  ShellProblemListResponse,
+  ShellRunResponse,
+  ShellSubmission,
+  ShellSubmitResponse,
+  ShellTrack,
   SqlProblemDetail,
   SqlProblemListResponse,
   SqlRunResponse,
@@ -373,6 +386,342 @@ export const api = {
     if (params.limit !== undefined) qs.set("limit", String(params.limit));
     return request<SqlSubmission[]>(`/api/sql/submissions?${qs.toString()}`);
   },
+
+  // --- Dedicated System Design Section ---
+  getSdProblems: (
+    params: {
+      profile_id: number;
+      difficulty?: string;
+      domain?: string;
+      topic?: string;
+      status?: string;
+      search?: string;
+      bookmarked?: boolean;
+    },
+    signal?: AbortSignal
+  ) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.difficulty) qs.set("difficulty", params.difficulty);
+    if (params.domain) qs.set("domain", params.domain);
+    if (params.topic) qs.set("topic", params.topic);
+    if (params.status) qs.set("status", params.status);
+    if (params.search) qs.set("search", params.search);
+    if (params.bookmarked) qs.set("bookmarked", "true");
+    const url = `/api/system-design/problems?${qs.toString()}`;
+    if (signal) return request<SdProblemListResponse>(url, { signal });
+    return cachedGet<SdProblemListResponse>(url, 12_000);
+  },
+
+  getRandomSdProblem: (params: {
+    profile_id: number;
+    difficulty?: string;
+    domain?: string;
+    topic?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.difficulty) qs.set("difficulty", params.difficulty);
+    if (params.domain) qs.set("domain", params.domain);
+    if (params.topic) qs.set("topic", params.topic);
+    return request<{ slug: string; number: number; title: string; difficulty: string }>(
+      `/api/system-design/problems/random?${qs.toString()}`
+    );
+  },
+
+  getSdProblemDetail: (slug: string, profileId: number, forceFresh = false) => {
+    const url = `/api/system-design/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    if (forceFresh) {
+      responseCache.delete(url);
+      return request<SdProblemDetail>(url);
+    }
+    return cachedGet<SdProblemDetail>(url, 20_000);
+  },
+
+  prefetchSdProblemDetail: (slug: string, profileId: number) => {
+    const url = `/api/system-design/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    void cachedGet<SdProblemDetail>(url, 20_000).catch(() => {});
+  },
+
+  saveSdDraft: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    doc_md?: string;
+    diagram_json?: string;
+    whiteboard_json?: string;
+    rubric_checks?: string[];
+  }) => {
+    const res = await request<{ saved: boolean; updated_at: string }>(
+      "/api/system-design/drafts",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+    invalidateApiCache("/api/system-design/problems");
+    return res;
+  },
+
+  saveSdCodeDraft: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    language: Language;
+    code: string;
+  }) => {
+    const res = await request<{ saved: boolean; updated_at: string }>(
+      "/api/system-design/code-drafts",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+    invalidateApiCache("/api/system-design/problems/");
+    return res;
+  },
+
+  saveSdNotes: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    notes_md?: string;
+    is_bookmarked?: boolean;
+  }) => {
+    const res = await request<{
+      saved: boolean;
+      notes_md: string;
+      is_bookmarked: boolean;
+      updated_at: string;
+    }>("/api/system-design/notes", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/system-design/problems");
+    return res;
+  },
+
+  recordSdAttempt: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    doc_md: string;
+    diagram_json: string;
+    whiteboard_json: string;
+    rubric_checks: string[];
+    readiness: SdReadiness;
+    duration_sec: number;
+    completed: boolean;
+  }) => {
+    const res = await request<SdAttemptSaveResponse>("/api/system-design/attempts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/system-design/problems");
+    invalidateApiCache(`/api/profiles/${payload.profile_id}`);
+    return res;
+  },
+
+  getSdAttempts: (params: { profile_id: number; problem_id?: number; limit?: number }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.problem_id !== undefined) qs.set("problem_id", String(params.problem_id));
+    if (params.limit !== undefined) qs.set("limit", String(params.limit));
+    return request<SdAttempt[]>(`/api/system-design/attempts?${qs.toString()}`);
+  },
+
+  runSdCode: (payload: {
+    profile_id: number;
+    problem_id: number;
+    language: Language;
+    code: string;
+    custom_cases?: { input_data: string; expected_output?: string | null }[];
+  }) =>
+    request<RunResponse>("/api/system-design/execute/run", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  submitSdCode: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    language: Language;
+    code: string;
+  }) => {
+    const res = await request<SubmitResponse>("/api/system-design/execute/submit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/system-design/problems");
+    invalidateApiCache(`/api/profiles/${payload.profile_id}`);
+    return res;
+  },
+
+  getSdSubmissions: (params: {
+    profile_id: number;
+    problem_id?: number;
+    limit?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.problem_id !== undefined) qs.set("problem_id", String(params.problem_id));
+    if (params.limit !== undefined) qs.set("limit", String(params.limit));
+    return request<Submission[]>(`/api/system-design/submissions?${qs.toString()}`);
+  },
+
+  // --- Dedicated Bash & Git Tracks ---
+  getShellProblems: (
+    params: {
+      track: ShellTrack;
+      profile_id: number;
+      difficulty?: string;
+      source?: string;
+      topic?: string;
+      status?: string;
+      search?: string;
+      bookmarked?: boolean;
+    },
+    signal?: AbortSignal
+  ) => {
+    const qs = new URLSearchParams();
+    qs.set("track", params.track);
+    qs.set("profile_id", String(params.profile_id));
+    if (params.difficulty) qs.set("difficulty", params.difficulty);
+    if (params.source) qs.set("source", params.source);
+    if (params.topic) qs.set("topic", params.topic);
+    if (params.status) qs.set("status", params.status);
+    if (params.search) qs.set("search", params.search);
+    if (params.bookmarked) qs.set("bookmarked", "true");
+    const url = `/api/shell/problems?${qs.toString()}`;
+    if (signal) return request<ShellProblemListResponse>(url, { signal });
+    return cachedGet<ShellProblemListResponse>(url, 12_000);
+  },
+
+  getRandomShellProblem: (params: {
+    track: ShellTrack;
+    profile_id: number;
+    difficulty?: string;
+    source?: string;
+    topic?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("track", params.track);
+    qs.set("profile_id", String(params.profile_id));
+    if (params.difficulty) qs.set("difficulty", params.difficulty);
+    if (params.source) qs.set("source", params.source);
+    if (params.topic) qs.set("topic", params.topic);
+    return request<{
+      slug: string;
+      track: ShellTrack;
+      number: number;
+      title: string;
+      difficulty: string;
+    }>(`/api/shell/problems/random?${qs.toString()}`);
+  },
+
+  getShellProblemDetail: (slug: string, profileId: number, forceFresh = false) => {
+    const url = `/api/shell/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    if (forceFresh) {
+      responseCache.delete(url);
+      return request<ShellProblemDetail>(url);
+    }
+    return cachedGet<ShellProblemDetail>(url, 20_000);
+  },
+
+  prefetchShellProblemDetail: (slug: string, profileId: number) => {
+    const url = `/api/shell/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    void cachedGet<ShellProblemDetail>(url, 20_000).catch(() => {});
+  },
+
+  runShellCode: (payload: {
+    profile_id: number;
+    problem_id: number;
+    code: string;
+    custom_cases?: {
+      case_name: string;
+      sample_case_id?: number | null;
+      stdin_data?: string | null;
+    }[];
+  }) =>
+    request<ShellRunResponse>("/api/shell/execute/run", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  submitShellCode: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    code: string;
+  }) => {
+    const res = await request<ShellSubmitResponse>("/api/shell/execute/submit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/shell/problems");
+    invalidateApiCache(`/api/profiles/${payload.profile_id}`);
+    return res;
+  },
+
+  saveShellDraft: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    code: string;
+  }) => {
+    const res = await request<{ saved: boolean; updated_at: string }>(
+      "/api/shell/drafts",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    );
+    invalidateApiCache("/api/shell/problems/");
+    return res;
+  },
+
+  saveShellNotes: async (payload: {
+    profile_id: number;
+    problem_id: number;
+    notes_md?: string;
+    is_bookmarked?: boolean;
+  }) => {
+    const res = await request<{
+      saved: boolean;
+      notes_md: string;
+      is_bookmarked: boolean;
+      updated_at: string;
+    }>("/api/shell/notes", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/shell/problems");
+    return res;
+  },
+
+  getShellSubmissions: (params: {
+    profile_id: number;
+    problem_id?: number;
+    track?: ShellTrack;
+    limit?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.problem_id !== undefined) qs.set("problem_id", String(params.problem_id));
+    if (params.track !== undefined) qs.set("track", params.track);
+    if (params.limit !== undefined) qs.set("limit", String(params.limit));
+    return request<ShellSubmission[]>(`/api/shell/submissions?${qs.toString()}`);
+  },
+
+  resetShellSandbox: (payload: { profile_id: number; problem_id: number }) =>
+    request<SandboxResetResponse>("/api/shell/sandbox/reset", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  execShellSandbox: (payload: {
+    profile_id: number;
+    problem_id: number;
+    command: string;
+  }) =>
+    request<SandboxExecResponse>("/api/shell/sandbox/exec", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const LANGUAGE_META: Record<

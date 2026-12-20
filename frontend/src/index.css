@@ -254,6 +254,13 @@ pre,
   font-weight: 600;
 }
 
+.mermaid-svg-wrap svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

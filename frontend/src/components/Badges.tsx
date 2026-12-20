@@ -1,6 +1,8 @@
 import type {
   Difficulty,
   Language,
+  ShellGradeMode,
+  ShellVerdict,
   SourcePlatform,
   SqlSourcePlatform,
   Verdict,
@@ -42,6 +44,9 @@ export function SourceBadge({
     StrataScratch: "text-[#38bdf8] bg-[#38bdf8]/12 border-[#38bdf8]/25",
     DataLemur: "text-[#34d399] bg-[#34d399]/12 border-[#34d399]/25",
     "8 Week SQL Challenge": "text-[#f472b6] bg-[#f472b6]/12 border-[#f472b6]/25",
+    LinuxLab: "text-[#22c55e] bg-[#22c55e]/12 border-[#22c55e]/25",
+    GitLab: "text-[#f97316] bg-[#f97316]/12 border-[#f97316]/25",
+    "4Son Original": "text-[#c084fc] bg-[#a855f7]/12 border-[#a855f7]/25",
     Custom:
       "text-[var(--text-secondary)] bg-[var(--bg-surface-elevated)] border-[var(--border-strong)]",
   };
@@ -75,12 +80,27 @@ export function LangMiniBadge({ language }: { language: Language }) {
   );
 }
 
-export function VerdictText({ verdict }: { verdict: Verdict }) {
+export function VerdictText({ verdict }: { verdict: Verdict | ShellVerdict }) {
   const color =
     verdict === "Accepted"
       ? "text-[var(--accept)]"
-      : verdict === "Time Limit Exceeded"
+      : verdict === "Time Limit Exceeded" || verdict === "Constraint Violation"
       ? "text-[var(--medium)]"
       : "text-[var(--hard)]";
   return <span className={`font-semibold ${color}`}>{verdict}</span>;
+}
+
+export function GradeModeBadge({ mode }: { mode: ShellGradeMode }) {
+  const styles: Record<ShellGradeMode, string> = {
+    stdout: "border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]",
+    workspace: "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#22c55e]",
+    both: "border-[#a855f7]/30 bg-[#a855f7]/10 text-[#c084fc]",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${styles[mode]}`}
+    >
+      {mode}
+    </span>
+  );
 }

@@ -25,6 +25,9 @@ export default defineConfig({
           if (id.includes("monaco-editor") || id.includes("@monaco-editor")) {
             return "monaco";
           }
+          if (id.includes("mermaid") || id.includes("cytoscape") || id.includes("dagre") || id.includes("d3-")) {
+            return "mermaid";
+          }
           if (id.includes("react-markdown") || id.includes("remark-") || id.includes("mdast") || id.includes("micromark")) {
             return "markdown";
           }
