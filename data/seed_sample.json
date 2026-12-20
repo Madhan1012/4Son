@@ -1,0 +1,522 @@
+[
+  {
+    "number": 1,
+    "slug": "two-sum",
+    "title": "Two Sum",
+    "difficulty": "Easy",
+    "source": "LeetCode",
+    "source_url": "https://leetcode.com/problems/two-sum/",
+    "topics": [
+      "Array",
+      "Hashing"
+    ],
+    "io_mode": "stdio",
+    "time_limit_ms": 2000,
+    "memory_limit_mb": 256,
+    "description_md": "Given an array of integers `nums` of length `n` and an integer `target`, find the **two distinct 0-based indices** `i` and `j` (`i < j`) such that:\n\n`nums[i] + nums[j] == target`\n\n### Input Format\n- The first line contains two space-separated integers `n` and `target`.\n- The second line contains `n` space-separated integers `nums[0] nums[1] ... nums[n-1]`.\n\n### Output Format\n- Print the two 0-based indices `i j` separated by a single space with `i < j`.",
+    "constraints_md": "- `2 <= n <= 10^5`\n- `-10^9 <= nums[i], target <= 10^9`\n- Exactly one valid answer exists for every test case.",
+    "examples": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "output": "0 1",
+        "explanation": "Because nums[0] + nums[1] == 2 + 7 == 9, we print 0 1."
+      },
+      {
+        "input": "3 6\n3 2 4",
+        "output": "1 2",
+        "explanation": "nums[1] + nums[2] == 2 + 4 == 6."
+      }
+    ],
+    "hints": [
+      "A brute-force pair check takes O(n^2). Can you reduce lookup time for the complement?",
+      "Maintain a hash map storing value -> index as you scan the array once for O(n) time."
+    ],
+    "templates": {
+      "python": {
+        "starter_code": "import sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n, target = int(data[0]), int(data[1])\n    nums = list(map(int, data[2:2 + n]))\n    # Write your solution here and print: i j\n    pass\n\nif __name__ == '__main__':\n    solve()\n",
+        "driver_code": null,
+        "reference_solution": "import sys\n\ndef solve() -> None:\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n, target = int(data[0]), int(data[1])\n    nums = list(map(int, data[2:2 + n]))\n    seen = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            print(seen[need], i)\n            return\n        seen[x] = i\n\nif __name__ == '__main__':\n    solve()\n"
+      },
+      "c": {
+        "starter_code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n;\n    long long target;\n    if (scanf(\"%d %lld\", &n, &target) != 2) return 0;\n    long long *nums = (long long *)malloc((size_t)n * sizeof(long long));\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &nums[i]);\n\n    // Write your solution here and print: i j\n\n    free(nums);\n    return 0;\n}\n",
+        "driver_code": null,
+        "reference_solution": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct { long long val; int idx; } Pair;\nstatic int cmp_pair(const void *a, const void *b) {\n    long long va = ((const Pair *)a)->val;\n    long long vb = ((const Pair *)b)->val;\n    return (va > vb) - (va < vb);\n}\n\nint main(void) {\n    int n;\n    long long target;\n    if (scanf(\"%d %lld\", &n, &target) != 2) return 0;\n    Pair *arr = (Pair *)malloc((size_t)n * sizeof(Pair));\n    for (int i = 0; i < n; i++) {\n        scanf(\"%lld\", &arr[i].val);\n        arr[i].idx = i;\n    }\n    qsort(arr, (size_t)n, sizeof(Pair), cmp_pair);\n    int l = 0, r = n - 1;\n    while (l < r) {\n        long long s = arr[l].val + arr[r].val;\n        if (s == target) {\n            int a = arr[l].idx, b = arr[r].idx;\n            if (a > b) { int t = a; a = b; b = t; }\n            printf(\"%d %d\\n\", a, b);\n            break;\n        }\n        if (s < target) l++; else r--;\n    }\n    free(arr);\n    return 0;\n}\n"
+      },
+      "rust": {
+        "starter_code": "use std::collections::HashMap;\nuse std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n    let n: usize = match it.next() { Some(v) => v.parse().unwrap(), None => return };\n    let target: i64 = it.next().unwrap().parse().unwrap();\n    let nums: Vec<i64> = (0..n).map(|_| it.next().unwrap().parse().unwrap()).collect();\n    let _ = (target, nums, HashMap::<i64, usize>::new());\n    // Write your solution here and print: i j\n}\n",
+        "driver_code": null,
+        "reference_solution": "use std::collections::HashMap;\nuse std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n    let n: usize = match it.next() { Some(v) => v.parse().unwrap(), None => return };\n    let target: i64 = it.next().unwrap().parse().unwrap();\n    let mut seen: HashMap<i64, usize> = HashMap::with_capacity(n);\n    for i in 0..n {\n        let x: i64 = it.next().unwrap().parse().unwrap();\n        if let Some(&j) = seen.get(&(target - x)) {\n            println!(\"{} {}\", j, i);\n            return;\n        }\n        seen.insert(x, i);\n    }\n}\n"
+      },
+      "java": {
+        "starter_code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        long target = sc.nextLong();\n        long[] nums = new long[n];\n        for (int i = 0; i < n; i++) nums[i] = sc.nextLong();\n        // Write your solution here and print: i j\n    }\n}\n",
+        "driver_code": null,
+        "reference_solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        int n = Integer.parseInt(st.nextToken());\n        long target = Long.parseLong(st.nextToken());\n        Map<Long, Integer> seen = new HashMap<>(n * 2);\n        int idx = 0;\n        while (idx < n) {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return;\n                st = new StringTokenizer(line);\n            }\n            long x = Long.parseLong(st.nextToken());\n            Integer prev = seen.get(target - x);\n            if (prev != null) {\n                System.out.println(prev + \" \" + idx);\n                return;\n            }\n            seen.put(x, idx);\n            idx++;\n        }\n    }\n}\n"
+      }
+    },
+    "test_cases": [
+      {
+        "input": "4 9\n2 7 11 15",
+        "expected_output": "0 1",
+        "is_sample": true
+      },
+      {
+        "input": "3 6\n3 2 4",
+        "expected_output": "1 2",
+        "is_sample": true
+      },
+      {
+        "input": "2 6\n3 3",
+        "expected_output": "0 1",
+        "is_sample": false
+      },
+      {
+        "input": "5 -8\n-1 -2 -3 -4 -5",
+        "expected_output": "2 4",
+        "is_sample": false
+      },
+      {
+        "input": "6 0\n-10 7 19 15 10 3",
+        "expected_output": "0 4",
+        "is_sample": false
+      },
+      {
+        "input": "5 1000000000\n500000000 1 2 3 500000000",
+        "expected_output": "0 4",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "valid-palindrome",
+    "title": "Valid Palindrome",
+    "difficulty": "Easy",
+    "source": "HackerRank",
+    "source_url": "https://www.hackerrank.com/",
+    "topics": [
+      "String",
+      "Two Pointers"
+    ],
+    "io_mode": "driver",
+    "time_limit_ms": 2000,
+    "memory_limit_mb": 256,
+    "description_md": "A phrase is a **palindrome** if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward. Alphanumeric characters include letters and numbers.\n\nImplement the provided function/method to return `true` if the given string `s` is a palindrome, or `false` otherwise.\n\n> This problem uses **Driver Mode** — implement only the function/class shown in the editor; 4Son's hidden test harness handles stdin parsing and output printing automatically.",
+    "constraints_md": "- `0 <= s.length <= 2 * 10^5`\n- `s` consists only of printable ASCII characters.",
+    "examples": [
+      {
+        "input": "A man, a plan, a canal: Panama",
+        "output": "true",
+        "explanation": "\"amanaplanacanalpanama\" is a palindrome."
+      },
+      {
+        "input": "race a car",
+        "output": "false",
+        "explanation": "\"raceacar\" is not a palindrome."
+      }
+    ],
+    "hints": [
+      "Use two pointers starting at the left and right ends of the string.",
+      "Advance each pointer past non-alphanumeric characters, then compare lowercase values in O(1) extra space."
+    ],
+    "templates": {
+      "python": {
+        "starter_code": "def is_palindrome(s: str) -> bool:\n    # Return True if s is a palindrome ignoring non-alphanumeric characters and case\n    return False\n",
+        "driver_code": "import sys\n\n{{USER_CODE}}\n\nif __name__ == '__main__':\n    raw = sys.stdin.read()\n    s = raw.splitlines()[0] if raw else ''\n    print('true' if is_palindrome(s) else 'false')\n",
+        "reference_solution": "def is_palindrome(s: str) -> bool:\n    l, r = 0, len(s) - 1\n    while l < r:\n        while l < r and not s[l].isalnum():\n            l += 1\n        while l < r and not s[r].isalnum():\n            r -= 1\n        if s[l].lower() != s[r].lower():\n            return False\n        l += 1\n        r -= 1\n    return True\n"
+      },
+      "c": {
+        "starter_code": "#include <stdbool.h>\n#include <ctype.h>\n#include <string.h>\n\nbool is_palindrome(const char *s) {\n    // Return true if s is a palindrome ignoring non-alphanumeric chars and case\n    (void)s;\n    return false;\n}\n",
+        "driver_code": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n\n{{USER_CODE}}\n\nint main(void) {\n    static char buf[262144];\n    buf[0] = '\\0';\n    if (fgets(buf, sizeof(buf), stdin) != NULL) {\n        size_t len = strlen(buf);\n        while (len > 0 && (buf[len - 1] == '\\n' || buf[len - 1] == '\\r')) {\n            buf[--len] = '\\0';\n        }\n    }\n    printf(\"%s\\n\", is_palindrome(buf) ? \"true\" : \"false\");\n    return 0;\n}\n",
+        "reference_solution": "#include <stdbool.h>\n#include <ctype.h>\n#include <string.h>\n\nbool is_palindrome(const char *s) {\n    long l = 0, r = (long)strlen(s) - 1;\n    while (l < r) {\n        while (l < r && !isalnum((unsigned char)s[l])) l++;\n        while (l < r && !isalnum((unsigned char)s[r])) r--;\n        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) return false;\n        l++;\n        r--;\n    }\n    return true;\n}\n"
+      },
+      "rust": {
+        "starter_code": "fn is_palindrome(s: &str) -> bool {\n    // Return true if s is a palindrome ignoring non-alphanumeric chars and case\n    let _ = s;\n    false\n}\n",
+        "driver_code": "use std::io::{self, Read};\n\n{{USER_CODE}}\n\nfn main() {\n    let mut raw = String::new();\n    io::stdin().read_to_string(&mut raw).unwrap();\n    let s = raw.lines().next().unwrap_or(\"\");\n    println!(\"{}\", if is_palindrome(s) { \"true\" } else { \"false\" });\n}\n",
+        "reference_solution": "fn is_palindrome(s: &str) -> bool {\n    let bytes = s.as_bytes();\n    if bytes.is_empty() { return true; }\n    let mut l: usize = 0;\n    let mut r: usize = bytes.len() - 1;\n    while l < r {\n        while l < r && !bytes[l].is_ascii_alphanumeric() { l += 1; }\n        while l < r && !bytes[r].is_ascii_alphanumeric() { r -= 1; }\n        if !bytes[l].eq_ignore_ascii_case(&bytes[r]) { return false; }\n        l += 1;\n        if r == 0 { break; }\n        r -= 1;\n    }\n    true\n}\n"
+      },
+      "java": {
+        "starter_code": "class Solution {\n    public boolean isPalindrome(String s) {\n        // Return true if s is a palindrome ignoring non-alphanumeric chars and case\n        return false;\n    }\n}\n",
+        "driver_code": "import java.io.*;\n\n{{USER_CODE}}\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String line = br.readLine();\n        if (line == null) line = \"\";\n        boolean res = new Solution().isPalindrome(line);\n        System.out.println(res ? \"true\" : \"false\");\n    }\n}\n",
+        "reference_solution": "class Solution {\n    public boolean isPalindrome(String s) {\n        int l = 0, r = s.length() - 1;\n        while (l < r) {\n            while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;\n            while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;\n            if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) {\n                return false;\n            }\n            l++;\n            r--;\n        }\n        return true;\n    }\n}\n"
+      }
+    },
+    "test_cases": [
+      {
+        "input": "A man, a plan, a canal: Panama",
+        "expected_output": "true",
+        "is_sample": true
+      },
+      {
+        "input": "race a car",
+        "expected_output": "false",
+        "is_sample": true
+      },
+      {
+        "input": " ",
+        "expected_output": "true",
+        "is_sample": false
+      },
+      {
+        "input": "0P",
+        "expected_output": "false",
+        "is_sample": false
+      },
+      {
+        "input": "12321!@#",
+        "expected_output": "true",
+        "is_sample": false
+      },
+      {
+        "input": "No 'x' in Nixon",
+        "expected_output": "true",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "slug": "bst-level-order-traversal",
+    "title": "BST Level Order Traversal",
+    "difficulty": "Medium",
+    "source": "LeetCode",
+    "source_url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+    "topics": [
+      "Tree",
+      "BST",
+      "Queue"
+    ],
+    "io_mode": "stdio",
+    "time_limit_ms": 2000,
+    "memory_limit_mb": 256,
+    "description_md": "You are given `n` distinct integers. Insert them sequentially (from left to right) into an initially empty **Binary Search Tree (BST)** using standard insertion rules:\n\n- Values strictly less than a node's value go to the **left** subtree.\n- Values strictly greater than a node's value go to the **right** subtree.\n\nOutput the **level-order (breadth-first)** traversal of the resulting BST, printing each depth level on its own line.\n\n### Input Format\n- First line: integer `n` (`1 <= n <= 2000`).\n- Second line: `n` space-separated distinct integers.\n\n### Output Format\n- Print one line per level of the BST, from root to deepest level, with node values separated by single spaces from left to right.",
+    "constraints_md": "- `1 <= n <= 2000`\n- `-10^9 <= val <= 10^9`\n- All `n` integers are distinct.",
+    "examples": [
+      {
+        "input": "7\n5 3 7 2 4 6 8",
+        "output": "5\n3 7\n2 4 6 8",
+        "explanation": "Root is 5; level 1 has 3 and 7; level 2 has 2, 4, 6, 8."
+      },
+      {
+        "input": "6\n10 5 15 3 7 18",
+        "output": "10\n5 15\n3 7 18",
+        "explanation": "Node 15 has no left child, so level 2 contains 3, 7, and 18."
+      }
+    ],
+    "hints": [
+      "First build the BST iteratively by walking left or right from the root for each inserted key.",
+      "Use a FIFO queue storing nodes; process `len(queue)` nodes per iteration to group each level cleanly."
+    ],
+    "templates": {
+      "python": {
+        "starter_code": "import sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    vals = data[1:1 + n]\n    # Build BST and print each level on its own line\n    pass\n\nif __name__ == '__main__':\n    solve()\n",
+        "driver_code": null,
+        "reference_solution": "import sys\nfrom collections import deque\n\nclass Node:\n    __slots__ = ('val', 'left', 'right')\n    def __init__(self, val: int):\n        self.val = val\n        self.left = None\n        self.right = None\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n = data[0]\n    vals = data[1:1 + n]\n    root = None\n    for x in vals:\n        if root is None:\n            root = Node(x)\n        else:\n            cur = root\n            while True:\n                if x < cur.val:\n                    if cur.left is None:\n                        cur.left = Node(x)\n                        break\n                    cur = cur.left\n                else:\n                    if cur.right is None:\n                        cur.right = Node(x)\n                        break\n                    cur = cur.right\n    q = deque([root])\n    out = []\n    while q:\n        lvl = []\n        for _ in range(len(q)):\n            node = q.popleft()\n            lvl.append(str(node.val))\n            if node.left:\n                q.append(node.left)\n            if node.right:\n                q.append(node.right)\n        out.append(' '.join(lvl))\n    print('\\n'.join(out))\n\nif __name__ == '__main__':\n    solve()\n"
+      },
+      "c": {
+        "starter_code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    long long val;\n    struct Node *left, *right;\n} Node;\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    // Read n values, insert into BST, print level-order traversal\n    return 0;\n}\n",
+        "driver_code": null,
+        "reference_solution": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct Node {\n    long long val;\n    struct Node *left, *right;\n} Node;\n\nstatic Node *new_node(long long v) {\n    Node *p = (Node *)malloc(sizeof(Node));\n    p->val = v; p->left = p->right = NULL;\n    return p;\n}\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1 || n <= 0) return 0;\n    Node *root = NULL;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        scanf(\"%lld\", &x);\n        if (!root) { root = new_node(x); continue; }\n        Node *cur = root;\n        while (1) {\n            if (x < cur->val) {\n                if (!cur->left) { cur->left = new_node(x); break; }\n                cur = cur->left;\n            } else {\n                if (!cur->right) { cur->right = new_node(x); break; }\n                cur = cur->right;\n            }\n        }\n    }\n    Node **q = (Node **)malloc((size_t)(n + 5) * sizeof(Node *));\n    int head = 0, tail = 0;\n    q[tail++] = root;\n    while (head < tail) {\n        int sz = tail - head;\n        for (int i = 0; i < sz; i++) {\n            Node *u = q[head++];\n            if (i > 0) putchar(' ');\n            printf(\"%lld\", u->val);\n            if (u->left) q[tail++] = u->left;\n            if (u->right) q[tail++] = u->right;\n        }\n        putchar('\\n');\n    }\n    free(q);\n    return 0;\n}\n"
+      },
+      "rust": {
+        "starter_code": "use std::collections::VecDeque;\nuse std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n    let n: usize = match it.next() { Some(v) => v.parse().unwrap(), None => return };\n    let vals: Vec<i64> = (0..n).map(|_| it.next().unwrap().parse().unwrap()).collect();\n    let _ = (vals, VecDeque::<usize>::new());\n    // Build BST and print level-order traversal\n}\n",
+        "driver_code": null,
+        "reference_solution": "use std::collections::VecDeque;\nuse std::io::{self, Read};\n\nstruct Node {\n    val: i64,\n    left: Option<usize>,\n    right: Option<usize>,\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n    let n: usize = match it.next() { Some(v) => v.parse().unwrap(), None => return };\n    let mut nodes: Vec<Node> = Vec::with_capacity(n);\n    for _ in 0..n {\n        let x: i64 = it.next().unwrap().parse().unwrap();\n        let idx = nodes.len();\n        nodes.push(Node { val: x, left: None, right: None });\n        if idx == 0 { continue; }\n        let mut cur = 0usize;\n        loop {\n            if x < nodes[cur].val {\n                if let Some(l) = nodes[cur].left { cur = l; } else { nodes[cur].left = Some(idx); break; }\n            } else {\n                if let Some(r) = nodes[cur].right { cur = r; } else { nodes[cur].right = Some(idx); break; }\n            }\n        }\n    }\n    let mut q = VecDeque::new();\n    q.push_back(0usize);\n    while !q.is_empty() {\n        let sz = q.len();\n        let mut line = Vec::with_capacity(sz);\n        for _ in 0..sz {\n            let u = q.pop_front().unwrap();\n            line.push(nodes[u].val.to_string());\n            if let Some(l) = nodes[u].left { q.push_back(l); }\n            if let Some(r) = nodes[u].right { q.push_back(r); }\n        }\n        println!(\"{}\", line.join(\" \"));\n    }\n}\n"
+      },
+      "java": {
+        "starter_code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long v) { this.val = v; }\n    }\n\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        // Build BST and print level-order traversal\n    }\n}\n",
+        "driver_code": null,
+        "reference_solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    static class Node {\n        long val;\n        Node left, right;\n        Node(long v) { this.val = v; }\n    }\n\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Node root = null;\n        for (int i = 0; i < n; i++) {\n            long x = sc.nextLong();\n            if (root == null) { root = new Node(x); continue; }\n            Node cur = root;\n            while (true) {\n                if (x < cur.val) {\n                    if (cur.left == null) { cur.left = new Node(x); break; }\n                    cur = cur.left;\n                } else {\n                    if (cur.right == null) { cur.right = new Node(x); break; }\n                    cur = cur.right;\n                }\n            }\n        }\n        Deque<Node> q = new ArrayDeque<>();\n        q.add(root);\n        StringBuilder sb = new StringBuilder();\n        while (!q.isEmpty()) {\n            int sz = q.size();\n            for (int i = 0; i < sz; i++) {\n                Node u = q.poll();\n                if (i > 0) sb.append(' ');\n                sb.append(u.val);\n                if (u.left != null) q.add(u.left);\n                if (u.right != null) q.add(u.right);\n            }\n            sb.append('\\n');\n        }\n        System.out.print(sb.toString());\n    }\n}\n"
+      }
+    },
+    "test_cases": [
+      {
+        "input": "7\n5 3 7 2 4 6 8",
+        "expected_output": "5\n3 7\n2 4 6 8",
+        "is_sample": true
+      },
+      {
+        "input": "6\n10 5 15 3 7 18",
+        "expected_output": "10\n5 15\n3 7 18",
+        "is_sample": true
+      },
+      {
+        "input": "1\n42",
+        "expected_output": "42",
+        "is_sample": false
+      },
+      {
+        "input": "5\n1 2 3 4 5",
+        "expected_output": "1\n2\n3\n4\n5",
+        "is_sample": false
+      },
+      {
+        "input": "8\n10 -5 20 -10 0 15 25 -3",
+        "expected_output": "10\n-5 20\n-10 0 15 25\n-3",
+        "is_sample": false
+      },
+      {
+        "input": "11\n8 4 12 2 6 10 14 1 3 5 7",
+        "expected_output": "8\n4 12\n2 6 10 14\n1 3 5 7",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "slug": "generate-parentheses",
+    "title": "Generate Balanced Parentheses",
+    "difficulty": "Medium",
+    "source": "CodeChef",
+    "source_url": "https://www.codechef.com/",
+    "topics": [
+      "Recursion",
+      "Backtracking",
+      "String"
+    ],
+    "io_mode": "stdio",
+    "time_limit_ms": 2000,
+    "memory_limit_mb": 256,
+    "description_md": "Given an integer `n`, generate all combinations of `n` pairs of **well-formed parentheses** and print them in **lexicographical order** (where `'(' < ')'`), one combination per line.\n\n### Input Format\n- A single integer `n` (`1 <= n <= 8`).\n\n### Output Format\n- Print each valid string of length `2 * n` on its own line in ascending lexicographical order.",
+    "constraints_md": "- `1 <= n <= 8`\n- The number of combinations is the `n`-th Catalan number (`C_8 = 1430`).",
+    "examples": [
+      {
+        "input": "1",
+        "output": "()",
+        "explanation": "Only one balanced string of 1 pair exists."
+      },
+      {
+        "input": "3",
+        "output": "((()))\n(()())\n(())()\n()(())\n()()()",
+        "explanation": "All 5 well-formed strings of 3 pairs in lexicographical order."
+      }
+    ],
+    "hints": [
+      "Track how many opening (`open`) and closing (`close`) parentheses have been placed so far.",
+      "Always try adding `'('` before `')'` (whenever `open < n`, and `')'` only when `close < open`) — this naturally emits strings in lexicographical order."
+    ],
+    "templates": {
+      "python": {
+        "starter_code": "import sys\n\ndef solve() -> None:\n    raw = sys.stdin.read().strip()\n    if not raw:\n        return\n    n = int(raw)\n    # Recursively generate all valid parentheses strings\n    pass\n\nif __name__ == '__main__':\n    solve()\n",
+        "driver_code": null,
+        "reference_solution": "import sys\n\ndef solve() -> None:\n    raw = sys.stdin.read().strip()\n    if not raw:\n        return\n    n = int(raw)\n    res = []\n    buf = []\n\n    def dfs(opened: int, closed: int) -> None:\n        if len(buf) == 2 * n:\n            res.append(''.join(buf))\n            return\n        if opened < n:\n            buf.append('(')\n            dfs(opened + 1, closed)\n            buf.pop()\n        if closed < opened:\n            buf.append(')')\n            dfs(opened, closed + 1)\n            buf.pop()\n\n    dfs(0, 0)\n    print('\\n'.join(res))\n\nif __name__ == '__main__':\n    solve()\n"
+      },
+      "c": {
+        "starter_code": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    // Generate all balanced parentheses strings in lexicographical order\n    return 0;\n}\n",
+        "driver_code": null,
+        "reference_solution": "#include <stdio.h>\n\nstatic char buf[32];\nstatic int N;\n\nstatic void dfs(int pos, int opened, int closed) {\n    if (pos == 2 * N) {\n        buf[pos] = '\\0';\n        puts(buf);\n        return;\n    }\n    if (opened < N) {\n        buf[pos] = '(';\n        dfs(pos + 1, opened + 1, closed);\n    }\n    if (closed < opened) {\n        buf[pos] = ')';\n        dfs(pos + 1, opened, closed + 1);\n    }\n}\n\nint main(void) {\n    if (scanf(\"%d\", &N) != 1) return 0;\n    dfs(0, 0, 0);\n    return 0;\n}\n"
+      },
+      "rust": {
+        "starter_code": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let n: usize = match input.trim().parse() { Ok(v) => v, Err(_) => return };\n    let _ = n;\n    // Recursively generate all valid parentheses combinations\n}\n",
+        "driver_code": null,
+        "reference_solution": "use std::io::{self, Read};\n\nfn dfs(n: usize, opened: usize, closed: usize, cur: &mut String, out: &mut Vec<String>) {\n    if cur.len() == 2 * n {\n        out.push(cur.clone());\n        return;\n    }\n    if opened < n {\n        cur.push('(');\n        dfs(n, opened + 1, closed, cur, out);\n        cur.pop();\n    }\n    if closed < opened {\n        cur.push(')');\n        dfs(n, opened, closed + 1, cur, out);\n        cur.pop();\n    }\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let n: usize = match input.trim().parse() { Ok(v) => v, Err(_) => return };\n    let mut cur = String::with_capacity(2 * n);\n    let mut out = Vec::new();\n    dfs(n, 0, 0, &mut cur, &mut out);\n    println!(\"{}\", out.join(\"\\n\"));\n}\n"
+      },
+      "java": {
+        "starter_code": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        // Generate all balanced parentheses strings\n    }\n}\n",
+        "driver_code": null,
+        "reference_solution": "import java.util.*;\n\npublic class Main {\n    static StringBuilder out = new StringBuilder();\n    static char[] buf;\n    static int N;\n\n    static void dfs(int pos, int opened, int closed) {\n        if (pos == 2 * N) {\n            out.append(buf).append('\\n');\n            return;\n        }\n        if (opened < N) {\n            buf[pos] = '(';\n            dfs(pos + 1, opened + 1, closed);\n        }\n        if (closed < opened) {\n            buf[pos] = ')';\n            dfs(pos + 1, opened, closed + 1);\n        }\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        N = sc.nextInt();\n        buf = new char[2 * N];\n        dfs(0, 0, 0);\n        System.out.print(out.toString());\n    }\n}\n"
+      }
+    },
+    "test_cases": [
+      {
+        "input": "1",
+        "expected_output": "()",
+        "is_sample": true
+      },
+      {
+        "input": "3",
+        "expected_output": "((()))\n(()())\n(())()\n()(())\n()()()",
+        "is_sample": true
+      },
+      {
+        "input": "2",
+        "expected_output": "(())\n()()",
+        "is_sample": false
+      },
+      {
+        "input": "4",
+        "expected_output": "(((())))\n((()()))\n((())())\n((()))()\n(()(()))\n(()()())\n(()())()\n(())(())\n(())()()\n()((()))\n()(()())\n()(())()\n()()(())\n()()()()",
+        "is_sample": false
+      },
+      {
+        "input": "5",
+        "expected_output": "((((()))))\n(((()())))\n(((())()))\n(((()))())\n(((())))()\n((()(())))\n((()()()))\n((()())())\n((()()))()\n((())(()))\n((())()())\n((())())()\n((()))(())\n((()))()()\n(()((())))\n(()(()()))\n(()(())())\n(()(()))()\n(()()(()))\n(()()()())\n(()()())()\n(()())(())\n(()())()()\n(())((()))\n(())(()())\n(())(())()\n(())()(())\n(())()()()\n()(((())))\n()((()()))\n()((())())\n()((()))()\n()(()(()))\n()(()()())\n()(()())()\n()(())(())\n()(())()()\n()()((()))\n()()(()())\n()()(())()\n()()()(())\n()()()()()",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "slug": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "difficulty": "Hard",
+    "source": "HackerRank",
+    "source_url": "https://www.hackerrank.com/",
+    "topics": [
+      "Array",
+      "Queue",
+      "Sliding Window"
+    ],
+    "io_mode": "stdio",
+    "time_limit_ms": 2000,
+    "memory_limit_mb": 256,
+    "description_md": "You are given an integer array `nums` of length `n`, and a sliding window of size `k` moving from the very left of the array to the very right. You can only see the `k` numbers in the window at any time, and each step slides the window one position to the right.\n\nCompute the **maximum element** in every contiguous window of size `k`.\n\n### Input Format\n- First line: two space-separated integers `n` and `k`.\n- Second line: `n` space-separated integers `nums[0] ... nums[n-1]`.\n\n### Output Format\n- Print `n - k + 1` space-separated integers representing the maximum of each window.",
+    "constraints_md": "- `1 <= k <= n <= 10^5`\n- `-10^9 <= nums[i] <= 10^9`\n- Aim for `O(n)` time complexity using a monotonic double-ended queue.",
+    "examples": [
+      {
+        "input": "8 3\n1 3 -1 -3 5 3 6 7",
+        "output": "3 3 5 5 6 7",
+        "explanation": "Windows: [1,3,-1]->3, [3,-1,-3]->3, [-1,-3,5]->5, [-3,5,3]->5, [5,3,6]->6, [3,6,7]->7."
+      },
+      {
+        "input": "1 1\n1",
+        "output": "1",
+        "explanation": "Single window containing only [1]."
+      }
+    ],
+    "hints": [
+      "Maintain a deque of indices whose corresponding array values are strictly decreasing.",
+      "Before inserting index `i`, pop indices from the front that are `<= i - k`, and pop indices from the back whose values are `<= nums[i]`."
+    ],
+    "templates": {
+      "python": {
+        "starter_code": "import sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, k = data[0], data[1]\n    nums = data[2:2 + n]\n    # Compute sliding window maximums in O(n)\n    pass\n\nif __name__ == '__main__':\n    solve()\n",
+        "driver_code": null,
+        "reference_solution": "import sys\nfrom collections import deque\n\ndef solve() -> None:\n    data = list(map(int, sys.stdin.read().split()))\n    if not data:\n        return\n    n, k = data[0], data[1]\n    nums = data[2:2 + n]\n    dq = deque()\n    res = []\n    for i, x in enumerate(nums):\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= x:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            res.append(str(nums[dq[0]]))\n    print(' '.join(res))\n\nif __name__ == '__main__':\n    solve()\n"
+      },
+      "c": {
+        "starter_code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    long long *nums = (long long *)malloc((size_t)n * sizeof(long long));\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &nums[i]);\n    // Compute sliding window maximums using a monotonic deque\n    free(nums);\n    return 0;\n}\n",
+        "driver_code": null,
+        "reference_solution": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    long long *nums = (long long *)malloc((size_t)n * sizeof(long long));\n    int *dq = (int *)malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; i++) scanf(\"%lld\", &nums[i]);\n    int head = 0, tail = 0;\n    int first = 1;\n    for (int i = 0; i < n; i++) {\n        while (head < tail && dq[head] <= i - k) head++;\n        while (head < tail && nums[dq[tail - 1]] <= nums[i]) tail--;\n        dq[tail++] = i;\n        if (i >= k - 1) {\n            if (!first) putchar(' ');\n            printf(\"%lld\", nums[dq[head]]);\n            first = 0;\n        }\n    }\n    putchar('\\n');\n    free(dq);\n    free(nums);\n    return 0;\n}\n"
+      },
+      "rust": {
+        "starter_code": "use std::collections::VecDeque;\nuse std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n    let n: usize = match it.next() { Some(v) => v.parse().unwrap(), None => return };\n    let k: usize = it.next().unwrap().parse().unwrap();\n    let nums: Vec<i64> = (0..n).map(|_| it.next().unwrap().parse().unwrap()).collect();\n    let _ = (k, nums, VecDeque::<usize>::new());\n    // Compute sliding window maximums\n}\n",
+        "driver_code": null,
+        "reference_solution": "use std::collections::VecDeque;\nuse std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n    let n: usize = match it.next() { Some(v) => v.parse().unwrap(), None => return };\n    let k: usize = it.next().unwrap().parse().unwrap();\n    let nums: Vec<i64> = (0..n).map(|_| it.next().unwrap().parse().unwrap()).collect();\n    let mut dq: VecDeque<usize> = VecDeque::new();\n    let mut out: Vec<String> = Vec::with_capacity(n - k + 1);\n    for i in 0..n {\n        while let Some(&front) = dq.front() {\n            if front + k <= i { dq.pop_front(); } else { break; }\n        }\n        while let Some(&back) = dq.back() {\n            if nums[back] <= nums[i] { dq.pop_back(); } else { break; }\n        }\n        dq.push_back(i);\n        if i + 1 >= k {\n            out.push(nums[*dq.front().unwrap()].to_string());\n        }\n    }\n    println!(\"{}\", out.join(\" \"));\n}\n"
+      },
+      "java": {
+        "starter_code": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        long[] nums = new long[n];\n        for (int i = 0; i < n; i++) nums[i] = sc.nextLong();\n        // Compute sliding window maximums\n    }\n}\n",
+        "driver_code": null,
+        "reference_solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        int n = Integer.parseInt(st.nextToken());\n        int k = Integer.parseInt(st.nextToken());\n        long[] nums = new long[n];\n        int idx = 0;\n        while (idx < n) {\n            while (!st.hasMoreTokens()) st = new StringTokenizer(br.readLine());\n            nums[idx++] = Long.parseLong(st.nextToken());\n        }\n        int[] dq = new int[n];\n        int head = 0, tail = 0;\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < n; i++) {\n            while (head < tail && dq[head] <= i - k) head++;\n            while (head < tail && nums[dq[tail - 1]] <= nums[i]) tail--;\n            dq[tail++] = i;\n            if (i >= k - 1) {\n                if (i > k - 1) sb.append(' ');\n                sb.append(nums[dq[head]]);\n            }\n        }\n        System.out.println(sb.toString());\n    }\n}\n"
+      }
+    },
+    "test_cases": [
+      {
+        "input": "8 3\n1 3 -1 -3 5 3 6 7",
+        "expected_output": "3 3 5 5 6 7",
+        "is_sample": true
+      },
+      {
+        "input": "1 1\n1",
+        "expected_output": "1",
+        "is_sample": true
+      },
+      {
+        "input": "6 3\n9 8 7 6 5 4",
+        "expected_output": "9 8 7 6",
+        "is_sample": false
+      },
+      {
+        "input": "8 4\n-7 -8 7 5 7 1 6 0",
+        "expected_output": "7 7 7 7 7",
+        "is_sample": false
+      },
+      {
+        "input": "5 2\n4 4 4 4 4",
+        "expected_output": "4 4 4 4",
+        "is_sample": false
+      },
+      {
+        "input": "10 5\n2 1 5 3 6 4 8 2 9 1",
+        "expected_output": "6 6 8 8 9 9",
+        "is_sample": false
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "slug": "edit-distance",
+    "title": "Minimum Edit Distance",
+    "difficulty": "Hard",
+    "source": "CodeChef",
+    "source_url": "https://www.codechef.com/",
+    "topics": [
+      "Dynamic Programming",
+      "String"
+    ],
+    "io_mode": "stdio",
+    "time_limit_ms": 2000,
+    "memory_limit_mb": 256,
+    "description_md": "Given two strings `word1` and `word2`, return the **minimum number of operations** required to convert `word1` into `word2`.\n\nYou have the following three operations permitted on a word:\n1. **Insert** a character\n2. **Delete** a character\n3. **Replace** a character\n\n### Input Format\n- Line 1: string `word1` (may be empty)\n- Line 2: string `word2` (may be empty)\n\n### Output Format\n- A single integer: the minimum edit (Levenshtein) distance.",
+    "constraints_md": "- `0 <= word1.length, word2.length <= 500`\n- `word1` and `word2` consist of lowercase English letters.",
+    "examples": [
+      {
+        "input": "horse\nros",
+        "output": "3",
+        "explanation": "horse -> rorse (replace 'h' with 'r') -> rose (delete 'r') -> ros (delete 'e')."
+      },
+      {
+        "input": "intention\nexecution",
+        "output": "5",
+        "explanation": "5 single-character edits transform intention into execution."
+      }
+    ],
+    "hints": [
+      "Define `dp[i][j]` as the minimum edits to transform `word1[:i]` into `word2[:j]`.",
+      "If `word1[i-1] == word2[j-1]`, then `dp[i][j] = dp[i-1][j-1]`; otherwise `1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])`."
+    ],
+    "templates": {
+      "python": {
+        "starter_code": "import sys\n\ndef solve() -> None:\n    lines = sys.stdin.read().splitlines()\n    word1 = lines[0] if len(lines) > 0 else ''\n    word2 = lines[1] if len(lines) > 1 else ''\n    # Compute minimum edit distance\n    pass\n\nif __name__ == '__main__':\n    solve()\n",
+        "driver_code": null,
+        "reference_solution": "import sys\n\ndef solve() -> None:\n    lines = sys.stdin.read().splitlines()\n    word1 = lines[0] if len(lines) > 0 else ''\n    word2 = lines[1] if len(lines) > 1 else ''\n    m, n = len(word1), len(word2)\n    prev = list(range(n + 1))\n    for i in range(1, m + 1):\n        curr = [i] + [0] * n\n        c1 = word1[i - 1]\n        for j in range(1, n + 1):\n            if c1 == word2[j - 1]:\n                curr[j] = prev[j - 1]\n            else:\n                curr[j] = 1 + min(prev[j], curr[j - 1], prev[j - 1])\n        prev = curr\n    print(prev[n])\n\nif __name__ == '__main__':\n    solve()\n"
+      },
+      "c": {
+        "starter_code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char a[1024] = \"\", b[1024] = \"\";\n    if (fgets(a, sizeof(a), stdin)) a[strcspn(a, \"\\r\\n\")] = '\\0';\n    if (fgets(b, sizeof(b), stdin)) b[strcspn(b, \"\\r\\n\")] = '\\0';\n    // Compute minimum edit distance between a and b\n    return 0;\n}\n",
+        "driver_code": null,
+        "reference_solution": "#include <stdio.h>\n#include <string.h>\n\nstatic int min3(int x, int y, int z) {\n    int m = x < y ? x : y;\n    return m < z ? m : z;\n}\n\nint main(void) {\n    char a[1024] = \"\", b[1024] = \"\";\n    if (fgets(a, sizeof(a), stdin)) a[strcspn(a, \"\\r\\n\")] = '\\0';\n    if (fgets(b, sizeof(b), stdin)) b[strcspn(b, \"\\r\\n\")] = '\\0';\n    int m = (int)strlen(a), n = (int)strlen(b);\n    static int dp[512][512];\n    for (int i = 0; i <= m; i++) dp[i][0] = i;\n    for (int j = 0; j <= n; j++) dp[0][j] = j;\n    for (int i = 1; i <= m; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (a[i - 1] == b[j - 1]) dp[i][j] = dp[i - 1][j - 1];\n            else dp[i][j] = 1 + min3(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);\n        }\n    }\n    printf(\"%d\\n\", dp[m][n]);\n    return 0;\n}\n"
+      },
+      "rust": {
+        "starter_code": "use std::io::{self, Read};\n\nfn main() {\n    let mut raw = String::new();\n    io::stdin().read_to_string(&mut raw).unwrap();\n    let mut lines = raw.lines();\n    let word1 = lines.next().unwrap_or(\"\");\n    let word2 = lines.next().unwrap_or(\"\");\n    let _ = (word1, word2);\n    // Compute minimum edit distance\n}\n",
+        "driver_code": null,
+        "reference_solution": "use std::io::{self, Read};\n\nfn main() {\n    let mut raw = String::new();\n    io::stdin().read_to_string(&mut raw).unwrap();\n    let mut lines = raw.lines();\n    let a = lines.next().unwrap_or(\"\").as_bytes();\n    let b = lines.next().unwrap_or(\"\").as_bytes();\n    let (m, n) = (a.len(), b.len());\n    let mut prev: Vec<usize> = (0..=n).collect();\n    let mut curr: Vec<usize> = vec![0; n + 1];\n    for i in 1..=m {\n        curr[0] = i;\n        for j in 1..=n {\n            if a[i - 1] == b[j - 1] {\n                curr[j] = prev[j - 1];\n            } else {\n                curr[j] = 1 + prev[j].min(curr[j - 1]).min(prev[j - 1]);\n            }\n        }\n        std::mem::swap(&mut prev, &mut curr);\n    }\n    println!(\"{}\", prev[n]);\n}\n"
+      },
+      "java": {
+        "starter_code": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String w1 = br.readLine();\n        String w2 = br.readLine();\n        if (w1 == null) w1 = \"\";\n        if (w2 == null) w2 = \"\";\n        // Compute minimum edit distance\n    }\n}\n",
+        "driver_code": null,
+        "reference_solution": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        String a = br.readLine();\n        String b = br.readLine();\n        if (a == null) a = \"\";\n        if (b == null) b = \"\";\n        int m = a.length(), n = b.length();\n        int[] prev = new int[n + 1];\n        for (int j = 0; j <= n; j++) prev[j] = j;\n        for (int i = 1; i <= m; i++) {\n            int[] curr = new int[n + 1];\n            curr[0] = i;\n            for (int j = 1; j <= n; j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) {\n                    curr[j] = prev[j - 1];\n                } else {\n                    curr[j] = 1 + Math.min(prev[j - 1], Math.min(prev[j], curr[j - 1]));\n                }\n            }\n            prev = curr;\n        }\n        System.out.println(prev[n]);\n    }\n}\n"
+      }
+    },
+    "test_cases": [
+      {
+        "input": "horse\nros",
+        "expected_output": "3",
+        "is_sample": true
+      },
+      {
+        "input": "intention\nexecution",
+        "expected_output": "5",
+        "is_sample": true
+      },
+      {
+        "input": "abcdef\nabcdef",
+        "expected_output": "0",
+        "is_sample": false
+      },
+      {
+        "input": "\nalgorithm",
+        "expected_output": "9",
+        "is_sample": false
+      },
+      {
+        "input": "kitten\nsitting",
+        "expected_output": "3",
+        "is_sample": false
+      },
+      {
+        "input": "dinitrophenylhydrazine\nacetylphenylhydrazine",
+        "expected_output": "6",
+        "is_sample": false
+      }
+    ]
+  }
+]

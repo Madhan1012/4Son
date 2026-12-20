@@ -1,0 +1,186 @@
+"""SQLite database initialization and connection helpers for 4Son."""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Iterator
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "4son.db"
+SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sample.json"
+
+SUPPORTED_LANGUAGES = ("python", "c", "rust", "java")
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS profiles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    display_name TEXT NOT NULL,
+    avatar_color TEXT DEFAULT '#ffa116',
+    preferred_lang TEXT DEFAULT 'python' CHECK(preferred_lang IN ('python','c','rust','java')),
+    current_streak INTEGER DEFAULT 0,
+    longest_streak INTEGER DEFAULT 0,
+    last_solved_date TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS problems (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    number INTEGER UNIQUE NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    difficulty TEXT NOT NULL CHECK(difficulty IN ('Easy','Medium','Hard')),
+    source TEXT NOT NULL CHECK(source IN ('LeetCode','HackerRank','CodeChef')),
+    source_url TEXT,
+    description_md TEXT NOT NULL,
+    constraints_md TEXT NOT NULL,
+    examples_json TEXT NOT NULL,
+    hints_json TEXT DEFAULT '[]',
+    io_mode TEXT NOT NULL DEFAULT 'stdio' CHECK(io_mode IN ('stdio','driver')),
+    time_limit_ms INTEGER DEFAULT 2000,
+    memory_limit_mb INTEGER DEFAULT 256
+);
+
+CREATE TABLE IF NOT EXISTS topics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS problem_topics (
+    problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+    PRIMARY KEY (problem_id, topic_id)
+);
+
+CREATE TABLE IF NOT EXISTS problem_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    language TEXT NOT NULL CHECK(language IN ('python','c','rust','java')),
+    starter_code TEXT NOT NULL,
+    driver_code TEXT,
+    reference_solution TEXT,
+    UNIQUE(problem_id, language)
+);
+
+CREATE TABLE IF NOT EXISTS test_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    input_data TEXT NOT NULL,
+    expected_output TEXT NOT NULL,
+    is_sample INTEGER NOT NULL DEFAULT 0,
+    order_index INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    language TEXT NOT NULL CHECK(language IN ('python','c','rust','java')),
+    code TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('Accepted','Wrong Answer','Time Limit Exceeded','Compilation Error','Runtime Error')),
+    runtime_ms INTEGER,
+    passed_cases INTEGER NOT NULL DEFAULT 0,
+    total_cases INTEGER NOT NULL DEFAULT 0,
+    error_output TEXT,
+    failed_case_json TEXT,
+    submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS user_drafts (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    language TEXT NOT NULL CHECK(language IN ('python','c','rust','java')),
+    code TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id, language)
+);
+
+CREATE TABLE IF NOT EXISTS user_notes (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    notes_md TEXT DEFAULT '',
+    is_bookmarked INTEGER DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE TABLE IF NOT EXISTS daily_activity (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    activity_date TEXT NOT NULL,
+    submissions_count INTEGER DEFAULT 0,
+    accepted_count INTEGER DEFAULT 0,
+    unique_solved_count INTEGER DEFAULT 0,
+    PRIMARY KEY (profile_id, activity_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_problems_difficulty ON problems(difficulty);
+CREATE INDEX IF NOT EXISTS idx_problems_source ON problems(source);
+CREATE INDEX IF NOT EXISTS idx_test_cases_problem_order ON test_cases(problem_id, order_index);
+CREATE INDEX IF NOT EXISTS idx_submissions_profile_problem ON submissions(profile_id, problem_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_submissions_profile_status ON submissions(profile_id, status, problem_id, language);
+CREATE INDEX IF NOT EXISTS idx_daily_activity_profile_date ON daily_activity(profile_id, activity_date);
+"""
+
+
+def get_db_path() -> Path:
+    """Resolve active database path, allowing override via FOURSON_DB_PATH."""
+    env_path = os.environ.get("FOURSON_DB_PATH")
+    if env_path:
+        return Path(env_path).expanduser().resolve()
+    return DEFAULT_DB_PATH
+
+
+def open_connection(db_path: Path | None = None) -> sqlite3.Connection:
+    """Open a configured SQLite connection with WAL mode and foreign keys enabled."""
+    target = db_path or get_db_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(target), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA synchronous = NORMAL;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
+    return conn
+
+
+@contextmanager
+def get_db(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
+    """Context manager yielding a SQLite connection and committing on clean exit."""
+    conn = open_connection(db_path)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def init_db(db_path: Path | None = None, seed_if_empty: bool = True) -> Path:
+    """Initialize schema, ensure default profile exists, and optionally seed sample data."""
+    target = db_path or get_db_path()
+    with get_db(target) as conn:
+        conn.executescript(SCHEMA_SQL)
+
+        profile_count = conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0]
+        if profile_count == 0:
+            conn.execute(
+                """
+                INSERT INTO profiles (username, display_name, avatar_color, preferred_lang)
+                VALUES (?, ?, ?, ?)
+                """,
+                ("default", "Local Coder", "#ffa116", "python"),
+            )
+
+        if seed_if_empty:
+            problem_count = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
+            if problem_count == 0 and SEED_SAMPLE_PATH.exists():
+                from backend.scripts.import_problems import import_file_with_conn
+
+                import_file_with_conn(conn, SEED_SAMPLE_PATH)
+
+    return target
