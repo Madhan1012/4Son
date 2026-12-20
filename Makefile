@@ -1,4 +1,4 @@
-.PHONY: start setup backend frontend seed import test build
+.PHONY: start setup backend frontend seed seed-sql import import-sql test build
 
 VENV_PY := backend/.venv/bin/python
 VENV_PIP := backend/.venv/bin/pip
@@ -23,9 +23,16 @@ frontend:
 seed:
 	$(VENV_PY) -m backend.scripts.import_problems --replace data/4son_200_problems.json
 
+seed-sql:
+	$(VENV_PY) -m backend.scripts.import_sql_problems --replace data/seed_sql_sample.json
+
 import:
 	@if [ -z "$(FILE)" ]; then echo "Usage: make import FILE=path/to/problems.json"; exit 1; fi
 	$(VENV_PY) -m backend.scripts.import_problems $(FILE)
+
+import-sql:
+	@if [ -z "$(FILE)" ]; then echo "Usage: make import-sql FILE=path/to/sql_problems.json"; exit 1; fi
+	$(VENV_PY) -m backend.scripts.import_sql_problems --replace $(FILE)
 
 test:
 	$(VENV_PY) -m pytest backend/tests -v

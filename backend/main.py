@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from backend.database import SUPPORTED_LANGUAGES, get_db, init_db
-from backend.judge import CaseInput, detect_toolchains, execute_code
+from backend.judge import CaseInput, detect_sqlite_engine, detect_toolchains, execute_code
 from backend.models import (
     CaseResultOut,
     DraftSaveRequest,
@@ -30,6 +30,7 @@ from backend.models import (
     SubmitRequest,
     SubmitResponse,
 )
+from backend.routers.sql import router as sql_router
 from backend.scripts.import_problems import import_problems_list
 from backend.stats import (
     TARGETS,
@@ -69,6 +70,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.include_router(sql_router)
 
 
 def _resolve_profile_id(conn: sqlite3.Connection, profile_id: int | None) -> int:
@@ -113,6 +117,7 @@ def get_toolchains(refresh: bool = False) -> dict[str, Any]:
     return {
         "toolchains": _TOOLCHAIN_CACHE,
         "supported_languages": list(SUPPORTED_LANGUAGES),
+        "sqlite": detect_sqlite_engine(),
     }
 
 

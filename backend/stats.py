@@ -308,6 +308,61 @@ def build_profile_stats(
     total_solved = sum(diff_solved.values())
     total_problems = sum(diff_totals.values())
 
+    # Separate SQL section stats (non-breaking additive block)
+    sql_diff_totals = {"Easy": 0, "Medium": 0, "Hard": 0}
+    for r in conn.execute(
+        "SELECT difficulty, COUNT(*) AS cnt FROM sql_problems GROUP BY difficulty"
+    ).fetchall():
+        sql_diff_totals[str(r["difficulty"])] = int(r["cnt"])
+
+    sql_diff_solved = {"Easy": 0, "Medium": 0, "Hard": 0}
+    for r in conn.execute(
+        """
+        SELECT p.difficulty, COUNT(DISTINCT s.problem_id) AS cnt
+        FROM sql_submissions s
+        JOIN sql_problems p ON p.id = s.problem_id
+        WHERE s.profile_id = ? AND s.status = 'Accepted'
+        GROUP BY p.difficulty
+        """,
+        (profile_id,),
+    ).fetchall():
+        sql_diff_solved[str(r["difficulty"])] = int(r["cnt"])
+
+    sql_topic_rows = conn.execute(
+        """
+        WITH solved AS (
+            SELECT DISTINCT problem_id
+            FROM sql_submissions
+            WHERE profile_id = ? AND status = 'Accepted'
+        )
+        SELECT
+            t.name AS name,
+            COUNT(DISTINCT pt.problem_id) AS total,
+            COUNT(DISTINCT solved.problem_id) AS solved
+        FROM sql_topics t
+        JOIN sql_problem_topics pt ON pt.topic_id = t.id
+        LEFT JOIN solved ON solved.problem_id = pt.problem_id
+        GROUP BY t.id, t.name
+        ORDER BY total DESC, t.name ASC
+        """,
+        (profile_id,),
+    ).fetchall()
+    sql_topics_mastery = [
+        {"name": str(r["name"]), "solved": int(r["solved"]), "total": int(r["total"])}
+        for r in sql_topic_rows
+    ]
+
+    sql_sub_agg = conn.execute(
+        """
+        SELECT
+            COUNT(*) AS total_submissions,
+            COALESCE(SUM(CASE WHEN status = 'Accepted' THEN 1 ELSE 0 END), 0) AS total_accepted
+        FROM sql_submissions
+        WHERE profile_id = ?
+        """,
+        (profile_id,),
+    ).fetchone()
+
     return {
         "profile": {
             "id": int(profile_row["id"]),
@@ -342,6 +397,19 @@ def build_profile_stats(
         },
         "languages": lang_counts,
         "topics": topics_mastery,
+        "sql": {
+            "difficulty": {
+                "Easy": {"solved": sql_diff_solved["Easy"], "available": sql_diff_totals["Easy"]},
+                "Medium": {"solved": sql_diff_solved["Medium"], "available": sql_diff_totals["Medium"]},
+                "Hard": {"solved": sql_diff_solved["Hard"], "available": sql_diff_totals["Hard"]},
+            },
+            "total_solved": sum(sql_diff_solved.values()),
+            "total_available": sum(sql_diff_totals.values()),
+            "total_target": 100,
+            "topics": sql_topics_mastery,
+            "total_submissions": int(sql_sub_agg["total_submissions"]),
+            "total_accepted": int(sql_sub_agg["total_accepted"]),
+        },
         "activity": {
             "current_streak": current_streak,
             "longest_streak": longest_streak,
