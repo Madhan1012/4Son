@@ -10,6 +10,28 @@ import type {
   ToolchainsResponse,
 } from "../types/api";
 
+// Lightweight TTL cache for instant back/forward navigation & hover prefetching
+interface CacheEntry<T> {
+  data: T;
+  expiresAt: number;
+}
+
+const CACHE_TTL_MS = 15_000;
+const responseCache = new Map<string, CacheEntry<unknown>>();
+const inflightRequests = new Map<string, Promise<unknown>>();
+
+export function invalidateApiCache(prefix?: string): void {
+  if (!prefix) {
+    responseCache.clear();
+    return;
+  }
+  for (const key of responseCache.keys()) {
+    if (key.startsWith(prefix)) {
+      responseCache.delete(key);
+    }
+  }
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     headers: {
@@ -35,46 +57,79 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+async function cachedGet<T>(url: string, ttlMs = CACHE_TTL_MS): Promise<T> {
+  const now = Date.now();
+  const hit = responseCache.get(url);
+  if (hit && hit.expiresAt > now) {
+    return hit.data as T;
+  }
+  const pending = inflightRequests.get(url);
+  if (pending) {
+    return pending as Promise<T>;
+  }
+  const promise = request<T>(url)
+    .then((data) => {
+      responseCache.set(url, { data, expiresAt: Date.now() + ttlMs });
+      return data;
+    })
+    .finally(() => {
+      inflightRequests.delete(url);
+    });
+  inflightRequests.set(url, promise);
+  return promise;
+}
+
 export const api = {
   getToolchains: (refresh = false) =>
-    request<ToolchainsResponse>(`/api/system/toolchains${refresh ? "?refresh=true" : ""}`),
+    refresh
+      ? request<ToolchainsResponse>("/api/system/toolchains?refresh=true")
+      : cachedGet<ToolchainsResponse>("/api/system/toolchains", 60_000),
 
   getProfiles: () => request<Profile[]>("/api/profiles"),
 
-  createProfile: (payload: {
+  createProfile: async (payload: {
     username: string;
     display_name: string;
     avatar_color: string;
     preferred_lang: Language;
-  }) =>
-    request<Profile>("/api/profiles", {
+  }) => {
+    const res = await request<Profile>("/api/profiles", {
       method: "POST",
       body: JSON.stringify(payload),
-    }),
+    });
+    invalidateApiCache();
+    return res;
+  },
 
-  updateProfile: (
+  updateProfile: async (
     id: number,
     payload: Partial<Pick<Profile, "display_name" | "avatar_color" | "preferred_lang">>
-  ) =>
-    request<Profile>(`/api/profiles/${id}`, {
+  ) => {
+    const res = await request<Profile>(`/api/profiles/${id}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
-    }),
+    });
+    invalidateApiCache(`/api/profiles/${id}`);
+    return res;
+  },
 
   getProfileStats: (id: number, year?: number | null) => {
     const qs = year ? `?year=${year}` : "";
-    return request<ProfileStats>(`/api/profiles/${id}/stats${qs}`);
+    return cachedGet<ProfileStats>(`/api/profiles/${id}/stats${qs}`, 10_000);
   },
 
-  getProblems: (params: {
-    profile_id: number;
-    difficulty?: string;
-    source?: string;
-    topic?: string;
-    status?: string;
-    search?: string;
-    bookmarked?: boolean;
-  }) => {
+  getProblems: (
+    params: {
+      profile_id: number;
+      difficulty?: string;
+      source?: string;
+      topic?: string;
+      status?: string;
+      search?: string;
+      bookmarked?: boolean;
+    },
+    signal?: AbortSignal
+  ) => {
     const qs = new URLSearchParams();
     qs.set("profile_id", String(params.profile_id));
     if (params.difficulty) qs.set("difficulty", params.difficulty);
@@ -83,7 +138,11 @@ export const api = {
     if (params.status) qs.set("status", params.status);
     if (params.search) qs.set("search", params.search);
     if (params.bookmarked) qs.set("bookmarked", "true");
-    return request<ProblemListResponse>(`/api/problems?${qs.toString()}`);
+    const url = `/api/problems?${qs.toString()}`;
+    if (signal) {
+      return request<ProblemListResponse>(url, { signal });
+    }
+    return cachedGet<ProblemListResponse>(url, 12_000);
   },
 
   getRandomProblem: (params: {
@@ -102,8 +161,19 @@ export const api = {
     );
   },
 
-  getProblemDetail: (slug: string, profileId: number) =>
-    request<ProblemDetail>(`/api/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`),
+  getProblemDetail: (slug: string, profileId: number, forceFresh = false) => {
+    const url = `/api/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    if (forceFresh) {
+      responseCache.delete(url);
+      return request<ProblemDetail>(url);
+    }
+    return cachedGet<ProblemDetail>(url, 20_000);
+  },
+
+  prefetchProblemDetail: (slug: string, profileId: number) => {
+    const url = `/api/problems/${encodeURIComponent(slug)}?profile_id=${profileId}`;
+    void cachedGet<ProblemDetail>(url, 20_000).catch(() => {});
+  },
 
   runCode: (payload: {
     profile_id: number;
@@ -117,41 +187,53 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  submitCode: (payload: {
+  submitCode: async (payload: {
     profile_id: number;
     problem_id: number;
     language: Language;
     code: string;
-  }) =>
-    request<SubmitResponse>("/api/execute/submit", {
+  }) => {
+    const res = await request<SubmitResponse>("/api/execute/submit", {
       method: "POST",
       body: JSON.stringify(payload),
-    }),
+    });
+    invalidateApiCache("/api/problems");
+    invalidateApiCache(`/api/profiles/${payload.profile_id}`);
+    return res;
+  },
 
-  saveDraft: (payload: {
+  saveDraft: async (payload: {
     profile_id: number;
     problem_id: number;
     language: Language;
     code: string;
-  }) =>
-    request<{ saved: boolean; updated_at: string }>("/api/drafts", {
+  }) => {
+    const res = await request<{ saved: boolean; updated_at: string }>("/api/drafts", {
       method: "PUT",
       body: JSON.stringify(payload),
-    }),
+    });
+    invalidateApiCache("/api/problems/");
+    return res;
+  },
 
-  saveNotes: (payload: {
+  saveNotes: async (payload: {
     profile_id: number;
     problem_id: number;
     notes_md?: string;
     is_bookmarked?: boolean;
-  }) =>
-    request<{ saved: boolean; notes_md: string; is_bookmarked: boolean; updated_at: string }>(
-      "/api/notes",
-      {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      }
-    ),
+  }) => {
+    const res = await request<{
+      saved: boolean;
+      notes_md: string;
+      is_bookmarked: boolean;
+      updated_at: string;
+    }>("/api/notes", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/api/problems");
+    return res;
+  },
 
   getSubmissions: (params: { profile_id: number; problem_id?: number; limit?: number }) => {
     const qs = new URLSearchParams();

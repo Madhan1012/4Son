@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import type { HeatmapDay } from "../types/api";
 
 const MONTHS = [
@@ -45,7 +45,7 @@ interface ContributionHeatmapProps {
   windowActiveDays: number;
 }
 
-export function ContributionHeatmap({
+export const ContributionHeatmap = memo(function ContributionHeatmap({
   days,
   availableYears,
   selectedYear,
@@ -252,4 +252,4 @@ export function ContributionHeatmap({
       </div>
     </div>
   );
-}
+});

@@ -9,6 +9,7 @@ import {
   Flame,
   Moon,
   RefreshCw,
+  Search,
   Sun,
   UserPlus,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { useApp } from "../context/AppContext";
 import { LANGUAGE_META } from "../lib/api";
 import type { Language } from "../types/api";
 import { NewProfileModal } from "./NewProfileModal";
+import { useToast } from "./Toast";
 
 const LANGUAGES: Language[] = ["python", "c", "rust", "java"];
 
@@ -25,8 +27,9 @@ function initials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function Navbar() {
+export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
   const location = useLocation();
+  const { notify } = useToast();
   const {
     profiles,
     activeProfile,
@@ -125,8 +128,24 @@ export function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Streak, Toolchains, Theme, Profile Switcher */}
+          {/* Right: Quick Search, Streak, Toolchains, Theme, Profile Switcher */}
           <div className="flex items-center gap-2">
+            {onOpenPalette && (
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Open command palette (Ctrl+K)"
+                title="Quick jump to any problem or action (Ctrl+K)"
+                className="hidden cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:flex"
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>Jump...</span>
+                <kbd className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                  Ctrl+K
+                </kbd>
+              </button>
+            )}
+
             {/* Daily Streak Pill */}
             <Link
               to="/profile"
@@ -280,6 +299,7 @@ export function Navbar() {
                           onClick={() => {
                             switchProfile(p.id);
                             setProfileOpen(false);
+                            notify(`Switched profile to ${p.display_name}`, "info");
                           }}
                           className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2 text-left text-xs transition-colors ${
                             active

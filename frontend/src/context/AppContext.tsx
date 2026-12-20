@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, localTodayIso } from "../lib/api";
+import { api, invalidateApiCache, localTodayIso } from "../lib/api";
 import type { Language, Profile, ToolchainInfo } from "../types/api";
 
 type Theme = "dark" | "light";
@@ -88,6 +88,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [refreshProfiles, refreshToolchains]);
 
   const switchProfile = useCallback((profileId: number) => {
+    invalidateApiCache();
     setActiveProfileId(profileId);
     localStorage.setItem(PROFILE_STORAGE_KEY, String(profileId));
   }, []);

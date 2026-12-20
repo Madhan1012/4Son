@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -37,7 +37,56 @@ interface ConsolePanelProps {
   onAddFailedCaseToCustom: (input: string, expected: string) => void;
 }
 
-export function ConsolePanel({
+function DiffOutputBlock({
+  actual,
+  expected,
+  failed,
+}: {
+  actual: string;
+  expected: string | null;
+  failed: boolean;
+}) {
+  if (!failed || expected === null) {
+    return (
+      <pre
+        className={`max-h-36 overflow-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-code)] p-2.5 font-mono text-xs ${
+          failed ? "text-[var(--hard)]" : "text-[var(--text-primary)]"
+        }`}
+      >
+        {actual || "(empty)"}
+      </pre>
+    );
+  }
+
+  const actualLines = (actual || "").split("\n");
+  const expectedLines = (expected || "").split("\n");
+  return (
+    <pre className="max-h-36 overflow-auto rounded-lg border border-[var(--hard)]/30 bg-[var(--bg-code)] p-2 font-mono text-xs">
+      {actual === "" ? (
+        <span className="px-1 text-[var(--hard)]">(empty)</span>
+      ) : (
+        actualLines.map((line, i) => {
+          const exp = expectedLines[i];
+          const mismatch = exp === undefined || line.trimEnd() !== exp.trimEnd();
+          return (
+            <div
+              key={i}
+              className={`rounded px-1 ${
+                mismatch
+                  ? "bg-[var(--hard)]/15 text-[var(--hard)]"
+                  : "text-[var(--text-primary)]"
+              }`}
+            >
+              {line || " "}
+            </div>
+          );
+        })
+      )}
+    </pre>
+  );
+}
+
+export const ConsolePanel = memo(function ConsolePanel({
   activeTab,
   onTabChange,
   cases,
@@ -210,9 +259,7 @@ export function ConsolePanel({
                     value={currentCase.expected_output ?? ""}
                     onChange={(e) => handleUpdateCase("expected_output", e.target.value)}
                     placeholder={
-                      currentCase.isCustom
-                        ? "Leave blank to inspect stdout only"
-                        : ""
+                      currentCase.isCustom ? "Leave blank to inspect stdout only" : ""
                     }
                     spellCheck={false}
                     className="w-full resize-y rounded-lg border border-[var(--border-default)] bg-[var(--bg-code)] p-2.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
@@ -226,7 +273,7 @@ export function ConsolePanel({
             <Loader2 className="h-5 w-5 animate-spin text-[#ffa116]" />
             <span>
               {executing === "run"
-                ? "Compiling & running against test cases..."
+                ? "Compiling & running test cases in parallel..."
                 : "Compiling & judging all hidden test cases..."}
             </span>
           </div>
@@ -234,7 +281,15 @@ export function ConsolePanel({
           <div className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 text-center text-xs text-[var(--text-muted)]">
             <FlaskConical className="h-5 w-5 opacity-60" />
             <p>
-              Run your code (<kbd className="rounded border border-[var(--border-default)] px-1 py-0.5 font-mono text-[10px]">Ctrl+&apos;</kbd>) or Submit (<kbd className="rounded border border-[var(--border-default)] px-1 py-0.5 font-mono text-[10px]">Ctrl+Enter</kbd>) to inspect results here.
+              Run your code (
+              <kbd className="rounded border border-[var(--border-default)] px-1 py-0.5 font-mono text-[10px]">
+                Ctrl+&apos;
+              </kbd>
+              ) or Submit (
+              <kbd className="rounded border border-[var(--border-default)] px-1 py-0.5 font-mono text-[10px]">
+                Ctrl+Enter
+              </kbd>
+              ) to inspect results here.
             </p>
           </div>
         ) : result.kind === "error" ? (
@@ -256,7 +311,7 @@ export function ConsolePanel({
       </div>
     </div>
   );
-}
+});
 
 function RunResultView({
   data,
@@ -363,15 +418,11 @@ function RunResultView({
                   <div className="mb-1 text-[11px] font-medium text-[var(--text-muted)]">
                     Output
                   </div>
-                  <pre
-                    className={`max-h-36 overflow-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-code)] p-2.5 font-mono text-xs ${
-                      activeCase.passed === false
-                        ? "text-[var(--hard)]"
-                        : "text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {activeCase.actual_output || "(empty)"}
-                  </pre>
+                  <DiffOutputBlock
+                    actual={activeCase.actual_output}
+                    expected={activeCase.expected_output}
+                    failed={activeCase.passed === false}
+                  />
                 </div>
               </div>
 
@@ -464,10 +515,7 @@ function SubmitResultView({
             <button
               type="button"
               onClick={() =>
-                onAddFailedCase(
-                  data.failed_case!.input,
-                  data.failed_case!.expected
-                )
+                onAddFailedCase(data.failed_case!.input, data.failed_case!.expected)
               }
               className="cursor-pointer rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
             >
@@ -496,9 +544,11 @@ function SubmitResultView({
               <div className="mb-1 text-[11px] font-medium text-[var(--text-muted)]">
                 Actual Output
               </div>
-              <pre className="max-h-36 overflow-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-code)] p-2.5 font-mono text-xs text-[var(--hard)]">
-                {data.failed_case.actual || "(empty)"}
-              </pre>
+              <DiffOutputBlock
+                actual={data.failed_case.actual}
+                expected={data.failed_case.expected}
+                failed={true}
+              />
             </div>
           </div>
         </div>

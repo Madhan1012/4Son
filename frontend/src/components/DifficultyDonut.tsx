@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { Difficulty } from "../types/api";
 
 interface DifficultyStats {
@@ -36,7 +36,7 @@ const DIFF_CONFIG: {
   },
 ];
 
-export function DifficultyDonut({ stats }: { stats: DifficultyStats }) {
+export const DifficultyDonut = memo(function DifficultyDonut({ stats }: { stats: DifficultyStats }) {
   const [hovered, setHovered] = useState<Difficulty | null>(null);
 
   const size = 164;
@@ -188,4 +188,4 @@ export function DifficultyDonut({ stats }: { stats: DifficultyStats }) {
       </div>
     </div>
   );
-}
+});

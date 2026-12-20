@@ -1,9 +1,15 @@
 /**
- * Configure Monaco Editor to run 100% locally / offline using the bundled
- * `monaco-editor` package instead of loading scripts from a remote CDN.
+ * Tree-shaken, 100% offline Monaco Editor loader.
+ * Loads ONLY Monaco core editor features + strictly our 4 supported languages
+ * (Python, C, Rust, Java), skipping 65+ unused languages and heavy web workers.
  */
 import { loader } from "@monaco-editor/react";
-import * as monaco from "monaco-editor";
+import * as monaco from "monaco-editor/esm/vs/editor/editor.api";
+import "monaco-editor/esm/vs/editor/edcore.main";
+import "monaco-editor/esm/vs/basic-languages/python/python.contribution";
+import "monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution";
+import "monaco-editor/esm/vs/basic-languages/rust/rust.contribution";
+import "monaco-editor/esm/vs/basic-languages/java/java.contribution";
 import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 
 let initialized = false;

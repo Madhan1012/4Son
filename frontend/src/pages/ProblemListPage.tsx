@@ -39,31 +39,35 @@ export function ProblemListPage() {
 
   useEffect(() => {
     if (!activeProfile) return;
-    let cancelled = false;
+    const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await api.getProblems({
-          profile_id: activeProfile.id,
-          difficulty: difficulty || undefined,
-          source: source || undefined,
-          topic: topic || undefined,
-          status: status || undefined,
-          search: search.trim() || undefined,
-          bookmarked: bookmarkedOnly || undefined,
-        });
-        if (!cancelled) setData(res);
+        const res = await api.getProblems(
+          {
+            profile_id: activeProfile.id,
+            difficulty: difficulty || undefined,
+            source: source || undefined,
+            topic: topic || undefined,
+            status: status || undefined,
+            search: search.trim() || undefined,
+            bookmarked: bookmarkedOnly || undefined,
+          },
+          controller.signal
+        );
+        if (!controller.signal.aborted) setData(res);
       } catch (err) {
-        if (!cancelled) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : "Failed to load problems.");
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    }, 120);
+    }, 80);
     return () => {
-      cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [activeProfile, difficulty, source, topic, status, search, bookmarkedOnly]);
@@ -352,6 +356,9 @@ export function ProblemListPage() {
                 data?.problems.map((p, idx) => (
                   <tr
                     key={p.id}
+                    onMouseEnter={() =>
+                      activeProfile && api.prefetchProblemDetail(p.slug, activeProfile.id)
+                    }
                     className={`transition-colors hover:bg-[var(--bg-surface-hover)] ${
                       idx % 2 === 1 ? "bg-[var(--bg-subtle)]/40" : ""
                     }`}
