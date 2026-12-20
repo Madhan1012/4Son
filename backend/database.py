@@ -12,6 +12,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "4son.db"
 SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_200_problems.json"
 SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sample.json"
+SQL_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_sql.json"
+SQL_SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sql_sample.json"
 
 SUPPORTED_LANGUAGES = ("python", "c", "rust", "java")
 
@@ -127,6 +129,89 @@ CREATE INDEX IF NOT EXISTS idx_user_notes_profile_bm ON user_notes(profile_id, i
 CREATE INDEX IF NOT EXISTS idx_daily_activity_profile_date ON daily_activity(profile_id, activity_date);
 """
 
+SQL_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS sql_problems (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    number INTEGER UNIQUE NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    difficulty TEXT NOT NULL CHECK(difficulty IN ('Easy','Medium','Hard')),
+    source TEXT NOT NULL CHECK(source IN ('LeetCode','HackerRank','CodeChef','StrataScratch','Custom')),
+    source_url TEXT,
+    description_md TEXT NOT NULL,
+    schema_sql TEXT NOT NULL,
+    schema_meta_json TEXT NOT NULL DEFAULT '[]',
+    examples_json TEXT NOT NULL DEFAULT '[]',
+    hints_json TEXT NOT NULL DEFAULT '[]',
+    starter_sql TEXT NOT NULL DEFAULT '-- Write your SQLite query below.\n',
+    reference_sql TEXT,
+    order_sensitive INTEGER NOT NULL DEFAULT 0,
+    query_mode TEXT NOT NULL DEFAULT 'select' CHECK(query_mode IN ('select','dml')),
+    verify_sql TEXT,
+    time_limit_ms INTEGER NOT NULL DEFAULT 2000
+);
+
+CREATE TABLE IF NOT EXISTS sql_topics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sql_problem_topics (
+    problem_id INTEGER NOT NULL REFERENCES sql_problems(id) ON DELETE CASCADE,
+    topic_id INTEGER NOT NULL REFERENCES sql_topics(id) ON DELETE CASCADE,
+    PRIMARY KEY (problem_id, topic_id)
+);
+
+CREATE TABLE IF NOT EXISTS sql_test_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id INTEGER NOT NULL REFERENCES sql_problems(id) ON DELETE CASCADE,
+    case_name TEXT NOT NULL DEFAULT '',
+    seed_sql TEXT NOT NULL,
+    expected_columns_json TEXT NOT NULL,
+    expected_rows_json TEXT NOT NULL,
+    is_sample INTEGER NOT NULL DEFAULT 0,
+    order_index INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS sql_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sql_problems(id) ON DELETE CASCADE,
+    query_sql TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('Accepted','Wrong Answer','Time Limit Exceeded','Runtime Error')),
+    runtime_ms INTEGER,
+    passed_cases INTEGER NOT NULL DEFAULT 0,
+    total_cases INTEGER NOT NULL DEFAULT 0,
+    error_output TEXT,
+    failed_case_json TEXT,
+    submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sql_drafts (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sql_problems(id) ON DELETE CASCADE,
+    query_sql TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE TABLE IF NOT EXISTS sql_notes (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sql_problems(id) ON DELETE CASCADE,
+    notes_md TEXT DEFAULT '',
+    is_bookmarked INTEGER DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sql_problems_difficulty ON sql_problems(difficulty);
+CREATE INDEX IF NOT EXISTS idx_sql_problems_source ON sql_problems(source);
+CREATE INDEX IF NOT EXISTS idx_sql_test_cases_problem_order ON sql_test_cases(problem_id, order_index);
+CREATE INDEX IF NOT EXISTS idx_sql_submissions_profile_problem ON sql_submissions(profile_id, problem_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sql_submissions_profile_status ON sql_submissions(profile_id, status, problem_id);
+CREATE INDEX IF NOT EXISTS idx_sql_notes_profile_bm ON sql_notes(profile_id, is_bookmarked);
+"""
+
 
 def get_db_path() -> Path:
     """Resolve active database path, allowing override via FOURSON_DB_PATH."""
@@ -173,12 +258,15 @@ def init_db(
     db_path: Path | None = None,
     seed_if_empty: bool = True,
     seed_path: Path | None = None,
+    seed_sql_if_empty: bool = True,
+    sql_seed_path: Path | None = None,
 ) -> Path:
     """Initialize schema (with persistent WAL mode), default profile, and optional seed data."""
     target = db_path or get_db_path()
     conn = open_connection(target, enable_wal=True)
     try:
         conn.executescript(SCHEMA_SQL)
+        conn.executescript(SQL_SCHEMA_SQL)
 
         profile_count = conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0]
         if profile_count == 0:
@@ -200,6 +288,17 @@ def init_db(
                     from backend.scripts.import_problems import import_file_with_conn
 
                     import_file_with_conn(conn, chosen_seed)
+
+        if seed_sql_if_empty:
+            sql_count = conn.execute("SELECT COUNT(*) FROM sql_problems").fetchone()[0]
+            if sql_count == 0:
+                chosen_sql_seed = sql_seed_path or (
+                    SQL_SEED_FULL_PATH if SQL_SEED_FULL_PATH.exists() else SQL_SEED_SAMPLE_PATH
+                )
+                if chosen_sql_seed.exists():
+                    from backend.scripts.import_sql_problems import import_sql_file_with_conn
+
+                    import_sql_file_with_conn(conn, chosen_sql_seed)
 
         conn.commit()
     except Exception:

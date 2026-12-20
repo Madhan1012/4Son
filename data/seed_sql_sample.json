@@ -1,0 +1,870 @@
+[
+  {
+    "number": 1,
+    "slug": "combine-two-tables",
+    "title": "Combine Two Tables",
+    "difficulty": "Easy",
+    "source": "LeetCode",
+    "source_url": "https://leetcode.com/problems/combine-two-tables/",
+    "topics": [
+      "Joins",
+      "Null Handling"
+    ],
+    "order_sensitive": false,
+    "query_mode": "select",
+    "time_limit_ms": 2000,
+    "description_md": "Write a SQL query to report the `firstName`, `lastName`, `city`, and `state` of each person in the `Person` table. If the address of a `personId` is not present in the `Address` table, report `NULL` instead.\n\nReturn the result table in **any order**.",
+    "schema_sql": "CREATE TABLE Person (\n    personId INTEGER PRIMARY KEY,\n    lastName TEXT NOT NULL,\n    firstName TEXT NOT NULL\n);\nCREATE TABLE Address (\n    addressId INTEGER PRIMARY KEY,\n    personId INTEGER NOT NULL,\n    city TEXT,\n    state TEXT\n);\n",
+    "examples": [
+      {
+        "input": "Person: (1, Wang, Allen), (2, Alice, Bob)\nAddress: (1, 2, New York City, New York), (2, 3, Leetcode, California)",
+        "output": "firstName | lastName | city          | state\nAllen     | Wang     | NULL          | NULL\nBob       | Alice    | New York City | New York",
+        "explanation": "There is no address in the Address table for personId = 1 so their city and state are NULL."
+      }
+    ],
+    "hints": [
+      "Use a LEFT JOIN starting from Person so people without matching rows in Address are still kept."
+    ],
+    "starter_sql": "-- Write your SQLite query below. Return columns: firstName, lastName, city, state\n",
+    "reference_sql": "SELECT p.firstName, p.lastName, a.city, a.state\nFROM Person p\nLEFT JOIN Address a ON p.personId = a.personId;",
+    "test_cases": [
+      {
+        "case_name": "Standard missing address",
+        "seed_sql": "INSERT INTO Person VALUES (1, 'Wang', 'Allen'), (2, 'Alice', 'Bob');\nINSERT INTO Address VALUES (1, 2, 'New York City', 'New York'), (2, 3, 'Leetcode', 'California');\n",
+        "expected_columns": [
+          "firstName",
+          "lastName",
+          "city",
+          "state"
+        ],
+        "expected_rows": [
+          [
+            "Allen",
+            "Wang",
+            null,
+            null
+          ],
+          [
+            "Bob",
+            "Alice",
+            "New York City",
+            "New York"
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Empty Address table",
+        "seed_sql": "INSERT INTO Person VALUES (10, 'Doe', 'Jane'), (11, 'Roe', 'John');\n",
+        "expected_columns": [
+          "firstName",
+          "lastName",
+          "city",
+          "state"
+        ],
+        "expected_rows": [
+          [
+            "Jane",
+            "Doe",
+            null,
+            null
+          ],
+          [
+            "John",
+            "Roe",
+            null,
+            null
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "All persons matched",
+        "seed_sql": "INSERT INTO Person VALUES (1, 'Lin', 'Maya'), (2, 'Patel', 'Dev');\nINSERT INTO Address VALUES (1, 1, 'Austin', 'Texas'), (2, 2, 'Seattle', 'Washington');\n",
+        "expected_columns": [
+          "firstName",
+          "lastName",
+          "city",
+          "state"
+        ],
+        "expected_rows": [
+          [
+            "Maya",
+            "Lin",
+            "Austin",
+            "Texas"
+          ],
+          [
+            "Dev",
+            "Patel",
+            "Seattle",
+            "Washington"
+          ]
+        ],
+        "is_sample": false
+      },
+      {
+        "case_name": "Empty Person table",
+        "seed_sql": "INSERT INTO Address VALUES (1, 99, 'Boston', 'MA');\n",
+        "expected_columns": [
+          "firstName",
+          "lastName",
+          "city",
+          "state"
+        ],
+        "expected_rows": [],
+        "is_sample": false
+      }
+    ],
+    "schema_meta": [
+      {
+        "table": "Person",
+        "columns": [
+          {
+            "name": "personId",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "lastName",
+            "type": "TEXT",
+            "pk": false
+          },
+          {
+            "name": "firstName",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      },
+      {
+        "table": "Address",
+        "columns": [
+          {
+            "name": "addressId",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "personId",
+            "type": "INTEGER",
+            "pk": false
+          },
+          {
+            "name": "city",
+            "type": "TEXT",
+            "pk": false
+          },
+          {
+            "name": "state",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "loyal-customer-spend",
+    "title": "Loyal Customer Spend",
+    "difficulty": "Easy",
+    "source": "HackerRank",
+    "source_url": "https://www.hackerrank.com/",
+    "topics": [
+      "Aggregation & GROUP BY",
+      "Joins",
+      "SELECT & Filtering"
+    ],
+    "order_sensitive": true,
+    "query_mode": "select",
+    "time_limit_ms": 2000,
+    "description_md": "Find all customers who have placed **at least 2 `'completed'` orders**.\n\nReport `customer_id`, `name`, `order_count`, and `total_spent` (rounded to 2 decimal places), ordered by `total_spent DESC`, then `customer_id ASC`.",
+    "schema_sql": "CREATE TABLE Customers (\n    customer_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL\n);\nCREATE TABLE Orders (\n    order_id INTEGER PRIMARY KEY,\n    customer_id INTEGER NOT NULL,\n    amount REAL NOT NULL,\n    status TEXT NOT NULL\n);\n",
+    "examples": [
+      {
+        "input": "Customers: (1, Alice), (2, Bob), (3, Cara)\nOrders: Alice has 2 completed ($120, $80) + 1 cancelled; Bob has 1 completed ($500); Cara has 2 completed ($100, $100)",
+        "output": "customer_id | name  | order_count | total_spent\n1           | Alice | 2           | 200.0\n3           | Cara  | 2           | 200.0",
+        "explanation": "Alice and Cara tie at $200.00 so customer_id ASC breaks the tie. Bob only has 1 completed order."
+      }
+    ],
+    "hints": [
+      "Filter `status = 'completed'` in the WHERE clause before grouping.",
+      "Use `HAVING COUNT(*) >= 2` and `ORDER BY total_spent DESC, c.customer_id ASC`."
+    ],
+    "starter_sql": "-- Write your SQLite query below. Return: customer_id, name, order_count, total_spent\n",
+    "reference_sql": "SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count, ROUND(SUM(o.amount), 2) AS total_spent\nFROM Customers c\nJOIN Orders o ON o.customer_id = c.customer_id\nWHERE o.status = 'completed'\nGROUP BY c.customer_id, c.name\nHAVING COUNT(o.order_id) >= 2\nORDER BY total_spent DESC, c.customer_id ASC;",
+    "test_cases": [
+      {
+        "case_name": "Tie-break & cancelled orders",
+        "seed_sql": "INSERT INTO Customers VALUES (1, 'Alice'), (2, 'Bob'), (3, 'Cara');\nINSERT INTO Orders VALUES\n  (10, 1, 120.0, 'completed'), (11, 1, 80.0, 'completed'), (12, 1, 999.0, 'cancelled'),\n  (13, 2, 500.0, 'completed'), (14, 2, 150.0, 'refunded'),\n  (15, 3, 100.0, 'completed'), (16, 3, 100.0, 'completed');\n",
+        "expected_columns": [
+          "customer_id",
+          "name",
+          "order_count",
+          "total_spent"
+        ],
+        "expected_rows": [
+          [
+            1,
+            "Alice",
+            2,
+            200.0
+          ],
+          [
+            3,
+            "Cara",
+            2,
+            200.0
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Decimal amounts",
+        "seed_sql": "INSERT INTO Customers VALUES (1, 'Nia'), (2, 'Omar');\nINSERT INTO Orders VALUES\n  (1, 1, 19.99, 'completed'), (2, 1, 20.01, 'completed'), (3, 1, 5.50, 'completed'),\n  (4, 2, 45.25, 'completed'), (5, 2, 14.75, 'completed');\n",
+        "expected_columns": [
+          "customer_id",
+          "name",
+          "order_count",
+          "total_spent"
+        ],
+        "expected_rows": [
+          [
+            2,
+            "Omar",
+            2,
+            60.0
+          ],
+          [
+            1,
+            "Nia",
+            3,
+            45.5
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "No qualifying customers",
+        "seed_sql": "INSERT INTO Customers VALUES (1, 'Solo');\nINSERT INTO Orders VALUES (1, 1, 50.0, 'completed'), (2, 1, 80.0, 'cancelled');\n",
+        "expected_columns": [
+          "customer_id",
+          "name",
+          "order_count",
+          "total_spent"
+        ],
+        "expected_rows": [],
+        "is_sample": false
+      }
+    ],
+    "schema_meta": [
+      {
+        "table": "Customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      },
+      {
+        "table": "Orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INTEGER",
+            "pk": false
+          },
+          {
+            "name": "amount",
+            "type": "REAL",
+            "pk": false
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "slug": "department-highest-salary",
+    "title": "Department Highest Salary",
+    "difficulty": "Medium",
+    "source": "LeetCode",
+    "source_url": "https://leetcode.com/problems/department-highest-salary/",
+    "topics": [
+      "Window Functions",
+      "Joins",
+      "Subqueries & CTEs"
+    ],
+    "order_sensitive": false,
+    "query_mode": "select",
+    "time_limit_ms": 2000,
+    "description_md": "Write a SQL query to find employees who earn the **highest salary in each of the departments**.\n\nIf multiple employees tie for the highest salary in a department, return **all** of them.\n\nReturn columns `Department`, `Employee`, `Salary` in **any order**.",
+    "schema_sql": "CREATE TABLE Department (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL\n);\nCREATE TABLE Employee (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    salary INTEGER NOT NULL,\n    departmentId INTEGER NOT NULL\n);\n",
+    "examples": [
+      {
+        "input": "IT: Joe(70000), Jim(90000), Max(90000); Sales: Henry(80000), Sam(60000)",
+        "output": "Department | Employee | Salary\nIT         | Jim      | 90000\nIT         | Max      | 90000\nSales      | Henry    | 80000",
+        "explanation": "Both Jim and Max earn the maximum salary (90000) in IT; Henry earns the max in Sales."
+      }
+    ],
+    "hints": [
+      "Rank salaries within each department using `DENSE_RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC)`.",
+      "Filter rows where rank = 1 in an outer query or CTE."
+    ],
+    "starter_sql": "-- Write your SQLite query below. Return: Department, Employee, Salary\n",
+    "reference_sql": "WITH ranked AS (\n    SELECT\n        d.name AS Department,\n        e.name AS Employee,\n        e.salary AS Salary,\n        DENSE_RANK() OVER (PARTITION BY e.departmentId ORDER BY e.salary DESC) AS rnk\n    FROM Employee e\n    JOIN Department d ON d.id = e.departmentId\n)\nSELECT Department, Employee, Salary\nFROM ranked\nWHERE rnk = 1;",
+    "test_cases": [
+      {
+        "case_name": "Ties in IT department",
+        "seed_sql": "INSERT INTO Department VALUES (1, 'IT'), (2, 'Sales');\nINSERT INTO Employee VALUES\n  (1, 'Joe', 70000, 1), (2, 'Jim', 90000, 1),\n  (3, 'Henry', 80000, 2), (4, 'Sam', 60000, 2), (5, 'Max', 90000, 1);\n",
+        "expected_columns": [
+          "Department",
+          "Employee",
+          "Salary"
+        ],
+        "expected_rows": [
+          [
+            "IT",
+            "Jim",
+            90000
+          ],
+          [
+            "IT",
+            "Max",
+            90000
+          ],
+          [
+            "Sales",
+            "Henry",
+            80000
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Department with no employees",
+        "seed_sql": "INSERT INTO Department VALUES (1, 'Core'), (2, 'EmptyDept');\nINSERT INTO Employee VALUES (1, 'Ada', 120000, 1);\n",
+        "expected_columns": [
+          "Department",
+          "Employee",
+          "Salary"
+        ],
+        "expected_rows": [
+          [
+            "Core",
+            "Ada",
+            120000
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "All equal salaries",
+        "seed_sql": "INSERT INTO Department VALUES (1, 'Ops');\nINSERT INTO Employee VALUES (1, 'A', 50000, 1), (2, 'B', 50000, 1), (3, 'C', 50000, 1);\n",
+        "expected_columns": [
+          "Department",
+          "Employee",
+          "Salary"
+        ],
+        "expected_rows": [
+          [
+            "Ops",
+            "A",
+            50000
+          ],
+          [
+            "Ops",
+            "B",
+            50000
+          ],
+          [
+            "Ops",
+            "C",
+            50000
+          ]
+        ],
+        "is_sample": false
+      }
+    ],
+    "schema_meta": [
+      {
+        "table": "Department",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      },
+      {
+        "table": "Employee",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "pk": false
+          },
+          {
+            "name": "salary",
+            "type": "INTEGER",
+            "pk": false
+          },
+          {
+            "name": "departmentId",
+            "type": "INTEGER",
+            "pk": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "slug": "monthly-running-revenue",
+    "title": "Monthly Revenue & Running Total",
+    "difficulty": "Medium",
+    "source": "CodeChef",
+    "source_url": "https://www.codechef.com/",
+    "topics": [
+      "Window Functions",
+      "Date & Time",
+      "Aggregation & GROUP BY"
+    ],
+    "order_sensitive": true,
+    "query_mode": "select",
+    "time_limit_ms": 2000,
+    "description_md": "Given a `Payments` table with `payment_date` in ISO format `'YYYY-MM-DD'`, compute the **monthly total revenue** and the **cumulative running revenue** across months.\n\nOnly include payments with `status = 'paid'`.\n\nReturn columns `month` (`YYYY-MM`), `monthly_revenue`, and `running_total` ordered by `month ASC`.",
+    "schema_sql": "CREATE TABLE Payments (\n    payment_id INTEGER PRIMARY KEY,\n    payment_date TEXT NOT NULL,\n    amount INTEGER NOT NULL,\n    status TEXT NOT NULL\n);\n",
+    "examples": [
+      {
+        "input": "2026-01: 100 + 250 paid (50 failed); 2026-02: 150 paid; 2026-03: 400 paid",
+        "output": "month   | monthly_revenue | running_total\n2026-01 | 350             | 350\n2026-02 | 150             | 500\n2026-03 | 400             | 900",
+        "explanation": "Cumulative running total sums monthly_revenue chronologically."
+      }
+    ],
+    "hints": [
+      "Extract the year-month string with `strftime('%Y-%m', payment_date)` or `substr(payment_date, 1, 7)`.",
+      "Aggregate monthly totals in a CTE, then compute `SUM(monthly_revenue) OVER (ORDER BY month ASC)`."
+    ],
+    "starter_sql": "-- Write your SQLite query below. Return: month, monthly_revenue, running_total\n",
+    "reference_sql": "WITH monthly AS (\n    SELECT\n        substr(payment_date, 1, 7) AS month,\n        SUM(amount) AS monthly_revenue\n    FROM Payments\n    WHERE status = 'paid'\n    GROUP BY substr(payment_date, 1, 7)\n)\nSELECT\n    month,\n    monthly_revenue,\n    SUM(monthly_revenue) OVER (ORDER BY month ASC) AS running_total\nFROM monthly\nORDER BY month ASC;",
+    "test_cases": [
+      {
+        "case_name": "Three consecutive months",
+        "seed_sql": "INSERT INTO Payments VALUES\n  (1, '2026-01-05', 100, 'paid'), (2, '2026-01-20', 250, 'paid'),\n  (3, '2026-01-25', 50, 'failed'), (4, '2026-02-14', 150, 'paid'),\n  (5, '2026-03-01', 400, 'paid');\n",
+        "expected_columns": [
+          "month",
+          "monthly_revenue",
+          "running_total"
+        ],
+        "expected_rows": [
+          [
+            "2026-01",
+            350,
+            350
+          ],
+          [
+            "2026-02",
+            150,
+            500
+          ],
+          [
+            "2026-03",
+            400,
+            900
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Year boundary rollover",
+        "seed_sql": "INSERT INTO Payments VALUES\n  (1, '2025-11-10', 200, 'paid'), (2, '2025-12-31', 300, 'paid'),\n  (3, '2026-01-02', 500, 'paid');\n",
+        "expected_columns": [
+          "month",
+          "monthly_revenue",
+          "running_total"
+        ],
+        "expected_rows": [
+          [
+            "2025-11",
+            200,
+            200
+          ],
+          [
+            "2025-12",
+            300,
+            500
+          ],
+          [
+            "2026-01",
+            500,
+            1000
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Single month with failed excluded",
+        "seed_sql": "INSERT INTO Payments VALUES\n  (1, '2026-05-01', 90, 'paid'), (2, '2026-05-19', 1000, 'failed');\n",
+        "expected_columns": [
+          "month",
+          "monthly_revenue",
+          "running_total"
+        ],
+        "expected_rows": [
+          [
+            "2026-05",
+            90,
+            90
+          ]
+        ],
+        "is_sample": false
+      }
+    ],
+    "schema_meta": [
+      {
+        "table": "Payments",
+        "columns": [
+          {
+            "name": "payment_id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "payment_date",
+            "type": "TEXT",
+            "pk": false
+          },
+          {
+            "name": "amount",
+            "type": "INTEGER",
+            "pk": false
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "slug": "department-top-three-salaries",
+    "title": "Department Top Three Salaries",
+    "difficulty": "Hard",
+    "source": "LeetCode",
+    "source_url": "https://leetcode.com/problems/department-top-three-salaries/",
+    "topics": [
+      "Window Functions",
+      "Subqueries & CTEs",
+      "Joins"
+    ],
+    "order_sensitive": false,
+    "query_mode": "select",
+    "time_limit_ms": 2000,
+    "description_md": "A company's executives want to identify who earns the most money in each department. A **high earner** in a department is an employee whose salary is in the **top three unique salaries** for that department.\n\nWrite a SQL query to find all high earners in each department. Return columns `Department`, `Employee`, `Salary` in **any order**.",
+    "schema_sql": "CREATE TABLE Department (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL\n);\nCREATE TABLE Employee (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    salary INTEGER NOT NULL,\n    departmentId INTEGER NOT NULL\n);\n",
+    "examples": [
+      {
+        "input": "IT salaries: 90000, 85000, 85000, 70000, 69000; Sales salaries: 80000, 60000",
+        "output": "Top 3 unique in IT -> 90000, 85000 (both), 70000; Sales -> 80000, 60000",
+        "explanation": "69000 is the 4th unique salary in IT so it is excluded."
+      }
+    ],
+    "hints": [
+      "Why does `DENSE_RANK()` work here while `RANK()` and `ROW_NUMBER()` fail on tied salaries?",
+      "Partition by `departmentId`, order by `salary DESC`, and filter `dense_rank <= 3`."
+    ],
+    "starter_sql": "-- Write your SQLite query below. Return: Department, Employee, Salary\n",
+    "reference_sql": "WITH ranked AS (\n    SELECT\n        d.name AS Department,\n        e.name AS Employee,\n        e.salary AS Salary,\n        DENSE_RANK() OVER (PARTITION BY e.departmentId ORDER BY e.salary DESC) AS rnk\n    FROM Employee e\n    JOIN Department d ON d.id = e.departmentId\n)\nSELECT Department, Employee, Salary\nFROM ranked\nWHERE rnk <= 3;",
+    "test_cases": [
+      {
+        "case_name": "Classic ties & 4th distinct salary",
+        "seed_sql": "INSERT INTO Department VALUES (1, 'IT'), (2, 'Sales');\nINSERT INTO Employee VALUES\n  (1, 'Joe', 85000, 1), (2, 'Henry', 80000, 2), (3, 'Sam', 60000, 2),\n  (4, 'Max', 90000, 1), (5, 'Janet', 69000, 1), (6, 'Randy', 85000, 1),\n  (7, 'Will', 70000, 1);\n",
+        "expected_columns": [
+          "Department",
+          "Employee",
+          "Salary"
+        ],
+        "expected_rows": [
+          [
+            "IT",
+            "Max",
+            90000
+          ],
+          [
+            "IT",
+            "Joe",
+            85000
+          ],
+          [
+            "IT",
+            "Randy",
+            85000
+          ],
+          [
+            "IT",
+            "Will",
+            70000
+          ],
+          [
+            "Sales",
+            "Henry",
+            80000
+          ],
+          [
+            "Sales",
+            "Sam",
+            60000
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Fewer than 3 unique salaries",
+        "seed_sql": "INSERT INTO Department VALUES (1, 'Design');\nINSERT INTO Employee VALUES (1, 'Kai', 75000, 1), (2, 'Zoe', 75000, 1);\n",
+        "expected_columns": [
+          "Department",
+          "Employee",
+          "Salary"
+        ],
+        "expected_rows": [
+          [
+            "Design",
+            "Kai",
+            75000
+          ],
+          [
+            "Design",
+            "Zoe",
+            75000
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Multiple departments & ties at rank 3",
+        "seed_sql": "INSERT INTO Department VALUES (1, 'Eng'), (2, 'HR');\nINSERT INTO Employee VALUES\n  (1, 'E1', 100, 1), (2, 'E2', 90, 1), (3, 'E3', 80, 1), (4, 'E4', 80, 1), (5, 'E5', 70, 1),\n  (6, 'H1', 60, 2), (7, 'H2', 55, 2), (8, 'H3', 50, 2), (9, 'H4', 45, 2);\n",
+        "expected_columns": [
+          "Department",
+          "Employee",
+          "Salary"
+        ],
+        "expected_rows": [
+          [
+            "Eng",
+            "E1",
+            100
+          ],
+          [
+            "Eng",
+            "E2",
+            90
+          ],
+          [
+            "Eng",
+            "E3",
+            80
+          ],
+          [
+            "Eng",
+            "E4",
+            80
+          ],
+          [
+            "HR",
+            "H1",
+            60
+          ],
+          [
+            "HR",
+            "H2",
+            55
+          ],
+          [
+            "HR",
+            "H3",
+            50
+          ]
+        ],
+        "is_sample": false
+      }
+    ],
+    "schema_meta": [
+      {
+        "table": "Department",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      },
+      {
+        "table": "Employee",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INTEGER",
+            "pk": true
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "pk": false
+          },
+          {
+            "name": "salary",
+            "type": "INTEGER",
+            "pk": false
+          },
+          {
+            "name": "departmentId",
+            "type": "INTEGER",
+            "pk": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "slug": "consecutive-login-streaks",
+    "title": "Consecutive Login Streaks (Gaps & Islands)",
+    "difficulty": "Hard",
+    "source": "HackerRank",
+    "source_url": "https://www.hackerrank.com/",
+    "topics": [
+      "Window Functions",
+      "Subqueries & CTEs",
+      "Date & Time"
+    ],
+    "order_sensitive": true,
+    "query_mode": "select",
+    "time_limit_ms": 2000,
+    "description_md": "You are given a `UserLogins` table recording dates (`'YYYY-MM-DD'`) when users logged in. A user may have **multiple login records on the same date** — deduplicate logins per `(user_id, login_date)` first.\n\nFind every user's **longest streak of consecutive calendar login days** where the streak is **at least 3 days**.\n\nReturn columns `user_id` and `longest_streak`, ordered by `longest_streak DESC, user_id ASC`.",
+    "schema_sql": "CREATE TABLE UserLogins (\n    user_id INTEGER NOT NULL,\n    login_date TEXT NOT NULL\n);\n",
+    "examples": [
+      {
+        "input": "User 1: Jan 1, Jan 2, Jan 2 (dup), Jan 3, Jan 4; User 2: Jan 1, Jan 2, Jan 5",
+        "output": "user_id | longest_streak\n1       | 4",
+        "explanation": "User 1 has a 4-day consecutive streak (Jan 1..4). User 2's max streak is only 2 days."
+      }
+    ],
+    "hints": [
+      "First deduplicate with `SELECT DISTINCT user_id, login_date FROM UserLogins`.",
+      "Use the gaps-and-islands trick: `CAST(julianday(login_date) AS INTEGER) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)` is constant across consecutive days!"
+    ],
+    "starter_sql": "-- Write your SQLite query below. Return: user_id, longest_streak\n",
+    "reference_sql": "WITH dedup AS (\n    SELECT DISTINCT user_id, login_date\n    FROM UserLogins\n),\nislands AS (\n    SELECT\n        user_id,\n        CAST(julianday(login_date) AS INTEGER) - ROW_NUMBER() OVER (\n            PARTITION BY user_id ORDER BY login_date ASC\n        ) AS grp\n    FROM dedup\n),\nstreaks AS (\n    SELECT user_id, COUNT(*) AS streak_len\n    FROM islands\n    GROUP BY user_id, grp\n)\nSELECT user_id, MAX(streak_len) AS longest_streak\nFROM streaks\nGROUP BY user_id\nHAVING MAX(streak_len) >= 3\nORDER BY longest_streak DESC, user_id ASC;",
+    "test_cases": [
+      {
+        "case_name": "Duplicate same-day logins & gap",
+        "seed_sql": "INSERT INTO UserLogins VALUES\n  (1, '2026-01-01'), (1, '2026-01-02'), (1, '2026-01-02'),\n  (1, '2026-01-03'), (1, '2026-01-04'),\n  (2, '2026-01-01'), (2, '2026-01-02'), (2, '2026-01-05');\n",
+        "expected_columns": [
+          "user_id",
+          "longest_streak"
+        ],
+        "expected_rows": [
+          [
+            1,
+            4
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Month boundary & multiple streaks per user",
+        "seed_sql": "INSERT INTO UserLogins VALUES\n  (10, '2026-01-30'), (10, '2026-01-31'), (10, '2026-02-01'),\n  (10, '2026-02-10'), (10, '2026-02-11'), (10, '2026-02-12'), (10, '2026-02-13'),\n  (20, '2026-03-01'), (20, '2026-03-02'), (20, '2026-03-03');\n",
+        "expected_columns": [
+          "user_id",
+          "longest_streak"
+        ],
+        "expected_rows": [
+          [
+            10,
+            4
+          ],
+          [
+            20,
+            3
+          ]
+        ],
+        "is_sample": true
+      },
+      {
+        "case_name": "Tied streak lengths ordered by user_id",
+        "seed_sql": "INSERT INTO UserLogins VALUES\n  (5, '2026-04-01'), (5, '2026-04-02'), (5, '2026-04-03'),\n  (2, '2026-04-10'), (2, '2026-04-11'), (2, '2026-04-12'),\n  (9, '2026-04-01'), (9, '2026-04-03'), (9, '2026-04-05');\n",
+        "expected_columns": [
+          "user_id",
+          "longest_streak"
+        ],
+        "expected_rows": [
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "is_sample": false
+      }
+    ],
+    "schema_meta": [
+      {
+        "table": "UserLogins",
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "INTEGER",
+            "pk": false
+          },
+          {
+            "name": "login_date",
+            "type": "TEXT",
+            "pk": false
+          }
+        ]
+      }
+    ]
+  }
+]
