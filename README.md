@@ -31,9 +31,16 @@ make import FILE=data/4son_200_problems.json
 
 # SQL bank (100 case-based SQLite problems)
 make import-sql FILE=data/4son_100_sql_problems.json
+
+# System Design bank (20 AI / Servers / Harnesses prompts + 4-lang labs)
+make seed-sd
+
+# Bash & Git tracks (Workspace Judge)
+make seed-shell
+make import-shell FILE=data/seed_shell_sample.json
 ```
 
-You can also POST JSON arrays directly to `POST /api/admin/import` (DSA) or `POST /api/sql/admin/import` (SQL).
+You can also POST JSON arrays directly to `POST /api/admin/import` (DSA), `POST /api/sql/admin/import` (SQL), `POST /api/admin/import-shell` (Bash/Git), or `POST /api/system-design/admin/import` (System Design).
 
 ## Running Tests & Production Build
 

@@ -363,6 +363,175 @@ def build_profile_stats(
         (profile_id,),
     ).fetchone()
 
+    # Separate System Design section stats (non-breaking additive block)
+    sd_diff_totals = {"Easy": 0, "Medium": 0, "Hard": 0}
+    for r in conn.execute(
+        "SELECT difficulty, COUNT(*) AS cnt FROM sd_problems GROUP BY difficulty"
+    ).fetchall():
+        sd_diff_totals[str(r["difficulty"])] = int(r["cnt"])
+
+    sd_diff_solved = {"Easy": 0, "Medium": 0, "Hard": 0}
+    for r in conn.execute(
+        """
+        WITH solved_sd AS (
+            SELECT problem_id FROM sd_attempts WHERE profile_id = ? AND completed = 1
+            UNION
+            SELECT problem_id FROM sd_code_submissions WHERE profile_id = ? AND status = 'Accepted'
+        )
+        SELECT p.difficulty, COUNT(DISTINCT solved_sd.problem_id) AS cnt
+        FROM solved_sd
+        JOIN sd_problems p ON p.id = solved_sd.problem_id
+        GROUP BY p.difficulty
+        """,
+        (profile_id, profile_id),
+    ).fetchall():
+        sd_diff_solved[str(r["difficulty"])] = int(r["cnt"])
+
+    sd_lang_counts: dict[str, int] = {lang: 0 for lang in SUPPORTED_LANGUAGES}
+    for r in conn.execute(
+        """
+        SELECT language, COUNT(DISTINCT problem_id) AS cnt
+        FROM sd_code_submissions
+        WHERE profile_id = ? AND status = 'Accepted'
+        GROUP BY language
+        """,
+        (profile_id,),
+    ).fetchall():
+        lang = str(r["language"])
+        if lang in sd_lang_counts:
+            sd_lang_counts[lang] = int(r["cnt"])
+
+    sd_topic_rows = conn.execute(
+        """
+        WITH solved_sd AS (
+            SELECT problem_id FROM sd_attempts WHERE profile_id = ? AND completed = 1
+            UNION
+            SELECT problem_id FROM sd_code_submissions WHERE profile_id = ? AND status = 'Accepted'
+        )
+        SELECT
+            t.name AS name,
+            COUNT(DISTINCT pt.problem_id) AS total,
+            COUNT(DISTINCT solved_sd.problem_id) AS solved
+        FROM sd_topics t
+        JOIN sd_problem_topics pt ON pt.topic_id = t.id
+        LEFT JOIN solved_sd ON solved_sd.problem_id = pt.problem_id
+        GROUP BY t.id, t.name
+        ORDER BY total DESC, t.name ASC
+        """,
+        (profile_id, profile_id),
+    ).fetchall()
+    sd_topics_mastery = [
+        {"name": str(r["name"]), "solved": int(r["solved"]), "total": int(r["total"])}
+        for r in sd_topic_rows
+    ]
+
+    sd_attempts_count = int(
+        conn.execute(
+            "SELECT COUNT(*) FROM sd_attempts WHERE profile_id = ?",
+            (profile_id,),
+        ).fetchone()[0]
+    )
+    sd_code_sub_agg = conn.execute(
+        """
+        SELECT
+            COUNT(*) AS total_submissions,
+            COALESCE(SUM(CASE WHEN status = 'Accepted' THEN 1 ELSE 0 END), 0) AS total_accepted
+        FROM sd_code_submissions
+        WHERE profile_id = ?
+        """,
+        (profile_id,),
+    ).fetchone()
+
+    def _build_shell_track_stats(track_name: str, targets_map: dict[str, int]) -> dict[str, Any]:
+        t_totals = {"Easy": 0, "Medium": 0, "Hard": 0}
+        for r in conn.execute(
+            "SELECT difficulty, COUNT(*) AS cnt FROM shell_problems WHERE track = ? GROUP BY difficulty",
+            (track_name,),
+        ).fetchall():
+            t_totals[str(r["difficulty"])] = int(r["cnt"])
+
+        t_solved = {"Easy": 0, "Medium": 0, "Hard": 0}
+        for r in conn.execute(
+            """
+            SELECT p.difficulty, COUNT(DISTINCT s.problem_id) AS cnt
+            FROM shell_submissions s
+            JOIN shell_problems p ON p.id = s.problem_id
+            WHERE s.profile_id = ? AND s.track = ? AND s.status = 'Accepted'
+            GROUP BY p.difficulty
+            """,
+            (profile_id, track_name),
+        ).fetchall():
+            t_solved[str(r["difficulty"])] = int(r["cnt"])
+
+        t_topic_rows = conn.execute(
+            """
+            WITH solved_sh AS (
+                SELECT DISTINCT problem_id
+                FROM shell_submissions
+                WHERE profile_id = ? AND track = ? AND status = 'Accepted'
+            )
+            SELECT
+                t.name AS name,
+                COUNT(DISTINCT pt.problem_id) AS total,
+                COUNT(DISTINCT solved_sh.problem_id) AS solved
+            FROM shell_topics t
+            JOIN shell_problem_topics pt ON pt.topic_id = t.id
+            LEFT JOIN solved_sh ON solved_sh.problem_id = pt.problem_id
+            WHERE t.track = ?
+            GROUP BY t.id, t.name
+            ORDER BY total DESC, t.name ASC
+            """,
+            (profile_id, track_name, track_name),
+        ).fetchall()
+        t_topics = [
+            {"name": str(r["name"]), "solved": int(r["solved"]), "total": int(r["total"])}
+            for r in t_topic_rows
+        ]
+
+        t_sub_agg = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total_submissions,
+                COALESCE(SUM(CASE WHEN status = 'Accepted' THEN 1 ELSE 0 END), 0) AS total_accepted
+            FROM shell_submissions
+            WHERE profile_id = ? AND track = ?
+            """,
+            (profile_id, track_name),
+        ).fetchone()
+
+        return {
+            "difficulty": {
+                "Easy": {
+                    "solved": t_solved["Easy"],
+                    "available": t_totals["Easy"],
+                    "target": targets_map["Easy"],
+                },
+                "Medium": {
+                    "solved": t_solved["Medium"],
+                    "available": t_totals["Medium"],
+                    "target": targets_map["Medium"],
+                },
+                "Hard": {
+                    "solved": t_solved["Hard"],
+                    "available": t_totals["Hard"],
+                    "target": targets_map["Hard"],
+                },
+            },
+            "total_solved": sum(t_solved.values()),
+            "total_available": sum(t_totals.values()),
+            "total_target": targets_map["Total"],
+            "topics": t_topics,
+            "total_submissions": int(t_sub_agg["total_submissions"]),
+            "total_accepted": int(t_sub_agg["total_accepted"]),
+        }
+
+    bash_stats = _build_shell_track_stats(
+        "bash", {"Easy": 50, "Medium": 30, "Hard": 20, "Total": 100}
+    )
+    git_stats = _build_shell_track_stats(
+        "git", {"Easy": 10, "Medium": 12, "Hard": 8, "Total": 30}
+    )
+
     return {
         "profile": {
             "id": int(profile_row["id"]),
@@ -410,6 +579,23 @@ def build_profile_stats(
             "total_submissions": int(sql_sub_agg["total_submissions"]),
             "total_accepted": int(sql_sub_agg["total_accepted"]),
         },
+        "system_design": {
+            "difficulty": {
+                "Easy": {"solved": sd_diff_solved["Easy"], "available": sd_diff_totals["Easy"]},
+                "Medium": {"solved": sd_diff_solved["Medium"], "available": sd_diff_totals["Medium"]},
+                "Hard": {"solved": sd_diff_solved["Hard"], "available": sd_diff_totals["Hard"]},
+            },
+            "total_solved": sum(sd_diff_solved.values()),
+            "total_available": sum(sd_diff_totals.values()),
+            "total_target": max(20, sum(sd_diff_totals.values())),
+            "languages": sd_lang_counts,
+            "topics": sd_topics_mastery,
+            "total_attempts": sd_attempts_count,
+            "total_code_submissions": int(sd_code_sub_agg["total_submissions"]),
+            "total_code_accepted": int(sd_code_sub_agg["total_accepted"]),
+        },
+        "bash": bash_stats,
+        "git": git_stats,
         "activity": {
             "current_streak": current_streak,
             "longest_streak": longest_streak,

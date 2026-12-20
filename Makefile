@@ -1,4 +1,4 @@
-.PHONY: start setup backend frontend seed seed-sql import import-sql test build
+.PHONY: start setup backend frontend seed seed-sql seed-sd seed-shell import import-sql import-sd import-shell test build
 
 VENV_PY := backend/.venv/bin/python
 VENV_PIP := backend/.venv/bin/pip
@@ -26,6 +26,12 @@ seed:
 seed-sql:
 	$(VENV_PY) -m backend.scripts.import_sql_problems --replace data/4son_100_sql_problems.json
 
+seed-sd:
+	$(VENV_PY) -m backend.scripts.import_system_design --replace data/4son_system_design_20.json
+
+seed-shell:
+	$(VENV_PY) -m backend.scripts.import_shell_problems --replace data/seed_shell_sample.json
+
 import:
 	@if [ -z "$(FILE)" ]; then echo "Usage: make import FILE=path/to/problems.json"; exit 1; fi
 	$(VENV_PY) -m backend.scripts.import_problems $(FILE)
@@ -33,6 +39,14 @@ import:
 import-sql:
 	@if [ -z "$(FILE)" ]; then echo "Usage: make import-sql FILE=path/to/sql_problems.json"; exit 1; fi
 	$(VENV_PY) -m backend.scripts.import_sql_problems --replace $(FILE)
+
+import-sd:
+	@if [ -z "$(FILE)" ]; then echo "Usage: make import-sd FILE=path/to/sd_problems.json"; exit 1; fi
+	$(VENV_PY) -m backend.scripts.import_system_design --replace $(FILE)
+
+import-shell:
+	@if [ -z "$(FILE)" ]; then echo "Usage: make import-shell FILE=path/to/shell_problems.json"; exit 1; fi
+	$(VENV_PY) -m backend.scripts.import_shell_problems $(FILE)
 
 test:
 	$(VENV_PY) -m pytest backend/tests -v

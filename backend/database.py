@@ -14,6 +14,10 @@ SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_200_problems.json"
 SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sample.json"
 SQL_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_sql_problems.json"
 SQL_SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_sql_sample.json"
+SD_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_system_design_20.json"
+BASH_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_100_bash_problems.json"
+GIT_SEED_FULL_PATH = PROJECT_ROOT / "data" / "4son_30_git_problems.json"
+SHELL_SEED_SAMPLE_PATH = PROJECT_ROOT / "data" / "seed_shell_sample.json"
 
 SUPPORTED_LANGUAGES = ("python", "c", "rust", "java")
 
@@ -212,6 +216,217 @@ CREATE INDEX IF NOT EXISTS idx_sql_submissions_profile_status ON sql_submissions
 CREATE INDEX IF NOT EXISTS idx_sql_notes_profile_bm ON sql_notes(profile_id, is_bookmarked);
 """
 
+SYSTEM_DESIGN_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS sd_problems (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    number INTEGER UNIQUE NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    difficulty TEXT NOT NULL CHECK(difficulty IN ('Easy','Medium','Hard')),
+    domains_json TEXT NOT NULL DEFAULT '[]',
+    summary TEXT NOT NULL,
+    scale_specs_json TEXT NOT NULL DEFAULT '[]',
+    description_md TEXT NOT NULL,
+    requirements_json TEXT NOT NULL DEFAULT '{}',
+    core_focus_json TEXT NOT NULL DEFAULT '[]',
+    curveball_md TEXT NOT NULL DEFAULT '',
+    mermaid_overview TEXT NOT NULL DEFAULT '',
+    mermaid_reference TEXT NOT NULL DEFAULT '',
+    reference_md TEXT NOT NULL DEFAULT '',
+    hints_json TEXT NOT NULL DEFAULT '[]',
+    rubric_json TEXT NOT NULL DEFAULT '[]',
+    starter_doc_md TEXT NOT NULL DEFAULT '',
+    starter_diagram_json TEXT NOT NULL DEFAULT '{}',
+    code_prompt_md TEXT NOT NULL DEFAULT '',
+    time_limit_ms INTEGER NOT NULL DEFAULT 2000
+);
+
+CREATE TABLE IF NOT EXISTS sd_topics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sd_problem_topics (
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    topic_id INTEGER NOT NULL REFERENCES sd_topics(id) ON DELETE CASCADE,
+    PRIMARY KEY (problem_id, topic_id)
+);
+
+CREATE TABLE IF NOT EXISTS sd_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    language TEXT NOT NULL CHECK(language IN ('python','c','rust','java')),
+    starter_code TEXT NOT NULL,
+    UNIQUE(problem_id, language)
+);
+
+CREATE TABLE IF NOT EXISTS sd_test_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    case_name TEXT NOT NULL DEFAULT '',
+    input_data TEXT NOT NULL,
+    expected_output TEXT NOT NULL,
+    is_sample INTEGER NOT NULL DEFAULT 0,
+    order_index INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS sd_drafts (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    doc_md TEXT NOT NULL DEFAULT '',
+    diagram_json TEXT NOT NULL DEFAULT '',
+    whiteboard_json TEXT NOT NULL DEFAULT '',
+    rubric_checks_json TEXT NOT NULL DEFAULT '[]',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE TABLE IF NOT EXISTS sd_code_drafts (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    language TEXT NOT NULL CHECK(language IN ('python','c','rust','java')),
+    code TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id, language)
+);
+
+CREATE TABLE IF NOT EXISTS sd_code_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    language TEXT NOT NULL CHECK(language IN ('python','c','rust','java')),
+    code TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('Accepted','Wrong Answer','Time Limit Exceeded','Compilation Error','Runtime Error')),
+    runtime_ms INTEGER,
+    passed_cases INTEGER NOT NULL DEFAULT 0,
+    total_cases INTEGER NOT NULL DEFAULT 0,
+    error_output TEXT,
+    failed_case_json TEXT,
+    submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sd_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    doc_md TEXT NOT NULL DEFAULT '',
+    diagram_json TEXT NOT NULL DEFAULT '',
+    whiteboard_json TEXT NOT NULL DEFAULT '',
+    rubric_checks_json TEXT NOT NULL DEFAULT '[]',
+    checked_count INTEGER NOT NULL DEFAULT 0,
+    total_checks INTEGER NOT NULL DEFAULT 0,
+    readiness TEXT NOT NULL DEFAULT 'Needs Review' CHECK(readiness IN ('Needs Review','Solid','Interview Ready')),
+    duration_sec INTEGER NOT NULL DEFAULT 0,
+    completed INTEGER NOT NULL DEFAULT 0,
+    submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sd_notes (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES sd_problems(id) ON DELETE CASCADE,
+    notes_md TEXT DEFAULT '',
+    is_bookmarked INTEGER DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sd_problems_difficulty ON sd_problems(difficulty);
+CREATE INDEX IF NOT EXISTS idx_sd_test_cases_problem_order ON sd_test_cases(problem_id, order_index);
+CREATE INDEX IF NOT EXISTS idx_sd_code_submissions_profile_problem ON sd_code_submissions(profile_id, problem_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sd_code_submissions_profile_status ON sd_code_submissions(profile_id, status, problem_id, language);
+CREATE INDEX IF NOT EXISTS idx_sd_attempts_profile_problem ON sd_attempts(profile_id, problem_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sd_notes_profile_bm ON sd_notes(profile_id, is_bookmarked);
+"""
+
+SHELL_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS shell_problems (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    track TEXT NOT NULL CHECK(track IN ('bash', 'git')),
+    number INTEGER NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    difficulty TEXT NOT NULL CHECK(difficulty IN ('Easy', 'Medium', 'Hard')),
+    source TEXT NOT NULL,
+    source_url TEXT,
+    grade_mode TEXT NOT NULL DEFAULT 'stdout' CHECK(grade_mode IN ('stdout', 'workspace', 'both')),
+    stdout_order_sensitive INTEGER NOT NULL DEFAULT 1,
+    expected_exit_code INTEGER NOT NULL DEFAULT 0,
+    allow_nonzero_user_exit INTEGER NOT NULL DEFAULT 0,
+    time_limit_ms INTEGER NOT NULL DEFAULT 3000,
+    description_md TEXT NOT NULL,
+    constraints_md TEXT NOT NULL,
+    constraints_json TEXT NOT NULL DEFAULT '{}',
+    examples_json TEXT NOT NULL,
+    hints_json TEXT NOT NULL DEFAULT '[]',
+    starter_code TEXT NOT NULL,
+    reference_solution TEXT NOT NULL,
+    UNIQUE(track, number)
+);
+
+CREATE TABLE IF NOT EXISTS shell_topics (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    track TEXT NOT NULL CHECK(track IN ('bash', 'git')),
+    name TEXT NOT NULL,
+    UNIQUE(track, name)
+);
+
+CREATE TABLE IF NOT EXISTS shell_problem_topics (
+    problem_id INTEGER NOT NULL REFERENCES shell_problems(id) ON DELETE CASCADE,
+    topic_id INTEGER NOT NULL REFERENCES shell_topics(id) ON DELETE CASCADE,
+    PRIMARY KEY (problem_id, topic_id)
+);
+
+CREATE TABLE IF NOT EXISTS shell_test_cases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id INTEGER NOT NULL REFERENCES shell_problems(id) ON DELETE CASCADE,
+    case_name TEXT NOT NULL,
+    setup_sh TEXT NOT NULL DEFAULT '',
+    stdin_data TEXT,
+    expected_stdout TEXT,
+    verify_sh TEXT,
+    is_sample INTEGER NOT NULL DEFAULT 0,
+    order_index INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS shell_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES shell_problems(id) ON DELETE CASCADE,
+    track TEXT NOT NULL CHECK(track IN ('bash', 'git')),
+    code TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('Accepted', 'Wrong Answer', 'Runtime Error', 'Time Limit Exceeded', 'Constraint Violation')),
+    runtime_ms INTEGER,
+    passed_cases INTEGER NOT NULL DEFAULT 0,
+    total_cases INTEGER NOT NULL DEFAULT 0,
+    error_output TEXT,
+    failed_case_json TEXT,
+    submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS shell_drafts (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES shell_problems(id) ON DELETE CASCADE,
+    code TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE TABLE IF NOT EXISTS shell_notes (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    problem_id INTEGER NOT NULL REFERENCES shell_problems(id) ON DELETE CASCADE,
+    notes_md TEXT DEFAULT '',
+    is_bookmarked INTEGER DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (profile_id, problem_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_shell_problems_track_diff ON shell_problems(track, difficulty);
+CREATE INDEX IF NOT EXISTS idx_shell_test_cases_problem_order ON shell_test_cases(problem_id, order_index);
+CREATE INDEX IF NOT EXISTS idx_shell_submissions_profile_problem ON shell_submissions(profile_id, problem_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_shell_submissions_profile_track_status ON shell_submissions(profile_id, track, status, problem_id);
+CREATE INDEX IF NOT EXISTS idx_shell_notes_profile_bm ON shell_notes(profile_id, is_bookmarked);
+"""
+
 
 def get_db_path() -> Path:
     """Resolve active database path, allowing override via FOURSON_DB_PATH."""
@@ -260,6 +475,10 @@ def init_db(
     seed_path: Path | None = None,
     seed_sql_if_empty: bool = True,
     sql_seed_path: Path | None = None,
+    seed_sd_if_empty: bool = True,
+    sd_seed_path: Path | None = None,
+    seed_shell_if_empty: bool = True,
+    shell_seed_path: Path | None = None,
 ) -> Path:
     """Initialize schema (with persistent WAL mode), default profile, and optional seed data."""
     target = db_path or get_db_path()
@@ -267,6 +486,8 @@ def init_db(
     try:
         conn.executescript(SCHEMA_SQL)
         conn.executescript(SQL_SCHEMA_SQL)
+        conn.executescript(SYSTEM_DESIGN_SCHEMA_SQL)
+        conn.executescript(SHELL_SCHEMA_SQL)
 
         # Migrate legacy sql_problems table if it still has the old restricted source CHECK
         # or if child tables reference sql_problems_old from an earlier rename.
@@ -352,6 +573,32 @@ def init_db(
                     from backend.scripts.import_sql_problems import import_sql_file_with_conn
 
                     import_sql_file_with_conn(conn, chosen_sql_seed)
+
+        if seed_sd_if_empty:
+            sd_count = conn.execute("SELECT COUNT(*) FROM sd_problems").fetchone()[0]
+            if sd_count == 0:
+                chosen_sd_seed = sd_seed_path or SD_SEED_FULL_PATH
+                if chosen_sd_seed.exists():
+                    from backend.scripts.import_system_design import import_sd_file_with_conn
+
+                    import_sd_file_with_conn(conn, chosen_sd_seed)
+
+        if seed_shell_if_empty:
+            shell_count = conn.execute("SELECT COUNT(*) FROM shell_problems").fetchone()[0]
+            if shell_count == 0:
+                from backend.scripts.import_shell_problems import import_shell_file_with_conn
+
+                if shell_seed_path is not None:
+                    if shell_seed_path.exists():
+                        import_shell_file_with_conn(conn, shell_seed_path)
+                else:
+                    loaded_any = False
+                    for full_path in (BASH_SEED_FULL_PATH, GIT_SEED_FULL_PATH):
+                        if full_path.exists():
+                            import_shell_file_with_conn(conn, full_path)
+                            loaded_any = True
+                    if not loaded_any and SHELL_SEED_SAMPLE_PATH.exists():
+                        import_shell_file_with_conn(conn, SHELL_SEED_SAMPLE_PATH)
 
         conn.commit()
     except Exception:
