@@ -11,6 +11,7 @@ from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from backend.database import SUPPORTED_LANGUAGES, get_db, init_db
 from backend.judge import CaseInput, detect_toolchains, execute_code
@@ -42,7 +43,9 @@ _TOOLCHAIN_CACHE: dict[str, dict[str, Any]] | None = None
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    global _TOOLCHAIN_CACHE
     init_db(seed_if_empty=True)
+    _TOOLCHAIN_CACHE = detect_toolchains()
     yield
 
 
@@ -53,13 +56,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=512)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
+        "http://localhost:6021",
+        "http://127.0.0.1:6021",
+        "http://localhost:6020",
+        "http://127.0.0.1:6020",
     ],
     allow_credentials=True,
     allow_methods=["*"],

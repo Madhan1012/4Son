@@ -85,3 +85,30 @@ def test_tle_runtime_error_and_output_cap() -> None:
     cap_res = execute_code("python", "print('X' * 100000)", [CaseInput("1", "ok")])
     assert cap_res.status == "Wrong Answer"
     assert "truncated at 64 KB" in cap_res.cases[0].actual_output
+
+
+def test_seed_starter_code_is_comment_only() -> None:
+    problems = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    prefixes = {"python": "#", "c": "//", "rust": "//", "java": "//"}
+    for p in problems:
+        for lang, prefix in prefixes.items():
+            lines = [
+                ln.strip()
+                for ln in p["templates"][lang]["starter_code"].splitlines()
+                if ln.strip()
+            ]
+            assert lines, f"Expected comment note for {p['slug']} {lang}"
+            assert all(ln.startswith(prefix) for ln in lines), (
+                f"Expected comment-only starter for {p['slug']} {lang}, got: {lines}"
+            )
+
+
+def test_parallel_run_and_compile_cache() -> None:
+    code = '#include <stdio.h>\nint main(void){int x; if(scanf("%d",&x)==1) printf("%d\\n", x*2); return 0;}\n'
+    cases = [CaseInput(str(i), str(i * 2)) for i in range(1, 6)]
+    r1 = execute_code("c", code, cases, stop_on_first_failure=False)
+    r2 = execute_code("c", code, cases, stop_on_first_failure=False)
+    assert r1.status == "Accepted" and r2.status == "Accepted"
+    assert [c.case_index for c in r1.cases] == [0, 1, 2, 3, 4]
+    assert [c.actual_output for c in r2.cases] == ["2", "4", "6", "8", "10"]
+

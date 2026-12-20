@@ -2,9 +2,11 @@
 
 VENV_PY := backend/.venv/bin/python
 VENV_PIP := backend/.venv/bin/pip
+BACKEND_PORT ?= 6020
+FRONTEND_PORT ?= 6021
 
 start:
-	./start.sh
+	FOURSON_BACKEND_PORT=$(BACKEND_PORT) FOURSON_FRONTEND_PORT=$(FRONTEND_PORT) ./start.sh
 
 setup:
 	python3 -m venv backend/.venv
@@ -13,10 +15,10 @@ setup:
 
 backend:
 	$(VENV_PY) -c "from backend.database import init_db; init_db(seed_if_empty=True)"
-	$(VENV_PY) -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+	$(VENV_PY) -m uvicorn backend.main:app --host 127.0.0.1 --port $(BACKEND_PORT) --reload
 
 frontend:
-	npm run dev --prefix frontend
+	VITE_API_PORT=$(BACKEND_PORT) VITE_PORT=$(FRONTEND_PORT) npm run dev --prefix frontend
 
 seed:
 	$(VENV_PY) -m backend.scripts.import_problems data/seed_sample.json

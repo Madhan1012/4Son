@@ -5,14 +5,21 @@
 ## Quick Start
 
 ```bash
-chmod +x start.sh
 ./start.sh
 # or
 make start
 ```
 
-- Frontend: `http://localhost:5173` (proxies `/api` to `:8000`)
-- Backend API: `http://127.0.0.1:8000`
+- Frontend: `http://localhost:6021` (proxies `/api` to `:6020`)
+- Backend API: `http://127.0.0.1:6020`
+
+Override ports anytime via `FOURSON_BACKEND_PORT` / `FOURSON_FRONTEND_PORT`.
+
+## Keyboard Shortcuts
+
+- `Ctrl+K`: Quick Command Palette (fuzzy-jump to any problem, switch profile, toggle theme, pick random)
+- `Ctrl+'`: Run sample / custom test cases
+- `Ctrl+Enter`: Submit against all test cases
 
 ## Importing Questions
 

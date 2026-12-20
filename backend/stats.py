@@ -40,7 +40,6 @@ def compute_streaks_from_dates(
     if gap_from_today > 1:
         current = 0
     else:
-        # Count backwards continuously from last_date
         current = 1
         idx = len(parsed) - 1
         while idx > 0 and (parsed[idx] - parsed[idx - 1]).days == 1:
@@ -53,7 +52,7 @@ def compute_streaks_from_dates(
 def refresh_profile_streaks(
     conn: sqlite3.Connection, profile_id: int, today: date | None = None
 ) -> tuple[int, int, str | None]:
-    """Recompute and persist streak fields for a profile from daily_activity."""
+    """Recompute streak fields and persist only when values actually changed (avoiding write locks)."""
     rows = conn.execute(
         """
         SELECT activity_date
@@ -67,10 +66,17 @@ def refresh_profile_streaks(
     current, longest, last_solved = compute_streaks_from_dates(solved_dates, today=today)
 
     existing = conn.execute(
-        "SELECT longest_streak FROM profiles WHERE id = ?", (profile_id,)
+        "SELECT current_streak, longest_streak, last_solved_date FROM profiles WHERE id = ?",
+        (profile_id,),
     ).fetchone()
     if existing is not None:
         longest = max(longest, int(existing["longest_streak"] or 0))
+        if (
+            int(existing["current_streak"] or 0) == current
+            and int(existing["longest_streak"] or 0) == longest
+            and existing["last_solved_date"] == last_solved
+        ):
+            return current, longest, last_solved
 
     conn.execute(
         """
@@ -92,6 +98,7 @@ def record_submission_activity(
     today: date | None = None,
 ) -> tuple[int, int]:
     """Update daily_activity and streaks after a submission is recorded."""
+    del problem_id  # tracked via solved_today_already check before insert
     ref_today = today or date.today()
     today_iso = ref_today.isoformat()
 
@@ -193,22 +200,21 @@ def build_profile_stats(
         if lang in lang_counts:
             lang_counts[lang] = int(r["cnt"])
 
-    # Topic mastery breakdown
+    # Topic mastery breakdown using O(N) CTE hash join instead of correlated subquery
     topic_rows = conn.execute(
         """
+        WITH solved AS (
+            SELECT DISTINCT problem_id
+            FROM submissions
+            WHERE profile_id = ? AND status = 'Accepted'
+        )
         SELECT
             t.name AS name,
             COUNT(DISTINCT pt.problem_id) AS total,
-            COUNT(DISTINCT CASE
-                WHEN EXISTS (
-                    SELECT 1 FROM submissions s
-                    WHERE s.profile_id = ?
-                      AND s.problem_id = pt.problem_id
-                      AND s.status = 'Accepted'
-                ) THEN pt.problem_id
-            END) AS solved
+            COUNT(DISTINCT solved.problem_id) AS solved
         FROM topics t
         JOIN problem_topics pt ON pt.topic_id = t.id
+        LEFT JOIN solved ON solved.problem_id = pt.problem_id
         GROUP BY t.id, t.name
         ORDER BY total DESC, t.name ASC
         """,
@@ -257,9 +263,6 @@ def build_profile_stats(
         reverse=True,
     )
 
-    # Determine heatmap date window:
-    # - If year is provided: Jan 1 .. Dec 31 of that year
-    # - If year is None: rolling 365 days ending ref_today
     if year is not None:
         start_date = date(year, 1, 1)
         end_date = date(year, 12, 31)

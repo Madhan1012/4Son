@@ -1,7 +1,9 @@
-"""Isolated local judge supporting strictly Python, C, Rust, and Java."""
+"""Isolated high-performance local judge supporting strictly Python, C, Rust, and Java."""
 
 from __future__ import annotations
 
+import atexit
+import hashlib
 import os
 import shutil
 import signal
@@ -9,11 +11,14 @@ import subprocess
 import tempfile
 import threading
 import time
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 MAX_OUTPUT_BYTES = 64 * 1024  # 64 KB cap per stream
+INLINE_STDIN_THRESHOLD = 32 * 1024  # Write directly without spawning extra thread for small inputs
 TRUNCATION_NOTICE = "\n...[output truncated at 64 KB]"
 
 COMPILE_TIMEOUTS_SEC: dict[str, int] = {
@@ -23,6 +28,8 @@ COMPILE_TIMEOUTS_SEC: dict[str, int] = {
 }
 
 JVM_GRACE_MS = 1000
+MAX_PARALLEL_RUN_WORKERS = 4
+COMPILE_CACHE_MAX_ENTRIES = 32
 
 
 @dataclass
@@ -55,6 +62,60 @@ class ExecutionSummary:
     error_output: str | None = None
     cases: list[CaseOutcome] = field(default_factory=list)
     first_failed_case: CaseOutcome | None = None
+
+
+@dataclass
+class _CachedArtifact:
+    tmpdir: Path
+    run_cmd: list[str]
+    compile_error: str | None
+
+
+class _CompiledArtifactCache:
+    """Thread-safe LRU cache for compiled binaries (C/Rust/Java) to make Run->Submit instant."""
+
+    def __init__(self, max_entries: int = COMPILE_CACHE_MAX_ENTRIES) -> None:
+        self._max_entries = max_entries
+        self._lock = threading.Lock()
+        self._entries: OrderedDict[str, _CachedArtifact] = OrderedDict()
+        self._root = Path(tempfile.mkdtemp(prefix="4son_cache_"))
+        atexit.register(self.cleanup)
+
+    def _evict_if_needed(self) -> None:
+        while len(self._entries) > self._max_entries:
+            _, oldest = self._entries.popitem(last=False)
+            shutil.rmtree(oldest.tmpdir, ignore_errors=True)
+
+    def get(self, key: str) -> _CachedArtifact | None:
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None:
+                return None
+            if entry.compile_error is None and not entry.tmpdir.exists():
+                del self._entries[key]
+                return None
+            self._entries.move_to_end(key)
+            return entry
+
+    def put(self, key: str, artifact: _CachedArtifact) -> None:
+        with self._lock:
+            old = self._entries.pop(key, None)
+            if old is not None and old.tmpdir != artifact.tmpdir:
+                shutil.rmtree(old.tmpdir, ignore_errors=True)
+            self._entries[key] = artifact
+            self._evict_if_needed()
+
+    def make_subdir(self, key: str) -> Path:
+        self._root.mkdir(parents=True, exist_ok=True)
+        return Path(tempfile.mkdtemp(prefix=f"{key[:12]}_", dir=str(self._root)))
+
+    def cleanup(self) -> None:
+        with self._lock:
+            self._entries.clear()
+        shutil.rmtree(self._root, ignore_errors=True)
+
+
+_ARTIFACT_CACHE = _CompiledArtifactCache()
 
 
 def normalize_output(text: str) -> str:
@@ -112,15 +173,13 @@ def _run_bounded(
     stdin_text: str | None,
     timeout_sec: float,
 ) -> tuple[int | None, str, str, bool, int]:
-    """Run a command with bounded stdout/stderr (64 KB) and strict wall-clock timeout.
-
-    Returns (returncode, stdout_str, stderr_str, timed_out, elapsed_ms).
-    """
+    """Run a command with bounded stdout/stderr (64 KB) and strict wall-clock timeout."""
     start = time.perf_counter()
+    stdin_bytes = stdin_text.encode("utf-8") if stdin_text else b""
     proc = subprocess.Popen(
         cmd,
         cwd=str(cwd),
-        stdin=subprocess.PIPE,
+        stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         start_new_session=True,
@@ -140,18 +199,26 @@ def _run_bounded(
     t_out.start()
     t_err.start()
 
-    # Feed stdin in a small helper thread so large stdin cannot block wait/timeout
-    def _write_stdin() -> None:
-        try:
-            if proc.stdin is not None:
-                if stdin_text:
-                    proc.stdin.write(stdin_text.encode("utf-8"))
+    t_in: threading.Thread | None = None
+    if proc.stdin is not None:
+        if len(stdin_bytes) <= INLINE_STDIN_THRESHOLD:
+            try:
+                if stdin_bytes:
+                    proc.stdin.write(stdin_bytes)
                 proc.stdin.close()
-        except (BrokenPipeError, OSError):
-            pass
+            except (BrokenPipeError, OSError):
+                pass
+        else:
+            def _write_stdin() -> None:
+                try:
+                    assert proc.stdin is not None
+                    proc.stdin.write(stdin_bytes)
+                    proc.stdin.close()
+                except (BrokenPipeError, OSError):
+                    pass
 
-    t_in = threading.Thread(target=_write_stdin, daemon=True)
-    t_in.start()
+            t_in = threading.Thread(target=_write_stdin, daemon=True)
+            t_in.start()
 
     timed_out = False
     try:
@@ -167,7 +234,8 @@ def _run_bounded(
     elapsed_ms = max(1, int(round((time.perf_counter() - start) * 1000)))
     t_out.join(timeout=1.0)
     t_err.join(timeout=1.0)
-    t_in.join(timeout=0.5)
+    if t_in is not None:
+        t_in.join(timeout=0.5)
 
     stdout_str = b"".join(out_chunks).decode("utf-8", errors="replace")
     stderr_str = b"".join(err_chunks).decode("utf-8", errors="replace")
@@ -191,10 +259,7 @@ def _compile_or_prepare(
     source_code: str,
     tmpdir: Path,
 ) -> tuple[list[str] | None, str | None]:
-    """Write source file and compile once if required.
-
-    Returns (run_cmd, compile_error_message).
-    """
+    """Write source file and compile once if required."""
     if language == "python":
         if not shutil.which("python3"):
             return None, "Toolchain unavailable: `python3` was not found on PATH."
@@ -261,6 +326,81 @@ def _compile_or_prepare(
     return None, f"Unsupported language: {language}"
 
 
+def _evaluate_single_case(
+    idx: int,
+    tc: CaseInput,
+    run_cmd: list[str],
+    workdir: Path,
+    timeout_sec: float,
+    effective_limit_ms: int,
+) -> CaseOutcome:
+    rc, stdout_str, stderr_str, timed_out, elapsed_ms = _run_bounded(
+        run_cmd,
+        cwd=workdir,
+        stdin_text=tc.input_data,
+        timeout_sec=timeout_sec,
+    )
+
+    if timed_out:
+        case_status = "Time Limit Exceeded"
+        passed: bool | None = False
+        err_msg = stderr_str.strip() or f"Time Limit Exceeded ({effective_limit_ms} ms limit)"
+    elif rc != 0:
+        case_status = "Runtime Error"
+        passed = False
+        err_msg = stderr_str.strip() or f"Process exited with non-zero status code {rc}"
+    elif tc.expected_output is None:
+        case_status = "Accepted"
+        passed = None
+        err_msg = stderr_str.strip()
+    elif normalize_output(stdout_str) == normalize_output(tc.expected_output):
+        case_status = "Accepted"
+        passed = True
+        err_msg = stderr_str.strip()
+    else:
+        case_status = "Wrong Answer"
+        passed = False
+        err_msg = stderr_str.strip()
+
+    return CaseOutcome(
+        case_index=idx,
+        status=case_status,
+        runtime_ms=elapsed_ms,
+        input_data=tc.input_data,
+        expected_output=tc.expected_output,
+        actual_output=stdout_str.rstrip("\r\n"),
+        stderr=err_msg,
+        passed=passed,
+        is_custom=tc.is_custom,
+    )
+
+
+def _get_or_compile(language: str, source_code: str) -> tuple[list[str] | None, Path | None, str | None, bool]:
+    """Compile or reuse cached compiled binary for C/Rust/Java; Python uses fresh tempdir."""
+    if language in ("c", "rust", "java"):
+        cache_key = hashlib.sha256(f"{language}\0{source_code}".encode("utf-8")).hexdigest()
+        cached = _ARTIFACT_CACHE.get(cache_key)
+        if cached is not None:
+            return cached.run_cmd, cached.tmpdir, cached.compile_error, True
+
+        subdir = _ARTIFACT_CACHE.make_subdir(cache_key)
+        run_cmd, compile_err = _compile_or_prepare(language, source_code, subdir)
+        if compile_err is not None or run_cmd is None:
+            shutil.rmtree(subdir, ignore_errors=True)
+            _ARTIFACT_CACHE.put(cache_key, _CachedArtifact(subdir, [], compile_err))
+            return None, None, compile_err, True
+
+        _ARTIFACT_CACHE.put(cache_key, _CachedArtifact(subdir, run_cmd, None))
+        return run_cmd, subdir, None, True
+
+    tmpdir = Path(tempfile.mkdtemp(prefix="4son_py_"))
+    run_cmd, compile_err = _compile_or_prepare(language, source_code, tmpdir)
+    if compile_err is not None or run_cmd is None:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+        return None, None, compile_err, False
+    return run_cmd, tmpdir, None, False
+
+
 def execute_code(
     language: str,
     user_code: str,
@@ -269,97 +409,72 @@ def execute_code(
     time_limit_ms: int = 2000,
     stop_on_first_failure: bool = False,
 ) -> ExecutionSummary:
-    """Compile once in an isolated temp directory and execute sequentially against test cases."""
+    """Compile once (with LRU artifact caching) and execute against test cases."""
     total_cases = len(cases)
     source_code = _prepare_source(user_code, driver_code)
 
     effective_limit_ms = time_limit_ms + (JVM_GRACE_MS if language == "java" else 0)
     timeout_sec = max(0.2, effective_limit_ms / 1000.0)
 
-    with tempfile.TemporaryDirectory(prefix="4son_judge_") as tmp:
-        tmpdir = Path(tmp)
-        run_cmd, compile_err = _compile_or_prepare(language, source_code, tmpdir)
-        if compile_err is not None or run_cmd is None:
-            return ExecutionSummary(
-                status="Compilation Error",
-                runtime_ms=0,
-                passed_cases=0,
-                total_cases=total_cases,
-                compile_error=compile_err,
-                error_output=compile_err,
-                cases=[],
-                first_failed_case=None,
-            )
+    run_cmd, artifact_dir, compile_err, is_cached = _get_or_compile(language, source_code)
+    if compile_err is not None or run_cmd is None or artifact_dir is None:
+        return ExecutionSummary(
+            status="Compilation Error",
+            runtime_ms=0,
+            passed_cases=0,
+            total_cases=total_cases,
+            compile_error=compile_err,
+            error_output=compile_err,
+            cases=[],
+            first_failed_case=None,
+        )
 
-        outcomes: list[CaseOutcome] = []
+    try:
+        # Execute cases inside an isolated run directory so user code cannot clobber cached artifacts
+        with tempfile.TemporaryDirectory(prefix="4son_run_") as run_tmp:
+            workdir = Path(run_tmp)
+            outcomes: list[CaseOutcome] = []
+
+            if not stop_on_first_failure and total_cases > 1:
+                workers = min(MAX_PARALLEL_RUN_WORKERS, total_cases)
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    futures = [
+                        pool.submit(
+                            _evaluate_single_case,
+                            idx,
+                            tc,
+                            run_cmd,
+                            workdir,
+                            timeout_sec,
+                            effective_limit_ms,
+                        )
+                        for idx, tc in enumerate(cases)
+                    ]
+                    outcomes = [f.result() for f in futures]
+            else:
+                for idx, tc in enumerate(cases):
+                    outcome = _evaluate_single_case(
+                        idx, tc, run_cmd, workdir, timeout_sec, effective_limit_ms
+                    )
+                    outcomes.append(outcome)
+                    if stop_on_first_failure and outcome.passed is False:
+                        break
+
         passed_cases = 0
         total_runtime_ms = 0
         overall_status = "Accepted"
         first_failed: CaseOutcome | None = None
         first_error_output: str | None = None
 
-        for idx, tc in enumerate(cases):
-            rc, stdout_str, stderr_str, timed_out, elapsed_ms = _run_bounded(
-                run_cmd,
-                cwd=tmpdir,
-                stdin_text=tc.input_data,
-                timeout_sec=timeout_sec,
-            )
-            total_runtime_ms += elapsed_ms
-
-            if timed_out:
-                case_status = "Time Limit Exceeded"
-                passed: bool | None = False
-                err_msg = (
-                    stderr_str.strip()
-                    or f"Time Limit Exceeded ({effective_limit_ms} ms limit)"
-                )
-            elif rc != 0:
-                case_status = "Runtime Error"
-                passed = False
-                err_msg = (
-                    stderr_str.strip()
-                    or f"Process exited with non-zero status code {rc}"
-                )
-            elif tc.expected_output is None:
-                # Custom test case with no expected output
-                case_status = "Accepted"
-                passed = None
-                err_msg = stderr_str.strip()
-            else:
-                if normalize_output(stdout_str) == normalize_output(tc.expected_output):
-                    case_status = "Accepted"
-                    passed = True
-                    err_msg = stderr_str.strip()
-                else:
-                    case_status = "Wrong Answer"
-                    passed = False
-                    err_msg = stderr_str.strip()
-
-            outcome = CaseOutcome(
-                case_index=idx,
-                status=case_status,
-                runtime_ms=elapsed_ms,
-                input_data=tc.input_data,
-                expected_output=tc.expected_output,
-                actual_output=stdout_str.rstrip("\r\n"),
-                stderr=err_msg,
-                passed=passed,
-                is_custom=tc.is_custom,
-            )
-            outcomes.append(outcome)
-
-            if passed is True or passed is None:
-                if passed is True:
-                    passed_cases += 1
-            else:
-                if first_failed is None:
-                    first_failed = outcome
-                    overall_status = case_status
-                    if case_status in ("Runtime Error", "Time Limit Exceeded"):
-                        first_error_output = err_msg
-                if stop_on_first_failure:
-                    break
+        for outcome in outcomes:
+            total_runtime_ms += outcome.runtime_ms
+            if outcome.passed is True:
+                passed_cases += 1
+            elif outcome.passed is False and first_failed is None:
+                first_failed = outcome
+                overall_status = outcome.status
+                if outcome.status in ("Runtime Error", "Time Limit Exceeded"):
+                    first_error_output = outcome.stderr
 
         return ExecutionSummary(
             status=overall_status,
@@ -371,6 +486,9 @@ def execute_code(
             cases=outcomes,
             first_failed_case=first_failed,
         )
+    finally:
+        if not is_cached and artifact_dir.exists():
+            shutil.rmtree(artifact_dir, ignore_errors=True)
 
 
 def _probe_binary(cmd: list[str]) -> tuple[bool, str | None]:

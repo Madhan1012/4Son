@@ -1,4 +1,4 @@
-"""SQLite database initialization and connection helpers for 4Son."""
+"""SQLite database initialization and tuned connection helpers for 4Son."""
 
 from __future__ import annotations
 
@@ -121,6 +121,8 @@ CREATE INDEX IF NOT EXISTS idx_problems_source ON problems(source);
 CREATE INDEX IF NOT EXISTS idx_test_cases_problem_order ON test_cases(problem_id, order_index);
 CREATE INDEX IF NOT EXISTS idx_submissions_profile_problem ON submissions(profile_id, problem_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_submissions_profile_status ON submissions(profile_id, status, problem_id, language);
+CREATE INDEX IF NOT EXISTS idx_submissions_profile_date ON submissions(profile_id, status, submitted_at);
+CREATE INDEX IF NOT EXISTS idx_user_notes_profile_bm ON user_notes(profile_id, is_bookmarked);
 CREATE INDEX IF NOT EXISTS idx_daily_activity_profile_date ON daily_activity(profile_id, activity_date);
 """
 
@@ -133,37 +135,44 @@ def get_db_path() -> Path:
     return DEFAULT_DB_PATH
 
 
-def open_connection(db_path: Path | None = None) -> sqlite3.Connection:
-    """Open a configured SQLite connection with WAL mode and foreign keys enabled."""
+def open_connection(db_path: Path | None = None, *, enable_wal: bool = False) -> sqlite3.Connection:
+    """Open a performance-tuned SQLite connection with foreign keys & memory cache enabled."""
     target = db_path or get_db_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(target), check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode = WAL;")
+    if enable_wal:
+        conn.execute("PRAGMA journal_mode = WAL;")
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.execute("PRAGMA synchronous = NORMAL;")
+    conn.execute("PRAGMA temp_store = MEMORY;")
+    conn.execute("PRAGMA cache_size = -16000;")
+    conn.execute("PRAGMA mmap_size = 67108864;")
     conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 
 @contextmanager
 def get_db(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
-    """Context manager yielding a SQLite connection and committing on clean exit."""
+    """Context manager yielding a SQLite connection and committing only if modified."""
     conn = open_connection(db_path)
     try:
         yield conn
-        conn.commit()
+        if conn.in_transaction:
+            conn.commit()
     except Exception:
-        conn.rollback()
+        if conn.in_transaction:
+            conn.rollback()
         raise
     finally:
         conn.close()
 
 
 def init_db(db_path: Path | None = None, seed_if_empty: bool = True) -> Path:
-    """Initialize schema, ensure default profile exists, and optionally seed sample data."""
+    """Initialize schema (with persistent WAL mode), default profile, and optional seed data."""
     target = db_path or get_db_path()
-    with get_db(target) as conn:
+    conn = open_connection(target, enable_wal=True)
+    try:
         conn.executescript(SCHEMA_SQL)
 
         profile_count = conn.execute("SELECT COUNT(*) FROM profiles").fetchone()[0]
@@ -182,5 +191,12 @@ def init_db(db_path: Path | None = None, seed_if_empty: bool = True) -> Path:
                 from backend.scripts.import_problems import import_file_with_conn
 
                 import_file_with_conn(conn, SEED_SAMPLE_PATH)
+
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
     return target
