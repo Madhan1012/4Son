@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="4Son — Local Offline-First Software Engineering Practice Platform">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141414"/>
+      <stop offset="50%" stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#121318"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#ffa116" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffa116" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violetGlow" cx="86%" cy="78%" r="45%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brandBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb84d"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="1198" height="338" rx="18" fill="url(#bgGrad)" stroke="#2e2e2e" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="338" rx="18" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="18" fill="url(#amberGlow)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="18" fill="url(#violetGlow)"/>
+
+  <!-- Top Status Pills -->
+  <g transform="translate(52, 34)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">
+    <rect x="0" y="0" width="132" height="26" rx="13" fill="#232323" stroke="#383838"/>
+    <circle cx="15" cy="13" r="4" fill="#2cbb5d"/>
+    <text x="26" y="17" fill="#e5e7eb">100% Offline-First</text>
+
+    <rect x="142" y="0" width="144" height="26" rx="13" fill="#232323" stroke="#383838"/>
+    <text x="214" y="17" text-anchor="middle" fill="#d1d5db">460 Curated Problems</text>
+
+    <rect x="296" y="0" width="154" height="26" rx="13" fill="#232323" stroke="#383838"/>
+    <text x="373" y="17" text-anchor="middle" fill="#d1d5db">Zero Auth · SQLite WAL</text>
+
+    <rect x="460" y="0" width="166" height="26" rx="13" fill="#232323" stroke="#383838"/>
+    <text x="543" y="17" text-anchor="middle" fill="#d1d5db">bwrap + Authorizer Judges</text>
+  </g>
+
+  <!-- Terminal Shortcut Accent Top-Right -->
+  <g transform="translate(968, 34)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">
+    <rect x="0" y="0" width="180" height="26" rx="8" fill="#1f1f1f" stroke="#343434"/>
+    <text x="14" y="17" fill="#9ca3af">$ ./start.sh</text>
+    <text x="112" y="17" fill="#ffa116">:6021</text>
+    <circle cx="164" cy="13" r="3.5" fill="#2cbb5d"/>
+  </g>
+
+  <!-- Brand Logo + Title -->
+  <g transform="translate(52, 86)">
+    <rect x="0" y="2" width="58" height="58" rx="14" fill="url(#brandBox)"/>
+    <text x="29" y="42" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="31" font-weight="800" fill="#141414">4S</text>
+
+    <text x="76" y="43" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.8" fill="#f3f4f6">4Son</text>
+    <text x="192" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#9ca3af">Local Engineering Practice Studio</text>
+
+    <text x="0" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" fill="#b4b8c2">
+      Practice algorithms, case-based SQL, sandboxed Linux &amp; Git workflows, and AI/distributed system design — locally on your machine
+    </text>
+    <text x="0" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.5" fill="#8b909c">
+      with real native compilers, bubblewrap isolation, interactive architecture canvases, and multi-profile streak analytics.
+    </text>
+  </g>
+
+  <!-- 5 Track Cards -->
+  <g transform="translate(52, 226)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <!-- Card 1: DSA -->
+    <g transform="translate(0, 0)">
+      <rect x="0" y="0" width="206" height="80" rx="12" fill="#222222" stroke="#363636"/>
+      <rect x="0" y="0" width="5" height="80" rx="2.5" fill="#ffa116"/>
+      <text x="18" y="27" font-size="13" font-weight="700" fill="#ffa116">DSA TRACK</text>
+      <text x="188" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#f3f4f6">200</text>
+      <text x="18" y="48" font-size="13" font-weight="600" fill="#e5e7eb">4-Language Judge</text>
+      <text x="18" y="66" font-size="11.5" fill="#9ca3af">Python · C · Rust · Java</text>
+    </g>
+
+    <!-- Card 2: SQL -->
+    <g transform="translate(222, 0)">
+      <rect x="0" y="0" width="206" height="80" rx="12" fill="#222222" stroke="#363636"/>
+      <rect x="0" y="0" width="5" height="80" rx="2.5" fill="#38bdf8"/>
+      <text x="18" y="27" font-size="13" font-weight="700" fill="#38bdf8">SQL TRACK</text>
+      <text x="188" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#f3f4f6">100</text>
+      <text x="18" y="48" font-size="13" font-weight="600" fill="#e5e7eb">Authorizer SQLite</text>
+      <text x="18" y="66" font-size="11.5" fill="#9ca3af">Schema Cards · Window &amp; CTEs</text>
+    </g>
+
+    <!-- Card 3: Bash -->
+    <g transform="translate(444, 0)">
+      <rect x="0" y="0" width="206" height="80" rx="12" fill="#222222" stroke="#363636"/>
+      <rect x="0" y="0" width="5" height="80" rx="2.5" fill="#22c55e"/>
+      <text x="18" y="27" font-size="13" font-weight="700" fill="#22c55e">BASH TRACK</text>
+      <text x="188" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#f3f4f6">100</text>
+      <text x="18" y="48" font-size="13" font-weight="600" fill="#e5e7eb">Sandboxed Shell</text>
+      <text x="18" y="66" font-size="11.5" fill="#9ca3af">awk · sed · grep · File Trees</text>
+    </g>
+
+    <!-- Card 4: Git -->
+    <g transform="translate(666, 0)">
+      <rect x="0" y="0" width="206" height="80" rx="12" fill="#222222" stroke="#363636"/>
+      <rect x="0" y="0" width="5" height="80" rx="2.5" fill="#f97316"/>
+      <text x="18" y="27" font-size="13" font-weight="700" fill="#f97316">GIT TRACK</text>
+      <text x="188" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#f3f4f6">40</text>
+      <text x="18" y="48" font-size="13" font-weight="600" fill="#e5e7eb">Repo &amp; Remotes Lab</text>
+      <text x="18" y="66" font-size="11.5" fill="#9ca3af">Rebase · Bisect · Graph Diffs</text>
+    </g>
+
+    <!-- Card 5: System Design -->
+    <g transform="translate(888, 0)">
+      <rect x="0" y="0" width="208" height="80" rx="12" fill="#222222" stroke="#363636"/>
+      <rect x="0" y="0" width="5" height="80" rx="2.5" fill="#c084fc"/>
+      <text x="18" y="27" font-size="13" font-weight="700" fill="#c084fc">SYSTEM DESIGN</text>
+      <text x="190" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#f3f4f6">20</text>
+      <text x="18" y="48" font-size="13" font-weight="600" fill="#e5e7eb">AI &amp; Distributed Studio</text>
+      <text x="18" y="66" font-size="11.5" fill="#9ca3af">Mermaid · Canvas · Code Lab</text>
+    </g>
+  </g>
+</svg>
