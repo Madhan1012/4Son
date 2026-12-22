@@ -1,23 +1,24 @@
 import { memo, useEffect, useId, useState } from "react";
 import mermaid from "mermaid";
 import { Code2, Maximize2, X } from "lucide-react";
+import type { Theme } from "../context/AppContext";
 
 interface MermaidDiagramProps {
   chart: string;
-  theme: "dark" | "light";
+  theme: Theme;
   title?: string;
   compact?: boolean;
 }
 
-let lastInitTheme: "dark" | "light" | null = null;
+let lastInitTheme: Theme | null = null;
 
-function ensureMermaidInit(theme: "dark" | "light") {
+function ensureMermaidInit(theme: Theme) {
   if (lastInitTheme === theme) return;
   lastInitTheme = theme;
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
-    theme: theme === "dark" ? "dark" : "default",
+    theme: theme === "light" ? "default" : "dark",
     fontFamily:
       'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     flowchart: {
@@ -31,7 +32,25 @@ function ensureMermaidInit(theme: "dark" | "light") {
       mirrorActors: false,
     },
     themeVariables:
-      theme === "dark"
+      theme === "oled"
+        ? {
+            background: "#000000",
+            primaryColor: "#181326",
+            primaryTextColor: "#f4f4f6",
+            primaryBorderColor: "#a855f7",
+            lineColor: "#71717a",
+            secondaryColor: "#0e1720",
+            tertiaryColor: "#0b0b0d",
+            noteBkgColor: "#1e180c",
+            noteTextColor: "#fde68a",
+            noteBorderColor: "#ffa116",
+            actorBkg: "#0b0b0d",
+            actorBorder: "#a855f7",
+            actorTextColor: "#f4f4f6",
+            signalColor: "#a1a1aa",
+            signalTextColor: "#f4f4f6",
+          }
+        : theme === "dark"
         ? {
             background: "#1f1f1f",
             primaryColor: "#2d2640",

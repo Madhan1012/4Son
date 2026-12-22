@@ -4,6 +4,7 @@ import {
   BarChart3,
   CheckCircle2,
   Code2,
+  Contrast,
   Database,
   GitBranch,
   Moon,
@@ -39,7 +40,7 @@ interface UnifiedSearchItem {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate();
-  const { activeProfile, theme, toggleTheme } = useApp();
+  const { activeProfile, theme, setTheme } = useApp();
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<UnifiedSearchItem[]>([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -229,14 +230,38 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: BarChart3,
         run: () => navigate("/profile"),
       },
-      {
-        id: "action-theme",
-        label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Theme`,
-        icon: theme === "dark" ? Sun : Moon,
-        run: () => toggleTheme(),
-      },
+      ...(theme !== "light"
+        ? [
+            {
+              id: "action-theme-light",
+              label: "Switch to Light Theme",
+              icon: Sun,
+              run: () => setTheme("light"),
+            },
+          ]
+        : []),
+      ...(theme !== "dark"
+        ? [
+            {
+              id: "action-theme-dark",
+              label: "Switch to Dark Theme",
+              icon: Moon,
+              run: () => setTheme("dark"),
+            },
+          ]
+        : []),
+      ...(theme !== "oled"
+        ? [
+            {
+              id: "action-theme-oled",
+              label: "Switch to OLED Theme (True Black)",
+              icon: Contrast,
+              run: () => setTheme("oled"),
+            },
+          ]
+        : []),
     ],
-    [activeProfile, navigate, theme, toggleTheme]
+    [activeProfile, navigate, theme, setTheme]
   );
 
   const visibleActions = useMemo(() => {

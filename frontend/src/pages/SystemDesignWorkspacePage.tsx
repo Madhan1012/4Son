@@ -798,7 +798,7 @@ export function SystemDesignWorkspacePage() {
             <Editor
               height="100%"
               language={LANGUAGE_META[language].monacoId}
-              theme={theme === "dark" ? "4son-dark" : "4son-light"}
+              theme={theme === "oled" ? "4son-oled" : theme === "dark" ? "4son-dark" : "4son-light"}
               value={currentCode}
               onChange={handleCodeChange}
               onMount={handleEditorMount}

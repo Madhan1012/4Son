@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   Code2,
+  Contrast,
   Cpu,
   Database,
   Flame,
@@ -17,7 +18,7 @@ import {
   Terminal,
   UserPlus,
 } from "lucide-react";
-import { useApp } from "../context/AppContext";
+import { useApp, type Theme } from "../context/AppContext";
 import { LANGUAGE_META } from "../lib/api";
 import type { Language } from "../types/api";
 import { NewProfileModal } from "./NewProfileModal";
@@ -42,7 +43,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
     shellToolchains,
     theme,
     solvedToday,
-    toggleTheme,
+    setTheme,
     switchProfile,
     refreshToolchains,
   } = useApp();
@@ -367,16 +368,43 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
               )}
             </div>
 
-            {/* Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+            {/* Theme Switcher: Light / Dark / OLED */}
+            <div
+              role="radiogroup"
+              aria-label="Color theme"
+              className="flex h-8 items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
+              {(
+                [
+                  { id: "light", label: "Light theme", short: "Light", Icon: Sun },
+                  { id: "dark", label: "Dark theme", short: "Dark", Icon: Moon },
+                  { id: "oled", label: "OLED true black theme", short: "OLED", Icon: Contrast },
+                ] as { id: Theme; label: string; short: string; Icon: typeof Sun }[]
+              ).map(({ id, label, short, Icon }) => {
+                const active = theme === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => setTheme(id)}
+                    className={`flex h-full cursor-pointer items-center justify-center rounded-md px-1.5 transition-colors ${
+                      active
+                        ? id === "oled"
+                          ? "bg-black text-[#ffa116] ring-1 ring-[#3f3f46]"
+                          : "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] shadow-sm"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="sr-only">{short}</span>
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Local Profile Switcher */}
             <div className="relative" ref={profRef}>

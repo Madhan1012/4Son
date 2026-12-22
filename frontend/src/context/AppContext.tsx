@@ -8,7 +8,7 @@ import type {
   ToolchainInfo,
 } from "../types/api";
 
-type Theme = "dark" | "light";
+export type Theme = "light" | "dark" | "oled";
 
 interface AppContextValue {
   profiles: Profile[];
@@ -19,6 +19,7 @@ interface AppContextValue {
   shellToolchains: ShellToolchainsInfo | null;
   theme: Theme;
   solvedToday: boolean;
+  setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   switchProfile: (profileId: number) => void;
   createProfile: (payload: {
@@ -51,21 +52,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [shellToolchains, setShellToolchains] = useState<ShellToolchainsInfo | null>(null);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return saved === "light" ? "light" : "dark";
+    if (saved === "light" || saved === "dark" || saved === "oled") return saved;
+    return "dark";
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
+    if (theme === "light") {
+      root.classList.remove("dark", "oled");
+    } else if (theme === "oled") {
+      root.classList.add("dark", "oled");
     } else {
-      root.classList.remove("dark");
+      root.classList.add("dark");
+      root.classList.remove("oled");
     }
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    setTheme((prev) => (prev === "light" ? "dark" : prev === "dark" ? "oled" : "light"));
   }, []);
 
   const refreshProfiles = useCallback(async () => {
@@ -149,6 +154,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         shellToolchains,
         theme,
         solvedToday,
+        setTheme,
         toggleTheme,
         switchProfile,
         createProfile,

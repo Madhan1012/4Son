@@ -176,11 +176,13 @@ function edgeEndpoints(a: DiagramNode, b: DiagramNode) {
   return { x1: ba.cx, y1: startY, x2: bb.cx, y2: endY, horizontal: false };
 }
 
+import type { Theme } from "../context/AppContext";
+
 interface NodeArrowCanvasProps {
   value: NodeDiagramState;
   onChange: (next: NodeDiagramState) => void;
   starterDiagram?: NodeDiagramState;
-  theme: "dark" | "light";
+  theme: Theme;
   onHide?: () => void;
 }
 
@@ -449,11 +451,13 @@ export function NodeArrowCanvas({
     [value.nodes]
   );
 
-  const canvasCardBg = theme === "dark" ? "#26262a" : "#ffffff";
-  const canvasBg = theme === "dark" ? "#1b1b1e" : "#f8fafc";
-  const textMain = theme === "dark" ? "#eff1f6" : "#18181b";
-  const textSub = theme === "dark" ? "#a1a1aa" : "#64748b";
-  const edgeStroke = theme === "dark" ? "#94a3b8" : "#64748b";
+  const isDark = theme !== "light";
+  const isOled = theme === "oled";
+  const canvasCardBg = isOled ? "#0b0b0d" : isDark ? "#26262a" : "#ffffff";
+  const canvasBg = isOled ? "#000000" : isDark ? "#1b1b1e" : "#f8fafc";
+  const textMain = isOled ? "#f4f4f6" : isDark ? "#eff1f6" : "#18181b";
+  const textSub = isDark ? "#a1a1aa" : "#64748b";
+  const edgeStroke = isDark ? "#94a3b8" : "#64748b";
 
   const body = (
     <div
@@ -820,7 +824,7 @@ export function NodeArrowCanvas({
                 cx="2"
                 cy="2"
                 r="1"
-                fill={theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"}
+                fill={isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"}
               />
             </pattern>
             <marker

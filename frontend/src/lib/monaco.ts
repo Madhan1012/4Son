@@ -49,6 +49,29 @@ export function initOfflineMonaco(): void {
     },
   });
 
+  monaco.editor.defineTheme("4son-oled", {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "comment", foreground: "6a737d", fontStyle: "italic" },
+      { token: "keyword", foreground: "ff9e64" },
+      { token: "string", foreground: "9ece6a" },
+      { token: "number", foreground: "bb9af7" },
+      { token: "type", foreground: "2ac3de" },
+    ],
+    colors: {
+      "editor.background": "#000000",
+      "editor.foreground": "#f4f4f6",
+      "editor.lineHighlightBackground": "#111114",
+      "editorLineNumber.foreground": "#52525b",
+      "editorLineNumber.activeForeground": "#ffa116",
+      "editorCursor.foreground": "#ffa116",
+      "editor.selectionBackground": "#ffa11633",
+      "editorIndentGuide.background1": "#1c1c21",
+      "editorIndentGuide.activeBackground1": "#3f3f46",
+    },
+  });
+
   monaco.editor.defineTheme("4son-light", {
     base: "vs",
     inherit: true,

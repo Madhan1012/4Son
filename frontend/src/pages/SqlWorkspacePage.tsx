@@ -486,7 +486,7 @@ export function SqlWorkspacePage() {
         <Editor
           height="100%"
           language="sql"
-          theme={theme === "dark" ? "4son-dark" : "4son-light"}
+          theme={theme === "oled" ? "4son-oled" : theme === "dark" ? "4son-dark" : "4son-light"}
           value={querySql}
           onChange={handleCodeChange}
           onMount={handleEditorMount}

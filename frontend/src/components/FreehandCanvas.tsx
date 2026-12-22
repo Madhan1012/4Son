@@ -70,24 +70,28 @@ const WIDTHS = [
   { label: "L", value: 7 },
 ];
 
+import type { Theme } from "../context/AppContext";
+
 interface FreehandCanvasProps {
   value: WhiteboardState;
   onChange: (next: WhiteboardState) => void;
-  theme: "dark" | "light";
+  theme: Theme;
   onHide?: () => void;
 }
 
 function drawItem(
   ctx: CanvasRenderingContext2D,
   item: WhiteboardItem,
-  theme: "dark" | "light"
+  theme: Theme
 ) {
   if (item.points.length === 0) return;
+
+  const isDark = theme !== "light";
 
   // Map dynamic "ink" sentinel or preserve explicit hex color
   const resolvedColor =
     item.color === "ink"
-      ? theme === "dark"
+      ? isDark
         ? "#eff1f6"
         : "#1a1a1a"
       : item.color;
@@ -99,7 +103,7 @@ function drawItem(
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   if (item.tool === "highlighter") {
-    ctx.globalAlpha = theme === "dark" ? 0.3 : 0.28;
+    ctx.globalAlpha = isDark ? 0.3 : 0.28;
   }
 
   const p0 = item.points[0];
@@ -238,7 +242,7 @@ export function FreehandCanvas({
   const resolvedSwatchColor = (() => {
     if (colorId === "ink") return "ink";
     const found = SWATCHES.find((s) => s.id === colorId);
-    return found ? (theme === "dark" ? found.dark : found.light) : "ink";
+    return found ? (theme !== "light" ? found.dark : found.light) : "ink";
   })();
 
   const pushHistory = useCallback((snapshot: WhiteboardItem[]) => {
@@ -275,12 +279,12 @@ export function FreehandCanvas({
     ctx.clearRect(0, 0, canvasSize.width, canvasSize.height);
 
     // Background fill
-    ctx.fillStyle = theme === "dark" ? "#1b1b1e" : "#fbfcfd";
+    ctx.fillStyle = theme === "oled" ? "#000000" : theme === "dark" ? "#1b1b1e" : "#fbfcfd";
     ctx.fillRect(0, 0, canvasSize.width, canvasSize.height);
 
     // Optional dotted grid
     if (showGrid) {
-      ctx.fillStyle = theme === "dark" ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.09)";
+      ctx.fillStyle = theme !== "light" ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.09)";
       const gap = 20;
       for (let x = gap; x < canvasSize.width; x += gap) {
         for (let y = gap; y < canvasSize.height; y += gap) {
@@ -475,7 +479,7 @@ export function FreehandCanvas({
           {/* Color Swatches */}
           <div className="flex items-center gap-1">
             {SWATCHES.map((s) => {
-              const hex = theme === "dark" ? s.dark : s.light;
+              const hex = theme !== "light" ? s.dark : s.light;
               const selected = colorId === s.id;
               return (
                 <button

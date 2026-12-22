@@ -57,6 +57,24 @@
   color-scheme: dark;
 }
 
+.oled {
+  --bg-canvas: #000000;
+  --bg-surface: #0b0b0d;
+  --bg-surface-elevated: #141418;
+  --bg-surface-hover: #1c1c21;
+  --bg-subtle: #050507;
+  --bg-code: #000000;
+  --border-default: #1f1f24;
+  --border-strong: #2e2e35;
+  --text-primary: #f4f4f6;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --heat-0: #111114;
+
+  color-scheme: dark;
+}
+
 html {
   scroll-padding-top: 56px;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,

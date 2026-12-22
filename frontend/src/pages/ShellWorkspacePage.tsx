@@ -550,7 +550,7 @@ export function ShellWorkspacePage({ track }: { track: ShellTrack }) {
         <Editor
           height="100%"
           language="shell"
-          theme={theme === "dark" ? "4son-dark" : "4son-light"}
+          theme={theme === "oled" ? "4son-oled" : theme === "dark" ? "4son-dark" : "4son-light"}
           value={code}
           onChange={handleCodeChange}
           onMount={handleEditorMount}
