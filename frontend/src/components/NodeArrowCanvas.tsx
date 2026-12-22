@@ -454,9 +454,9 @@ export function NodeArrowCanvas({
   const isDark = theme !== "light";
   const isOled = theme === "oled";
   const canvasCardBg = isOled ? "#0b0b0d" : isDark ? "#26262a" : "#ffffff";
-  const canvasBg = isOled ? "#000000" : isDark ? "#1b1b1e" : "#f8fafc";
-  const textMain = isOled ? "#f4f4f6" : isDark ? "#eff1f6" : "#18181b";
-  const textSub = isDark ? "#a1a1aa" : "#64748b";
+  const canvasBg = isOled ? "#000000" : isDark ? "#1b1b1e" : "#f1f5f9";
+  const textMain = isOled ? "#f4f4f6" : isDark ? "#eff1f6" : "#0f172a";
+  const textSub = isDark ? "#a1a1aa" : "#475569";
   const edgeStroke = isDark ? "#94a3b8" : "#64748b";
 
   const body = (

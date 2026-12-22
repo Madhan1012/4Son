@@ -69,16 +69,16 @@ function ensureMermaidInit(theme: Theme) {
             signalTextColor: "#eff1f6",
           }
         : {
-            background: "#ffffff",
-            primaryColor: "#f3e8ff",
-            primaryTextColor: "#1a1a1a",
-            primaryBorderColor: "#9333ea",
-            lineColor: "#64748b",
+            background: "#f1f5f9",
+            primaryColor: "#ede9fe",
+            primaryTextColor: "#0f172a",
+            primaryBorderColor: "#7c3aed",
+            lineColor: "#475569",
             secondaryColor: "#e0f2fe",
             tertiaryColor: "#f8fafc",
             noteBkgColor: "#fef3c7",
-            noteTextColor: "#78350f",
-            noteBorderColor: "#f59e0b",
+            noteTextColor: "#b45309",
+            noteBorderColor: "#d97706",
           },
   });
 }

@@ -2,29 +2,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #f7f8fa;
+  --bg-canvas: #e9edf4;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #f3f4f6;
-  --bg-surface-hover: #ebedf0;
-  --bg-subtle: #f1f3f5;
-  --bg-code: #f4f5f7;
-  --border-default: #e5e7eb;
-  --border-strong: #d1d5db;
-  --text-primary: #1a1a1a;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
-  --accent: #ffa116;
-  --accent-text: #c27200;
-  --easy: #009482;
-  --medium: #c98600;
-  --hard: #e11d48;
-  --accept: #16a34a;
+  --bg-surface-elevated: #f8fafc;
+  --bg-surface-hover: #dae2ed;
+  --bg-subtle: #e2e8f0;
+  --bg-code: #f1f5f9;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent: #2563eb;
+  --accent-text: #1d4ed8;
+  --easy: #0f766e;
+  --easy-bg: #ccfbf1;
+  --medium: #b45309;
+  --medium-bg: #fef3c7;
+  --hard: #be123c;
+  --hard-bg: #ffe4e6;
+  --accept: #15803d;
+  --accept-bg: #dcfce7;
 
-  --heat-0: #ebedf0;
-  --heat-1: #9be9a8;
-  --heat-2: #40c463;
-  --heat-3: #30a14e;
-  --heat-4: #216e39;
+  --heat-0: #e2e8f0;
+  --heat-1: #99f6e4;
+  --heat-2: #2dd4bf;
+  --heat-3: #0d9488;
+  --heat-4: #115e59;
 
   color-scheme: light;
 }
@@ -44,9 +48,13 @@
   --accent: #ffa116;
   --accent-text: #ffa116;
   --easy: #00b8a3;
+  --easy-bg: rgba(0, 184, 163, 0.12);
   --medium: #ffc01e;
+  --medium-bg: rgba(255, 192, 30, 0.12);
   --hard: #ff375f;
+  --hard-bg: rgba(255, 55, 95, 0.12);
   --accept: #2cbb5d;
+  --accept-bg: rgba(44, 187, 93, 0.15);
 
   --heat-0: #2d2d2d;
   --heat-1: #0e4429;
@@ -106,13 +114,23 @@ pre,
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--border-strong);
+  background-color: rgba(71, 85, 105, 0.35);
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(71, 85, 105, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb,
+html.dark::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover,
+html.dark::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-muted);
 }
 

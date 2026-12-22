@@ -386,14 +386,14 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       <span
                         className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                           p.section === "SQL"
-                            ? "bg-[#38bdf8]/15 text-[#38bdf8]"
+                            ? "bg-[#e0f2fe] text-[#0369a1] dark:bg-[#38bdf8]/15 dark:text-[#38bdf8]"
                             : p.section === "BASH"
-                            ? "bg-[#22c55e]/15 text-[#22c55e]"
+                            ? "bg-[#d1fae5] text-[#047857] dark:bg-[#22c55e]/15 dark:text-[#22c55e]"
                             : p.section === "GIT"
-                            ? "bg-[#f97316]/15 text-[#f97316]"
+                            ? "bg-[#fef3c7] text-[#b45309] dark:bg-[#f97316]/15 dark:text-[#f97316]"
                             : p.section === "SD"
-                            ? "bg-[#a855f7]/15 text-[#c084fc]"
-                            : "bg-[#ffa116]/15 text-[#ffa116]"
+                            ? "bg-[#ede9fe] text-[#6d28d9] dark:bg-[#a855f7]/15 dark:text-[#c084fc]"
+                            : "bg-[#dbeafe] text-[#1e40af] dark:bg-[#ffa116]/15 dark:text-[#ffa116]"
                         }`}
                       >
                         {p.section}

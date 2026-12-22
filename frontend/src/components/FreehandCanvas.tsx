@@ -54,7 +54,7 @@ export function parseWhiteboardState(raw: string | null | undefined): Whiteboard
 }
 
 const SWATCHES = [
-  { id: "ink", dark: "#eff1f6", light: "#1a1a1a", label: "Ink" },
+  { id: "ink", dark: "#eff1f6", light: "#0f172a", label: "Ink" },
   { id: "violet", dark: "#c084fc", light: "#9333ea", label: "Violet" },
   { id: "sky", dark: "#38bdf8", light: "#0284c7", label: "Sky" },
   { id: "amber", dark: "#ffa116", light: "#d97706", label: "Amber" },
@@ -93,7 +93,7 @@ function drawItem(
     item.color === "ink"
       ? isDark
         ? "#eff1f6"
-        : "#1a1a1a"
+        : "#0f172a"
       : item.color;
 
   ctx.save();
@@ -279,7 +279,7 @@ export function FreehandCanvas({
     ctx.clearRect(0, 0, canvasSize.width, canvasSize.height);
 
     // Background fill
-    ctx.fillStyle = theme === "oled" ? "#000000" : theme === "dark" ? "#1b1b1e" : "#fbfcfd";
+    ctx.fillStyle = theme === "oled" ? "#000000" : theme === "dark" ? "#1b1b1e" : "#f8fafc";
     ctx.fillRect(0, 0, canvasSize.width, canvasSize.height);
 
     // Optional dotted grid

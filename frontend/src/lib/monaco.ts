@@ -77,10 +77,15 @@ export function initOfflineMonaco(): void {
     inherit: true,
     rules: [],
     colors: {
-      "editor.background": "#ffffff",
-      "editor.lineHighlightBackground": "#f7f8fa",
-      "editorLineNumber.activeForeground": "#d97706",
-      "editorCursor.foreground": "#d97706",
+      "editor.background": "#f1f5f9",
+      "editor.foreground": "#0f172a",
+      "editor.lineHighlightBackground": "#e2e8f0",
+      "editorLineNumber.foreground": "#64748b",
+      "editorLineNumber.activeForeground": "#1d4ed8",
+      "editorCursor.foreground": "#2563eb",
+      "editor.selectionBackground": "#2563eb2e",
+      "editorIndentGuide.background1": "#cbd5e1",
+      "editorIndentGuide.activeBackground1": "#94a3b8",
     },
   });
 
