@@ -8,14 +8,14 @@
 
 ```mermaid
 flowchart TB
-    subgraph Browser["Frontend SPA (React 19 + TypeScript + Vite :6021)"]
+    subgraph Browser["Frontend SPA (React 19 + TypeScript + Vite :6001)"]
         UI["Track Workspaces (DSA · SQL · Bash · Git · System Design)"]
         Monaco["Offline Monaco Editor (Local Web Workers)"]
         Visuals["Mermaid v11 + Node-Arrow SVG Canvas + Freehand Whiteboard"]
         Cache["SWR In-Memory Cache + Hover Prefetch + Command Palette (Ctrl+K)"]
     end
 
-    subgraph API["Backend Engine (FastAPI + Uvicorn :6020)"]
+    subgraph API["Backend Engine (FastAPI + Uvicorn :6000)"]
         CoreRouter["Core & DSA Router (/api/*)"]
         SqlRouter["SQL Router (/api/sql/*)"]
         ShellRouter["Shell Router (/api/shell/*)"]

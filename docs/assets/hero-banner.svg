@@ -48,7 +48,7 @@
   <g transform="translate(968, 34)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">
     <rect x="0" y="0" width="180" height="26" rx="8" fill="#1f1f1f" stroke="#343434"/>
     <text x="14" y="17" fill="#9ca3af">$ ./start.sh</text>
-    <text x="112" y="17" fill="#ffa116">:6021</text>
+    <text x="112" y="17" fill="#ffa116">:6001</text>
     <circle cx="164" cy="13" r="3.5" fill="#2cbb5d"/>
   </g>
 

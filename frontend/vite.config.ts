@@ -2,8 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-const frontendPort = Number(process.env.VITE_PORT || 6021);
-const apiPort = Number(process.env.VITE_API_PORT || 6020);
+const frontendPort = Number(process.env.VITE_PORT || 6001);
+const apiPort = Number(process.env.VITE_API_PORT || 6000);
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

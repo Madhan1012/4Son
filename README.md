@@ -123,15 +123,15 @@ cd 4Son
 
 On first launch, `./start.sh` automatically creates `backend/.venv`, installs backend & frontend dependencies, initializes `data/4son.db` in SQLite WAL mode, seeds all **460 problems**, and starts both servers:
 
-- **Frontend Studio:** `http://localhost:6021` (proxies `/api` to `:6020`)
-- **FastAPI Backend:** `http://127.0.0.1:6020` (OpenAPI docs at `http://127.0.0.1:6020/docs`)
+- **Frontend Studio:** `http://localhost:6001` (proxies `/api` to `:6000`)
+- **FastAPI Backend:** `http://127.0.0.1:6000` (OpenAPI docs at `http://127.0.0.1:6000/docs`)
 
 ### Environment Overrides
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `FOURSON_BACKEND_PORT` | `6020` | FastAPI listen port (`127.0.0.1`) |
-| `FOURSON_FRONTEND_PORT` | `6021` | Vite dev server port (`localhost`) |
+| `FOURSON_BACKEND_PORT` | `6000` | FastAPI listen port (`127.0.0.1`) |
+| `FOURSON_FRONTEND_PORT` | `6001` | Vite dev server port (`localhost`) |
 | `FOURSON_DB_PATH` | `data/4son.db` | Custom path for the SQLite WAL database file |
 
 ---
@@ -140,7 +140,7 @@ On first launch, `./start.sh` automatically creates `backend/.venv`, installs ba
 
 ```mermaid
 flowchart LR
-    UI["React 19 + Vite SPA (:6021)"] <-->|"/api"| API["FastAPI Engine (:6020)"]
+    UI["React 19 + Vite SPA (:6001)"] <-->|"/api"| API["FastAPI Engine (:6000)"]
     API <--> DB[("SQLite WAL (data/4son.db)")]
     API --> J1["4-Lang Compiler Judge (Python · C · Rust · Java)"]
     API --> J2["In-Memory SQLite Judge (Authorizer + Timeout)"]
@@ -169,7 +169,7 @@ Read the full technical deep dive in **[`docs/ARCHITECTURE.md`](docs/ARCHITECTUR
 
 | Command | Description |
 | :--- | :--- |
-| `make start` | Initialize DB (auto-seeding if empty) and run backend (`:6020`) + frontend (`:6021`) |
+| `make start` | Initialize DB (auto-seeding if empty) and run backend (`:6000`) + frontend (`:6001`) |
 | `make setup` | Create `backend/.venv`, install Python packages, and run `npm install --prefix frontend` |
 | `make backend` / `make frontend` | Run the FastAPI server or Vite frontend independently |
 | `make seed` | Reseed the 200-problem DSA bank (`data/4son_200_problems.json`) |

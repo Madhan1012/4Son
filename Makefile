@@ -2,8 +2,8 @@
 
 VENV_PY := backend/.venv/bin/python
 VENV_PIP := backend/.venv/bin/pip
-BACKEND_PORT ?= 6020
-FRONTEND_PORT ?= 6021
+BACKEND_PORT ?= 6000
+FRONTEND_PORT ?= 6001
 
 start:
 	FOURSON_BACKEND_PORT=$(BACKEND_PORT) FOURSON_FRONTEND_PORT=$(FRONTEND_PORT) ./start.sh

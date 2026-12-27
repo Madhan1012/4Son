@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-BACKEND_PORT="${FOURSON_BACKEND_PORT:-6020}"
-FRONTEND_PORT="${FOURSON_FRONTEND_PORT:-6021}"
+BACKEND_PORT="${FOURSON_BACKEND_PORT:-6000}"
+FRONTEND_PORT="${FOURSON_FRONTEND_PORT:-6001}"
 
 VENV_PY="$ROOT_DIR/backend/.venv/bin/python"
 if [ ! -x "$VENV_PY" ]; then

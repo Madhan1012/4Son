@@ -69,10 +69,10 @@ app.add_middleware(GZipMiddleware, minimum_size=512)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:6021",
-        "http://127.0.0.1:6021",
-        "http://localhost:6020",
-        "http://127.0.0.1:6020",
+        "http://localhost:6001",
+        "http://127.0.0.1:6001",
+        "http://localhost:6000",
+        "http://127.0.0.1:6000",
     ],
     allow_credentials=True,
     allow_methods=["*"],
