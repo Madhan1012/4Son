@@ -3,18 +3,20 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
-from backend.database import SUPPORTED_LANGUAGES, get_db, init_db
+from backend.database import PROJECT_ROOT, SUPPORTED_LANGUAGES, get_db, init_db
 from backend.judge import (
     CaseInput,
     SandboxUnavailableError,
@@ -24,7 +26,7 @@ from backend.judge import (
     execute_code,
     sandbox_status,
 )
-from backend.security import require_sandbox_for_request
+from backend.security import SecurityGuardMiddleware, require_sandbox_for_request
 from backend.models import (
     CaseResultOut,
     DraftSaveRequest,
@@ -69,19 +71,29 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def _local_cors_origins() -> list[str]:
+    ports = {"6000", "6001"}
+    for key in ("FOURSON_BACKEND_PORT", "FOURSON_FRONTEND_PORT"):
+        val = os.environ.get(key, "").strip()
+        if val.isdigit():
+            ports.add(val)
+    origins: list[str] = []
+    for p in sorted(ports):
+        origins.append(f"http://localhost:{p}")
+        origins.append(f"http://127.0.0.1:{p}")
+    return origins
+
+
 app.add_middleware(GZipMiddleware, minimum_size=512)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:6001",
-        "http://127.0.0.1:6001",
-        "http://localhost:6000",
-        "http://127.0.0.1:6000",
-    ],
+    allow_origins=_local_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Outermost middleware: validates Tailscale-User-Login, Host, and Origin before any route
+app.add_middleware(SecurityGuardMiddleware)
 
 
 app.include_router(sql_router)
@@ -1006,3 +1018,56 @@ def admin_import_shell_alias(
     replace: bool = False,
 ) -> dict[str, Any]:
     return admin_import_shell_problems(payload=payload, replace=replace)
+
+
+# ---------------------------------------------------------------------------
+# Built Frontend SPA Serving (Single-Port Mode on 127.0.0.1)
+# ---------------------------------------------------------------------------
+
+
+def _get_frontend_dist_dir() -> Path:
+    env_dist = os.environ.get("FOURSON_FRONTEND_DIST", "").strip()
+    if env_dist:
+        return Path(env_dist).expanduser().resolve()
+    return (PROJECT_ROOT / "frontend" / "dist").resolve()
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_frontend_spa(full_path: str = ""):
+    """Serve built Vite static assets and React Router SPA fallback from the same port."""
+    normalized = full_path.lstrip("/")
+    if normalized == "api" or normalized.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint not found")
+
+    dist_root = _get_frontend_dist_dir()
+    index_file = dist_root / "index.html"
+    if not index_file.is_file():
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": (
+                    "Frontend bundle not built yet. Run `make build` to serve the UI "
+                    "from this port, or use `make start` for Vite dev mode."
+                )
+            },
+        )
+
+    if normalized:
+        try:
+            candidate = (dist_root / normalized).resolve()
+            if candidate.is_relative_to(dist_root) and candidate.is_file():
+                headers = (
+                    {"Cache-Control": "public, max-age=31536000, immutable"}
+                    if normalized.startswith("assets/")
+                    else {"Cache-Control": "no-cache"}
+                )
+                return FileResponse(candidate, headers=headers)
+        except OSError:
+            pass
+
+        # Return real 404 for missing static asset requests rather than HTML
+        if normalized.startswith("assets/"):
+            raise HTTPException(status_code=404, detail="Static asset not found")
+
+    return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
