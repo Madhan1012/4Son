@@ -172,6 +172,8 @@ Read the full technical deep dive in **[`docs/ARCHITECTURE.md`](docs/ARCHITECTUR
 | `make start` | Initialize DB (auto-seeding if empty) and run backend (`:6000`) + frontend (`:6001`) |
 | `make setup` | Create `backend/.venv`, install Python packages, and run `npm install --prefix frontend` |
 | `make backend` / `make frontend` | Run the FastAPI server or Vite frontend independently |
+| `make serve` | Build `frontend/dist` and serve UI + API from one port on `127.0.0.1:6000` |
+| `make serve-tailnet` | Serve UI + API on `127.0.0.1` behind private HTTPS `tailscale serve` (see [docs/TAILSCALE_SETUP.md](docs/TAILSCALE_SETUP.md)) |
 | `make seed` | Reseed the 200-problem DSA bank (`data/4son_200_problems.json`) |
 | `make seed-sql` | Reseed the 100-problem SQL bank (`data/4son_100_sql_problems.json`) |
 | `make seed-shell` | Reseed the 100-problem Bash + 40-problem Git banks |
