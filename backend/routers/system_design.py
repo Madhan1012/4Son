@@ -8,13 +8,14 @@ import sqlite3
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backend.database import SUPPORTED_LANGUAGES, get_db
 from backend.judge import CaseInput, execute_code
 from backend.models import CaseResultOut, CustomTestCase, FailedCaseDetail, Language, RunResponse, SubmitResponse
 from backend.scripts.import_system_design import import_sd_problems_list
+from backend.security import require_sandbox_for_request
 from backend.stats import record_submission_activity
 
 SD_TARGET_CAPACITY = 20
@@ -872,7 +873,8 @@ def list_sd_attempts(
 
 
 @router.post("/execute/run", response_model=RunResponse)
-def run_sd_code(payload: SdRunRequest) -> RunResponse:
+def run_sd_code(payload: SdRunRequest, request: Request) -> RunResponse:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
@@ -921,6 +923,7 @@ def run_sd_code(payload: SdRunRequest) -> RunResponse:
         driver_code=None,
         time_limit_ms=time_limit_ms,
         stop_on_first_failure=False,
+        require_sandbox=require_sandbox,
     )
 
     return RunResponse(
@@ -947,7 +950,8 @@ def run_sd_code(payload: SdRunRequest) -> RunResponse:
 
 
 @router.post("/execute/submit", response_model=SubmitResponse)
-def submit_sd_code(payload: SdSubmitCodeRequest) -> SubmitResponse:
+def submit_sd_code(payload: SdSubmitCodeRequest, request: Request) -> SubmitResponse:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
@@ -989,6 +993,7 @@ def submit_sd_code(payload: SdSubmitCodeRequest) -> SubmitResponse:
         driver_code=None,
         time_limit_ms=time_limit_ms,
         stop_on_first_failure=True,
+        require_sandbox=require_sandbox,
     )
 
     failed_detail: FailedCaseDetail | None = None

@@ -9,18 +9,22 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime
 from typing import Any
 
-from fastapi import Body, FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
 
 from backend.database import SUPPORTED_LANGUAGES, get_db, init_db
 from backend.judge import (
     CaseInput,
+    SandboxUnavailableError,
     detect_shell_toolchains,
     detect_sqlite_engine,
     detect_toolchains,
     execute_code,
+    sandbox_status,
 )
+from backend.security import require_sandbox_for_request
 from backend.models import (
     CaseResultOut,
     DraftSaveRequest,
@@ -85,6 +89,13 @@ app.include_router(sd_router)
 app.include_router(shell_router)
 
 
+@app.exception_handler(SandboxUnavailableError)
+async def _sandbox_unavailable_handler(
+    _request: Request, exc: SandboxUnavailableError
+) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
 def _resolve_profile_id(conn: sqlite3.Connection, profile_id: int | None) -> int:
     if profile_id is not None:
         row = conn.execute(
@@ -129,6 +140,7 @@ def get_toolchains(refresh: bool = False) -> dict[str, Any]:
         "supported_languages": list(SUPPORTED_LANGUAGES),
         "sqlite": detect_sqlite_engine(),
         "shell": detect_shell_toolchains(refresh=refresh),
+        "sandbox": sandbox_status(refresh=refresh),
     }
 
 
@@ -602,11 +614,12 @@ def get_problem_detail(
 
 
 @app.post("/api/execute/run", response_model=RunResponse)
-def run_code(payload: RunRequest) -> RunResponse:
+def run_code(payload: RunRequest, request: Request) -> RunResponse:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
-            "SELECT id, time_limit_ms FROM problems WHERE id = ?",
+            "SELECT id, time_limit_ms, memory_limit_mb FROM problems WHERE id = ?",
             (payload.problem_id,),
         ).fetchone()
         if not prob:
@@ -618,6 +631,7 @@ def run_code(payload: RunRequest) -> RunResponse:
         ).fetchone()
         driver_code = str(tpl["driver_code"]) if (tpl and tpl["driver_code"]) else None
         time_limit_ms = int(prob["time_limit_ms"])
+        memory_limit_mb = int(prob["memory_limit_mb"] or 256)
 
         if payload.custom_cases is not None and len(payload.custom_cases) > 0:
             cases = [
@@ -657,6 +671,8 @@ def run_code(payload: RunRequest) -> RunResponse:
         driver_code=driver_code,
         time_limit_ms=time_limit_ms,
         stop_on_first_failure=False,
+        memory_limit_mb=memory_limit_mb,
+        require_sandbox=require_sandbox,
     )
 
     return RunResponse(
@@ -683,11 +699,12 @@ def run_code(payload: RunRequest) -> RunResponse:
 
 
 @app.post("/api/execute/submit", response_model=SubmitResponse)
-def submit_code(payload: SubmitRequest) -> SubmitResponse:
+def submit_code(payload: SubmitRequest, request: Request) -> SubmitResponse:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
-            "SELECT id, time_limit_ms FROM problems WHERE id = ?",
+            "SELECT id, time_limit_ms, memory_limit_mb FROM problems WHERE id = ?",
             (payload.problem_id,),
         ).fetchone()
         if not prob:
@@ -699,6 +716,7 @@ def submit_code(payload: SubmitRequest) -> SubmitResponse:
         ).fetchone()
         driver_code = str(tpl["driver_code"]) if (tpl and tpl["driver_code"]) else None
         time_limit_ms = int(prob["time_limit_ms"])
+        memory_limit_mb = int(prob["memory_limit_mb"] or 256)
 
         tc_rows = conn.execute(
             """
@@ -731,6 +749,8 @@ def submit_code(payload: SubmitRequest) -> SubmitResponse:
         driver_code=driver_code,
         time_limit_ms=time_limit_ms,
         stop_on_first_failure=True,
+        memory_limit_mb=memory_limit_mb,
+        require_sandbox=require_sandbox,
     )
 
     failed_detail: FailedCaseDetail | None = None

@@ -8,7 +8,7 @@ import sqlite3
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backend.database import get_db
@@ -18,6 +18,7 @@ from backend.judge.sql_runner import (
     preview_case_tables,
 )
 from backend.scripts.import_sql_problems import import_sql_problems_list
+from backend.security import require_sandbox_for_request
 from backend.stats import record_submission_activity
 
 SQL_TARGET_CAPACITY = 100
@@ -458,7 +459,8 @@ def get_sql_problem_detail(
 
 
 @router.post("/execute/run")
-def run_sql_query(payload: SqlRunRequest) -> dict[str, Any]:
+def run_sql_query(payload: SqlRunRequest, request: Request) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
@@ -521,6 +523,7 @@ def run_sql_query(payload: SqlRunRequest) -> dict[str, Any]:
         verify_sql=verify_sql,
         time_limit_ms=time_limit_ms,
         stop_on_first_failure=False,
+        require_sandbox=require_sandbox,
     )
 
     return {
@@ -534,7 +537,8 @@ def run_sql_query(payload: SqlRunRequest) -> dict[str, Any]:
 
 
 @router.post("/execute/submit")
-def submit_sql_query(payload: SqlSubmitRequest) -> dict[str, Any]:
+def submit_sql_query(payload: SqlSubmitRequest, request: Request) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
@@ -586,6 +590,7 @@ def submit_sql_query(payload: SqlSubmitRequest) -> dict[str, Any]:
         verify_sql=verify_sql,
         time_limit_ms=time_limit_ms,
         stop_on_first_failure=True,
+        require_sandbox=require_sandbox,
     )
 
     failed_payload: dict[str, Any] | None = None

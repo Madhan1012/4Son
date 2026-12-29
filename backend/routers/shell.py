@@ -8,7 +8,7 @@ import sqlite3
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from backend.database import get_db
@@ -19,6 +19,7 @@ from backend.judge.workspace_runner import (
     preview_shell_case,
 )
 from backend.scripts.import_shell_problems import import_shell_problems_list
+from backend.security import require_sandbox_for_request
 from backend.stats import record_submission_activity
 
 SHELL_TARGETS: dict[str, dict[str, int]] = {
@@ -350,8 +351,10 @@ def get_random_shell_problem(
 @router.get("/problems/{slug}")
 def get_shell_problem_detail(
     slug: str,
+    request: Request,
     profile_id: int | None = None,
 ) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         pid = _resolve_profile_id(conn, profile_id)
         row = conn.execute(
@@ -392,7 +395,9 @@ def get_shell_problem_detail(
 
         sample_cases: list[dict[str, Any]] = []
         for idx, r in enumerate(sample_rows):
-            snap = preview_shell_case(str(r["setup_sh"]), track)
+            snap = preview_shell_case(
+                str(r["setup_sh"]), track, require_sandbox=require_sandbox
+            )
             sample_cases.append(
                 {
                     "id": int(r["id"]),
@@ -483,7 +488,8 @@ def get_shell_problem_detail(
 
 
 @router.post("/execute/run")
-def run_shell_code(payload: ShellRunRequest) -> dict[str, Any]:
+def run_shell_code(payload: ShellRunRequest, request: Request) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
@@ -566,6 +572,7 @@ def run_shell_code(payload: ShellRunRequest) -> dict[str, Any]:
         constraints=json.loads(prob["constraints_json"] or "{}"),
         stop_on_first_failure=False,
         capture_all_snapshots=True,
+        require_sandbox=require_sandbox,
     )
 
     return {
@@ -579,7 +586,8 @@ def run_shell_code(payload: ShellRunRequest) -> dict[str, Any]:
 
 
 @router.post("/execute/submit")
-def submit_shell_code(payload: ShellSubmitRequest) -> dict[str, Any]:
+def submit_shell_code(payload: ShellSubmitRequest, request: Request) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         prob = conn.execute(
@@ -634,6 +642,7 @@ def submit_shell_code(payload: ShellSubmitRequest) -> dict[str, Any]:
         constraints=json.loads(prob["constraints_json"] or "{}"),
         stop_on_first_failure=True,
         capture_all_snapshots=False,
+        require_sandbox=require_sandbox,
     )
 
     failed_payload: dict[str, Any] | None = None
@@ -642,7 +651,11 @@ def submit_shell_code(payload: ShellSubmitRequest) -> dict[str, Any]:
         fc = summary.first_failed_case
         # Ensure failing hidden case also includes before-state snapshot for clear Git/workspace diff
         if fc.files_before is None and 0 <= fc.case_index < len(cases):
-            snap = preview_shell_case(cases[fc.case_index].setup_sh, track)
+            snap = preview_shell_case(
+                cases[fc.case_index].setup_sh,
+                track,
+                require_sandbox=require_sandbox,
+            )
             fc.files_before = snap["files"]
             fc.git_before = snap["git"]
         failed_payload = _serialize_case_outcome(fc)
@@ -839,20 +852,37 @@ def list_shell_submissions(
 
 
 @router.post("/sandbox/reset")
-def reset_shell_sandbox(payload: SandboxResetRequest) -> dict[str, Any]:
+def reset_shell_sandbox(
+    payload: SandboxResetRequest, request: Request
+) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         track, setup_sh = _get_sample_case_1(conn, payload.problem_id)
-    return SANDBOX_MANAGER.reset(payload.profile_id, payload.problem_id, setup_sh, track)
+    return SANDBOX_MANAGER.reset(
+        payload.profile_id,
+        payload.problem_id,
+        setup_sh,
+        track,
+        require_sandbox=require_sandbox,
+    )
 
 
 @router.post("/sandbox/exec")
-def exec_shell_sandbox(payload: SandboxExecRequest) -> dict[str, Any]:
+def exec_shell_sandbox(
+    payload: SandboxExecRequest, request: Request
+) -> dict[str, Any]:
+    require_sandbox = require_sandbox_for_request(request)
     with get_db() as conn:
         _resolve_profile_id(conn, payload.profile_id)
         track, setup_sh = _get_sample_case_1(conn, payload.problem_id)
     return SANDBOX_MANAGER.exec_command(
-        payload.profile_id, payload.problem_id, payload.command, setup_sh, track
+        payload.profile_id,
+        payload.problem_id,
+        payload.command,
+        setup_sh,
+        track,
+        require_sandbox=require_sandbox,
     )
 
 
