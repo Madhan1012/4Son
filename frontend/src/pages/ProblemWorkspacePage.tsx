@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Editor, { type OnMount } from "@monaco-editor/react";
+import type { editor as MonacoEditor } from "monaco-editor";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
@@ -49,7 +50,9 @@ import {
   type EditableCase,
 } from "../components/ConsolePanel";
 import { SubmissionModal } from "../components/SubmissionModal";
+import { MobileCodeToolbar } from "../components/MobileCodeToolbar";
 import { useToast } from "../components/Toast";
+import { useIsMobile } from "../lib/useMediaQuery";
 
 // Initialize tree-shaken offline Monaco only when this lazy workspace chunk loads
 initOfflineMonaco();
@@ -76,6 +79,8 @@ export function ProblemWorkspacePage() {
   const [leftTab, setLeftTab] = useState<"description" | "submissions" | "notes">(
     "description"
   );
+  const [mobileTab, setMobileTab] = useState<"problem" | "code" | "results">("problem");
+  const isMobile = useIsMobile();
   const [openHints, setOpenHints] = useState<Record<number, boolean>>({});
   const [showTopics, setShowTopics] = useState(true);
   const [editorExpanded, setEditorExpanded] = useState(false);
@@ -105,6 +110,7 @@ export function ProblemWorkspacePage() {
 
   const draftTimerRef = useRef<number | null>(null);
   const notesTimerRef = useRef<number | null>(null);
+  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const runActionRef = useRef<() => void>(() => {});
   const submitActionRef = useRef<() => void>(() => {});
 
@@ -270,6 +276,7 @@ export function ProblemWorkspacePage() {
     if (!activeProfile || !problem || executing) return;
     setExecuting("run");
     setConsoleTab("result");
+    if (isMobile) setMobileTab("results");
     try {
       const res = await api.runCode({
         profile_id: activeProfile.id,
@@ -296,6 +303,7 @@ export function ProblemWorkspacePage() {
     if (!activeProfile || !problem || executing) return;
     setExecuting("submit");
     setConsoleTab("result");
+    if (isMobile) setMobileTab("results");
     try {
       const res = await api.submitCode({
         profile_id: activeProfile.id,
@@ -368,6 +376,7 @@ export function ProblemWorkspacePage() {
   }, []);
 
   const handleEditorMount: OnMount = (editor, monacoInstance) => {
+    editorRef.current = editor;
     editor.addCommand(
       monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.Quote,
       () => runActionRef.current()
@@ -409,12 +418,13 @@ export function ProblemWorkspacePage() {
     setLanguage(sub.language);
     setCodeByLang((prev) => ({ ...prev, [sub.language]: sub.code }));
     scheduleDraftSave(sub.language, sub.code);
+    if (isMobile) setMobileTab("code");
     notify(`Loaded ${LANGUAGE_META[sub.language].label} submission into editor`, "info");
   };
 
   if (loading) {
     return (
-      <div className="flex h-[calc(100vh-48px)] items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+      <div className="flex h-[calc(100dvh-var(--header-h))] items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
         <Loader2 className="h-4 w-4 animate-spin text-[#ffa116]" />
         <span>Loading workspace...</span>
       </div>
@@ -488,34 +498,38 @@ export function ProblemWorkspacePage() {
             )}
           </span>
 
-          <div className="h-4 w-px bg-[var(--border-default)]" />
+          {!isMobile && (
+            <>
+              <div className="h-4 w-px bg-[var(--border-default)]" />
 
-          {/* Font size toggle */}
-          <div className="flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)]">
-            <button
-              type="button"
-              onClick={() => setFontSizeIdx((i) => Math.max(0, i - 1))}
-              disabled={fontSizeIdx === 0}
-              aria-label="Decrease editor font size"
-              className="cursor-pointer px-1.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35"
-            >
-              <Minus className="h-3 w-3" />
-            </button>
-            <span className="px-1 font-mono text-[11px] text-[var(--text-secondary)]">
-              {FONT_SIZES[fontSizeIdx]}px
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setFontSizeIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))
-              }
-              disabled={fontSizeIdx === FONT_SIZES.length - 1}
-              aria-label="Increase editor font size"
-              className="cursor-pointer px-1.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35"
-            >
-              <Plus className="h-3 w-3" />
-            </button>
-          </div>
+              {/* Font size toggle */}
+              <div className="flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)]">
+                <button
+                  type="button"
+                  onClick={() => setFontSizeIdx((i) => Math.max(0, i - 1))}
+                  disabled={fontSizeIdx === 0}
+                  aria-label="Decrease editor font size"
+                  className="cursor-pointer px-1.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                >
+                  <Minus className="h-3 w-3" />
+                </button>
+                <span className="px-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                  {FONT_SIZES[fontSizeIdx]}px
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFontSizeIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))
+                  }
+                  disabled={fontSizeIdx === FONT_SIZES.length - 1}
+                  aria-label="Increase editor font size"
+                  className="cursor-pointer px-1.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                >
+                  <Plus className="h-3 w-3" />
+                </button>
+              </div>
+            </>
+          )}
 
           {/* Clear Editor */}
           <button
@@ -530,19 +544,21 @@ export function ProblemWorkspacePage() {
           </button>
 
           {/* Maximize / Restore Editor */}
-          <button
-            type="button"
-            onClick={() => setEditorExpanded((v) => !v)}
-            title={editorExpanded ? "Exit focus mode" : "Expand editor focus mode"}
-            aria-label={editorExpanded ? "Exit editor focus mode" : "Expand editor"}
-            className="flex cursor-pointer items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-          >
-            {editorExpanded ? (
-              <Minimize2 className="h-3.5 w-3.5" />
-            ) : (
-              <Maximize2 className="h-3.5 w-3.5" />
-            )}
-          </button>
+          {!isMobile && (
+            <button
+              type="button"
+              onClick={() => setEditorExpanded((v) => !v)}
+              title={editorExpanded ? "Exit focus mode" : "Expand editor focus mode"}
+              aria-label={editorExpanded ? "Exit editor focus mode" : "Expand editor"}
+              className="flex cursor-pointer items-center justify-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+            >
+              {editorExpanded ? (
+                <Minimize2 className="h-3.5 w-3.5" />
+              ) : (
+                <Maximize2 className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
         </div>
       </div>
 
@@ -556,7 +572,7 @@ export function ProblemWorkspacePage() {
           onChange={handleCodeChange}
           onMount={handleEditorMount}
           options={{
-            fontSize: FONT_SIZES[fontSizeIdx],
+            fontSize: isMobile ? Math.min(FONT_SIZES[fontSizeIdx], 13) : FONT_SIZES[fontSizeIdx],
             fontFamily:
               '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
             minimap: { enabled: false },
@@ -564,19 +580,442 @@ export function ProblemWorkspacePage() {
             automaticLayout: true,
             tabSize: 4,
             insertSpaces: true,
-            wordWrap: "off",
-            padding: { top: 12, bottom: 12 },
+            wordWrap: isMobile ? "on" : "off",
+            lineNumbersMinChars: isMobile ? 3 : 5,
+            glyphMargin: !isMobile,
+            folding: !isMobile,
+            lineDecorationsWidth: isMobile ? 4 : 10,
+            overviewRulerLanes: isMobile ? 0 : 2,
+            padding: { top: 10, bottom: 10 },
             renderLineHighlight: "line",
             smoothScrolling: true,
             cursorBlinking: "smooth",
           }}
         />
       </div>
+
+      {isMobile && (
+        <MobileCodeToolbar
+          editorRef={editorRef}
+          mode="code"
+          tabSize={4}
+          onRun={() => void handleRun()}
+          onSubmit={() => void handleSubmit()}
+          executing={executing}
+          disabled={!activeToolchainReady}
+          accentColor="#ffa116"
+        />
+      )}
+    </div>
+  );
+
+  const descriptionPanel = (
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
+      {/* Left Tabs */}
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2">
+        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Problem sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={leftTab === "description"}
+            onClick={() => setLeftTab("description")}
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              leftTab === "description"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5 text-[#3b82f6]" />
+            Description
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={leftTab === "submissions"}
+            onClick={() => setLeftTab("submissions")}
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              leftTab === "submissions"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <History className="h-3.5 w-3.5 text-[#ffa116]" />
+            Submissions
+            {submissions.length > 0 && (
+              <span className="rounded-full bg-[var(--bg-surface-elevated)] px-1.5 font-mono text-[10px]">
+                {submissions.length}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={leftTab === "notes"}
+            onClick={() => setLeftTab("notes")}
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              leftTab === "notes"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <NotebookPen className="h-3.5 w-3.5 text-[var(--easy)]" />
+            Notes
+          </button>
+        </div>
+
+        {problem.status === "Solved" && (
+          <span className="hidden shrink-0 items-center gap-1 pr-2 text-xs font-medium text-[var(--accept)] sm:flex">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Solved
+          </span>
+        )}
+      </div>
+
+      {/* Left Panel Content */}
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
+        {leftTab === "description" && (
+          <div className="space-y-5">
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+                <span className="mr-2 font-mono text-base text-[var(--text-muted)]">
+                  {problem.number}.
+                </span>
+                {problem.title}
+              </h1>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <DifficultyBadge difficulty={problem.difficulty} />
+                <SourceBadge source={problem.source} />
+                <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                  {problem.io_mode === "driver" ? "Driver Mode" : "stdin/stdout"}
+                </span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  {problem.time_limit_ms}ms · {problem.memory_limit_mb}MB ·{" "}
+                  {problem.total_test_cases} cases
+                </span>
+              </div>
+
+              {problem.solved_languages.length > 0 && (
+                <div className="mt-2.5 flex items-center gap-1.5">
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    Solved in:
+                  </span>
+                  {problem.solved_languages.map((l) => (
+                    <LangMiniBadge key={l} language={l} />
+                  ))}
+                </div>
+              )}
+
+              {problem.topics.length > 0 && (
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowTopics((v) => !v)}
+                    className="flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  >
+                    <Tag className="h-3 w-3" />
+                    <span>Topics ({problem.topics.length})</span>
+                    <ChevronDown
+                      className={`h-3 w-3 transition-transform ${
+                        showTopics ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {showTopics && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {problem.topics.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Problem Statement Markdown */}
+            <div className="problem-prose border-t border-[var(--border-default)] pt-4">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {problem.description_md}
+              </ReactMarkdown>
+            </div>
+
+            {/* Formatted Examples with Copy & Try in Testcase */}
+            {problem.examples.length > 0 && (
+              <div className="space-y-3">
+                {problem.examples.map((ex, i) => (
+                  <div
+                    key={i}
+                    className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3.5"
+                  >
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[var(--text-primary)]">
+                        Example {i + 1}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopyText(ex.input, `Example ${i + 1} input`)
+                          }
+                          className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                        >
+                          <Copy className="h-3 w-3" />
+                          Copy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAddCustomCase(ex.input, ex.output)}
+                          className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[#ffa116]"
+                        >
+                          <FlaskConical className="h-3 w-3" />
+                          Test
+                        </button>
+                      </div>
+                    </div>
+                    <div className="space-y-2 border-l-2 border-[var(--border-strong)] pl-3 font-mono text-xs">
+                      <div>
+                        <span className="font-sans text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                          Input:
+                        </span>
+                        <pre className="mt-0.5 whitespace-pre-wrap text-[var(--text-primary)]">
+                          {ex.input}
+                        </pre>
+                      </div>
+                      <div>
+                        <span className="font-sans text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                          Output:
+                        </span>
+                        <pre className="mt-0.5 whitespace-pre-wrap text-[var(--accept)]">
+                          {ex.output}
+                        </pre>
+                      </div>
+                      {ex.explanation && (
+                        <div className="font-sans text-xs text-[var(--text-secondary)]">
+                          <span className="font-semibold text-[var(--text-muted)]">
+                            Explanation:{" "}
+                          </span>
+                          {ex.explanation}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Constraints Box */}
+            <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3.5">
+              <div className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
+                Constraints
+              </div>
+              <div className="problem-prose text-xs">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {problem.constraints_md}
+                </ReactMarkdown>
+              </div>
+            </div>
+
+            {/* Collapsible Hints */}
+            {problem.hints.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {problem.hints.map((hint, idx) => {
+                  const open = Boolean(openHints[idx]);
+                  return (
+                    <div
+                      key={idx}
+                      className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenHints((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                        }
+                        className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Lightbulb className="h-3.5 w-3.5 text-[#ffc01e]" />
+                          Hint {idx + 1}
+                        </span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform ${
+                            open ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {open && (
+                        <div className="border-t border-[var(--border-default)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {hint}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {leftTab === "submissions" && (
+          <div>
+            {submissions.length === 0 ? (
+              <div className="py-12 text-center text-xs text-[var(--text-muted)]">
+                No submissions yet for this problem. Hit{" "}
+                <span className="font-semibold text-[var(--accept)]">Submit</span> to
+                judge your solution!
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="px-3 py-2.5">Status</th>
+                      <th className="px-3 py-2.5">Lang</th>
+                      <th className="px-3 py-2.5">Runtime</th>
+                      <th className="px-3 py-2.5">Cases</th>
+                      <th className="px-3 py-2.5 text-right">Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-default)]">
+                    {submissions.map((sub) => (
+                      <tr
+                        key={sub.id}
+                        onClick={() => setSelectedSub(sub)}
+                        className="cursor-pointer transition-colors hover:bg-[var(--bg-surface-hover)]"
+                      >
+                        <td className="px-3 py-2.5">
+                          <VerdictText verdict={sub.status} />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className="rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 font-mono text-[11px]">
+                            {LANGUAGE_META[sub.language].label}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
+                          {sub.runtime_ms !== null ? (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3 w-3 opacity-60" />
+                              {sub.runtime_ms} ms
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
+                          {sub.passed_cases}/{sub.total_cases}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono text-[11px] text-[var(--text-muted)]">
+                          {sub.submitted_at}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {leftTab === "notes" && (
+          <div className="flex h-full flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNotesPreview(false)}
+                  className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ${
+                    !notesPreview
+                      ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  Write
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNotesPreview(true)}
+                  className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ${
+                    notesPreview
+                      ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  Preview
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {notesState === "saving"
+                    ? "Saving..."
+                    : notesState === "dirty"
+                    ? "Unsaved"
+                    : "Saved"}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleToggleBookmark}
+                  className={`flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium ${
+                    isBookmarked
+                      ? "border-[#ffa116]/40 bg-[#ffa116]/15 text-[#ffa116]"
+                      : "border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+                  }`}
+                >
+                  <Bookmark
+                    className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`}
+                  />
+                  {isBookmarked ? "Saved" : "Bookmark"}
+                </button>
+              </div>
+            </div>
+
+            {notesPreview ? (
+              <div className="problem-prose flex-1 overflow-y-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
+                {notesMd.trim() ? (
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {notesMd}
+                  </ReactMarkdown>
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)]">
+                    No notes yet. Switch to Write to jot down complexity notes, edge
+                    cases, or intuition.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <textarea
+                value={notesMd}
+                onChange={(e) => handleNotesChange(e.target.value)}
+                placeholder="Write Markdown notes here — time/space complexity, key invariants, edge cases..."
+                className="min-h-[260px] flex-1 resize-none rounded-lg border border-[var(--border-default)] bg-[var(--bg-code)] p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              />
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const consoleWrap = (
+    <div className="h-full overflow-hidden rounded-xl border border-[var(--border-default)]">
+      <ConsolePanel
+        activeTab={consoleTab}
+        onTabChange={setConsoleTab}
+        cases={cases}
+        onCasesChange={setCases}
+        result={consoleResult}
+        executing={executing}
+        onAddFailedCaseToCustom={handleAddCustomCase}
+      />
     </div>
   );
 
   return (
-    <div className="flex h-[calc(100vh-48px)] flex-col overflow-hidden bg-[var(--bg-canvas)]">
+    <div className="flex h-[calc(100dvh-var(--header-h))] flex-col overflow-hidden bg-[var(--bg-canvas)]">
       {/* Sticky Workspace Action Toolbar */}
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-3">
         <div className="flex min-w-0 items-center gap-1.5">
@@ -706,420 +1145,81 @@ export function ProblemWorkspacePage() {
         </div>
       </div>
 
-      {/* Main Split-Pane Workspace (or Fullscreen Focus Editor) */}
-      <div className="min-h-0 flex-1 p-2">
-        {editorExpanded ? (
+      {/* Mobile Workspace Tabs (replaces split panes on <768px) */}
+      {isMobile && (
+        <div
+          className="grid shrink-0 grid-cols-3 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-1.5"
+          role="tablist"
+          aria-label="Workspace view tabs"
+        >
+          {(
+            [
+              { id: "problem", label: "Problem" },
+              { id: "code", label: "Code" },
+              { id: "results", label: "Results" },
+            ] as const
+          ).map((tab) => {
+            const active = mobileTab === tab.id;
+            const hasResultDot = tab.id === "results" && consoleResult !== null && !executing;
+            const passedAll =
+              consoleResult &&
+              consoleResult.kind !== "error" &&
+              consoleResult.data.status === "Accepted";
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(tab.id)}
+                className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? "bg-[#ffa116]/15 text-[#ffa116]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.id === "results" && executing && (
+                  <Loader2 className="h-3 w-3 animate-spin text-[#ffa116]" />
+                )}
+                {hasResultDot && (
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      passedAll ? "bg-[var(--accept)]" : "bg-[var(--hard)]"
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Main Split-Pane Workspace (Desktop) or Tabbed Panels (Mobile) */}
+      <div className="min-h-0 flex-1 p-1.5 sm:p-2">
+        {isMobile ? (
+          <div className="h-full">
+            {mobileTab === "problem"
+              ? descriptionPanel
+              : mobileTab === "code"
+              ? editorPanel
+              : consoleWrap}
+          </div>
+        ) : editorExpanded ? (
           <PanelGroup direction="vertical" autoSaveId="4son-workspace-focus-v">
             <Panel defaultSize={72} minSize={35}>
               {editorPanel}
             </Panel>
             <PanelResizeHandle className="resize-handle-v" />
             <Panel defaultSize={28} minSize={15}>
-              <div className="h-full overflow-hidden rounded-xl border border-[var(--border-default)]">
-                <ConsolePanel
-                  activeTab={consoleTab}
-                  onTabChange={setConsoleTab}
-                  cases={cases}
-                  onCasesChange={setCases}
-                  result={consoleResult}
-                  executing={executing}
-                  onAddFailedCaseToCustom={handleAddCustomCase}
-                />
-              </div>
+              {consoleWrap}
             </Panel>
           </PanelGroup>
         ) : (
           <PanelGroup direction="horizontal" autoSaveId="4son-workspace-h">
             {/* LEFT PANEL: Description / Submissions / Notes */}
             <Panel defaultSize={46} minSize={26}>
-              <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
-                {/* Left Tabs */}
-                <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2">
-                  <div className="flex items-center gap-1" role="tablist" aria-label="Problem sections">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={leftTab === "description"}
-                      onClick={() => setLeftTab("description")}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                        leftTab === "description"
-                          ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <FileText className="h-3.5 w-3.5 text-[#3b82f6]" />
-                      Description
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={leftTab === "submissions"}
-                      onClick={() => setLeftTab("submissions")}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                        leftTab === "submissions"
-                          ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <History className="h-3.5 w-3.5 text-[#ffa116]" />
-                      Submissions
-                      {submissions.length > 0 && (
-                        <span className="rounded-full bg-[var(--bg-surface-elevated)] px-1.5 font-mono text-[10px]">
-                          {submissions.length}
-                        </span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={leftTab === "notes"}
-                      onClick={() => setLeftTab("notes")}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                        leftTab === "notes"
-                          ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <NotebookPen className="h-3.5 w-3.5 text-[var(--easy)]" />
-                      Notes
-                    </button>
-                  </div>
-
-                  {problem.status === "Solved" && (
-                    <span className="flex items-center gap-1 pr-2 text-xs font-medium text-[var(--accept)]">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Solved
-                    </span>
-                  )}
-                </div>
-
-                {/* Left Panel Content */}
-                <div className="flex-1 overflow-y-auto p-5">
-                  {leftTab === "description" && (
-                    <div className="space-y-5">
-                      <div>
-                        <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-                          <span className="mr-2 font-mono text-base text-[var(--text-muted)]">
-                            {problem.number}.
-                          </span>
-                          {problem.title}
-                        </h1>
-
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <DifficultyBadge difficulty={problem.difficulty} />
-                          <SourceBadge source={problem.source} />
-                          <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                            {problem.io_mode === "driver" ? "Driver Mode" : "stdin/stdout"}
-                          </span>
-                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                            {problem.time_limit_ms}ms · {problem.memory_limit_mb}MB ·{" "}
-                            {problem.total_test_cases} cases
-                          </span>
-                        </div>
-
-                        {problem.solved_languages.length > 0 && (
-                          <div className="mt-2.5 flex items-center gap-1.5">
-                            <span className="text-[11px] text-[var(--text-muted)]">
-                              Solved in:
-                            </span>
-                            {problem.solved_languages.map((l) => (
-                              <LangMiniBadge key={l} language={l} />
-                            ))}
-                          </div>
-                        )}
-
-                        {problem.topics.length > 0 && (
-                          <div className="mt-3">
-                            <button
-                              type="button"
-                              onClick={() => setShowTopics((v) => !v)}
-                              className="flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                            >
-                              <Tag className="h-3 w-3" />
-                              <span>Topics ({problem.topics.length})</span>
-                              <ChevronDown
-                                className={`h-3 w-3 transition-transform ${
-                                  showTopics ? "rotate-180" : ""
-                                }`}
-                              />
-                            </button>
-                            {showTopics && (
-                              <div className="mt-2 flex flex-wrap gap-1.5">
-                                {problem.topics.map((t) => (
-                                  <span
-                                    key={t}
-                                    className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
-                                  >
-                                    {t}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Problem Statement Markdown */}
-                      <div className="problem-prose border-t border-[var(--border-default)] pt-4">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                          {problem.description_md}
-                        </ReactMarkdown>
-                      </div>
-
-                      {/* Formatted Examples with Copy & Try in Testcase */}
-                      {problem.examples.length > 0 && (
-                        <div className="space-y-3">
-                          {problem.examples.map((ex, i) => (
-                            <div
-                              key={i}
-                              className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3.5"
-                            >
-                              <div className="mb-2 flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-[var(--text-primary)]">
-                                  Example {i + 1}
-                                </span>
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void handleCopyText(ex.input, `Example ${i + 1} input`)
-                                    }
-                                    className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-                                  >
-                                    <Copy className="h-3 w-3" />
-                                    Copy
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleAddCustomCase(ex.input, ex.output)}
-                                    className="flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[#ffa116]"
-                                  >
-                                    <FlaskConical className="h-3 w-3" />
-                                    Test
-                                  </button>
-                                </div>
-                              </div>
-                              <div className="space-y-2 border-l-2 border-[var(--border-strong)] pl-3 font-mono text-xs">
-                                <div>
-                                  <span className="font-sans text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                                    Input:
-                                  </span>
-                                  <pre className="mt-0.5 whitespace-pre-wrap text-[var(--text-primary)]">
-                                    {ex.input}
-                                  </pre>
-                                </div>
-                                <div>
-                                  <span className="font-sans text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                                    Output:
-                                  </span>
-                                  <pre className="mt-0.5 whitespace-pre-wrap text-[var(--accept)]">
-                                    {ex.output}
-                                  </pre>
-                                </div>
-                                {ex.explanation && (
-                                  <div className="font-sans text-xs text-[var(--text-secondary)]">
-                                    <span className="font-semibold text-[var(--text-muted)]">
-                                      Explanation:{" "}
-                                    </span>
-                                    {ex.explanation}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Constraints Box */}
-                      <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3.5">
-                        <div className="mb-2 text-xs font-semibold text-[var(--text-primary)]">
-                          Constraints
-                        </div>
-                        <div className="problem-prose text-xs">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                            {problem.constraints_md}
-                          </ReactMarkdown>
-                        </div>
-                      </div>
-
-                      {/* Collapsible Hints */}
-                      {problem.hints.length > 0 && (
-                        <div className="space-y-2 pt-1">
-                          {problem.hints.map((hint, idx) => {
-                            const open = Boolean(openHints[idx]);
-                            return (
-                              <div
-                                key={idx}
-                                className="overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)]"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setOpenHints((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                                  }
-                                  className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
-                                >
-                                  <span className="flex items-center gap-2">
-                                    <Lightbulb className="h-3.5 w-3.5 text-[#ffc01e]" />
-                                    Hint {idx + 1}
-                                  </span>
-                                  <ChevronDown
-                                    className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform ${
-                                      open ? "rotate-180" : ""
-                                    }`}
-                                  />
-                                </button>
-                                {open && (
-                                  <div className="border-t border-[var(--border-default)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                                    {hint}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {leftTab === "submissions" && (
-                    <div>
-                      {submissions.length === 0 ? (
-                        <div className="py-12 text-center text-xs text-[var(--text-muted)]">
-                          No submissions yet for this problem. Hit{" "}
-                          <span className="font-semibold text-[var(--accept)]">Submit</span> to
-                          judge your solution!
-                        </div>
-                      ) : (
-                        <div className="overflow-hidden rounded-lg border border-[var(--border-default)]">
-                          <table className="w-full border-collapse text-left text-xs">
-                            <thead>
-                              <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                                <th className="px-3 py-2.5">Status</th>
-                                <th className="px-3 py-2.5">Lang</th>
-                                <th className="px-3 py-2.5">Runtime</th>
-                                <th className="px-3 py-2.5">Cases</th>
-                                <th className="px-3 py-2.5 text-right">Submitted</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[var(--border-default)]">
-                              {submissions.map((sub) => (
-                                <tr
-                                  key={sub.id}
-                                  onClick={() => setSelectedSub(sub)}
-                                  className="cursor-pointer transition-colors hover:bg-[var(--bg-surface-hover)]"
-                                >
-                                  <td className="px-3 py-2.5">
-                                    <VerdictText verdict={sub.status} />
-                                  </td>
-                                  <td className="px-3 py-2.5">
-                                    <span className="rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 font-mono text-[11px]">
-                                      {LANGUAGE_META[sub.language].label}
-                                    </span>
-                                  </td>
-                                  <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
-                                    {sub.runtime_ms !== null ? (
-                                      <span className="inline-flex items-center gap-1">
-                                        <Clock className="h-3 w-3 opacity-60" />
-                                        {sub.runtime_ms} ms
-                                      </span>
-                                    ) : (
-                                      "—"
-                                    )}
-                                  </td>
-                                  <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
-                                    {sub.passed_cases}/{sub.total_cases}
-                                  </td>
-                                  <td className="px-3 py-2.5 text-right font-mono text-[11px] text-[var(--text-muted)]">
-                                    {sub.submitted_at}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {leftTab === "notes" && (
-                    <div className="flex h-full flex-col gap-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setNotesPreview(false)}
-                            className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ${
-                              !notesPreview
-                                ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
-                                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                            }`}
-                          >
-                            Write
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setNotesPreview(true)}
-                            className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ${
-                              notesPreview
-                                ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
-                                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                            }`}
-                          >
-                            Preview
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          <span className="text-[11px] text-[var(--text-muted)]">
-                            {notesState === "saving"
-                              ? "Saving..."
-                              : notesState === "dirty"
-                              ? "Unsaved changes"
-                              : "Saved locally"}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={handleToggleBookmark}
-                            className={`flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium ${
-                              isBookmarked
-                                ? "border-[#ffa116]/40 bg-[#ffa116]/15 text-[#ffa116]"
-                                : "border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
-                            }`}
-                          >
-                            <Bookmark
-                              className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`}
-                            />
-                            {isBookmarked ? "Bookmarked" : "Bookmark"}
-                          </button>
-                        </div>
-                      </div>
-
-                      {notesPreview ? (
-                        <div className="problem-prose flex-1 overflow-y-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
-                          {notesMd.trim() ? (
-                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                              {notesMd}
-                            </ReactMarkdown>
-                          ) : (
-                            <p className="text-xs text-[var(--text-muted)]">
-                              No notes yet. Switch to Write to jot down complexity notes, edge
-                              cases, or intuition.
-                            </p>
-                          )}
-                        </div>
-                      ) : (
-                        <textarea
-                          value={notesMd}
-                          onChange={(e) => handleNotesChange(e.target.value)}
-                          placeholder="Write Markdown notes here — time/space complexity, key invariants, edge cases..."
-                          className="min-h-[320px] flex-1 resize-none rounded-lg border border-[var(--border-default)] bg-[var(--bg-code)] p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
+              {descriptionPanel}
             </Panel>
 
             <PanelResizeHandle className="resize-handle-h" />
@@ -1134,17 +1234,7 @@ export function ProblemWorkspacePage() {
                 <PanelResizeHandle className="resize-handle-v" />
 
                 <Panel defaultSize={36} minSize={18}>
-                  <div className="h-full overflow-hidden rounded-xl border border-[var(--border-default)]">
-                    <ConsolePanel
-                      activeTab={consoleTab}
-                      onTabChange={setConsoleTab}
-                      cases={cases}
-                      onCasesChange={setCases}
-                      result={consoleResult}
-                      executing={executing}
-                      onAddFailedCaseToCustom={handleAddCustomCase}
-                    />
-                  </div>
+                  {consoleWrap}
                 </Panel>
               </PanelGroup>
             </Panel>

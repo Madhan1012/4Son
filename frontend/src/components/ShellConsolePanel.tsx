@@ -332,14 +332,14 @@ export const ShellConsolePanel = memo(function ShellConsolePanel({
   return (
     <div className="flex h-full flex-col bg-[var(--bg-surface)]">
       {/* Console Tab Header */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-3">
+      <div className="flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 sm:px-3">
         <div className="flex items-center gap-1" role="tablist">
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "testcase"}
             onClick={() => onTabChange("testcase")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${
               activeTab === "testcase"
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -354,14 +354,14 @@ export const ShellConsolePanel = memo(function ShellConsolePanel({
             role="tab"
             aria-selected={activeTab === "result"}
             onClick={() => onTabChange("result")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${
               activeTab === "result"
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accept)]" />
-            Test Result
+            Result
           </button>
 
           <button
@@ -369,7 +369,7 @@ export const ShellConsolePanel = memo(function ShellConsolePanel({
             role="tab"
             aria-selected={activeTab === "sandbox"}
             onClick={() => onTabChange("sandbox")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${
               activeTab === "sandbox"
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -386,13 +386,13 @@ export const ShellConsolePanel = memo(function ShellConsolePanel({
         </div>
 
         {activeTab === "sandbox" && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowSandboxState((s) => !s)}
               className="cursor-pointer rounded border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              {showSandboxState ? "Hide Snapshot" : "Inspect State"}
+              {showSandboxState ? "Hide State" : "State"}
             </button>
             <button
               type="button"
@@ -410,7 +410,8 @@ export const ShellConsolePanel = memo(function ShellConsolePanel({
               className="flex cursor-pointer items-center gap-1 rounded bg-[#22c55e]/20 px-2 py-0.5 text-[11px] font-semibold text-[#22c55e] hover:bg-[#22c55e]/30 disabled:opacity-40"
             >
               <ArrowUpRight className="h-3 w-3" />
-              Send History to Editor
+              <span className="hidden sm:inline">Send History to Editor</span>
+              <span className="sm:hidden">To Editor</span>
             </button>
           </div>
         )}

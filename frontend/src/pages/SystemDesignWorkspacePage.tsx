@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Editor, { type OnMount } from "@monaco-editor/react";
+import type { editor as MonacoEditor } from "monaco-editor";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
@@ -74,7 +75,9 @@ import {
   type NodeDiagramState,
 } from "../components/NodeArrowCanvas";
 import { SubmissionModal } from "../components/SubmissionModal";
+import { MobileCodeToolbar } from "../components/MobileCodeToolbar";
 import { useToast } from "../components/Toast";
+import { useIsMobile } from "../lib/useMediaQuery";
 
 initOfflineMonaco();
 
@@ -107,6 +110,9 @@ export function SystemDesignWorkspacePage() {
   const [leftTab, setLeftTab] = useState<
     "overview" | "codelab" | "reference" | "history" | "notes"
   >("overview");
+  const [mobileTab, setMobileTab] = useState<"brief" | "canvas" | "studio" | "results">("brief");
+  const [mobileCanvasMode, setMobileCanvasMode] = useState<"diagram" | "whiteboard">("diagram");
+  const isMobile = useIsMobile();
   const [refUnlocked, setRefUnlocked] = useState(false);
   const [openHints, setOpenHints] = useState<Record<number, boolean>>({});
   const [showTopics, setShowTopics] = useState(true);
@@ -167,6 +173,7 @@ export function SystemDesignWorkspacePage() {
   const designTimerRef = useRef<number | null>(null);
   const codeTimerRef = useRef<number | null>(null);
   const notesTimerRef = useRef<number | null>(null);
+  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
   const runActionRef = useRef<() => void>(() => {});
   const submitActionRef = useRef<() => void>(() => {});
 
@@ -485,6 +492,7 @@ export function SystemDesignWorkspacePage() {
     setStudioTab("code");
     setExecuting("run");
     setConsoleTab("result");
+    if (isMobile) setMobileTab("results");
     try {
       const res = await api.runSdCode({
         profile_id: activeProfile.id,
@@ -512,6 +520,7 @@ export function SystemDesignWorkspacePage() {
     setStudioTab("code");
     setExecuting("submit");
     setConsoleTab("result");
+    if (isMobile) setMobileTab("results");
     try {
       const res = await api.submitSdCode({
         profile_id: activeProfile.id,
@@ -590,6 +599,7 @@ export function SystemDesignWorkspacePage() {
   }, [studioTab]);
 
   const handleEditorMount: OnMount = (editor, monacoInstance) => {
+    editorRef.current = editor;
     editor.addCommand(
       monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.Quote,
       () => runActionRef.current()
@@ -620,7 +630,7 @@ export function SystemDesignWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="flex h-[calc(100vh-48px)] items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+      <div className="flex h-[calc(100dvh-var(--header-h))] items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
         <Loader2 className="h-4 w-4 animate-spin text-[#a855f7]" />
         <span>Loading System Design workspace...</span>
       </div>
@@ -692,133 +702,176 @@ export function SystemDesignWorkspacePage() {
     </div>
   );
 
-  const codeLabBody = (
-    <PanelGroup direction="vertical" autoSaveId="4son-sd-codelab-v">
-      <Panel defaultSize={62} minSize={28}>
-        <div className="flex h-full flex-col overflow-hidden bg-[var(--bg-surface)]">
-          {/* 4-Language Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5">
-            <div className="flex items-center gap-1.5">
-              {LANGUAGES.map((lang) => {
-                const meta = LANGUAGE_META[lang];
-                const active = language === lang;
-                const solvedLang = problem.solved_languages.includes(lang);
-                const avail = toolchains ? toolchains[lang]?.available : true;
-                return (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setLanguage(lang)}
-                    className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold transition-colors ${
-                      active
-                        ? "border-[#a855f7]/60 bg-[#a855f7]/15 text-[var(--text-primary)]"
-                        : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{
-                        backgroundColor: avail ? meta.color : "#ef4444",
-                      }}
-                    />
-                    <span>{meta.label}</span>
-                    {solvedLang && (
-                      <Check className="h-3 w-3 text-[var(--accept)]" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-[var(--text-muted)]">
-                {codeDraftState === "saving"
-                  ? "Saving..."
-                  : codeDraftState === "dirty"
-                  ? "Unsaved"
-                  : "Saved"}
-              </span>
-              <div className="flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)]">
-                <button
-                  type="button"
-                  onClick={() => setFontSizeIdx((i) => Math.max(0, i - 1))}
-                  disabled={fontSizeIdx === 0}
-                  aria-label="Decrease font size"
-                  className="cursor-pointer px-1 py-0.5 text-[var(--text-secondary)] disabled:opacity-35"
-                >
-                  <Minus className="h-3 w-3" />
-                </button>
-                <span className="px-1 font-mono text-[10px] text-[var(--text-secondary)]">
-                  {FONT_SIZES[fontSizeIdx]}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFontSizeIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))
-                  }
-                  disabled={fontSizeIdx === FONT_SIZES.length - 1}
-                  aria-label="Increase font size"
-                  className="cursor-pointer px-1 py-0.5 text-[var(--text-secondary)] disabled:opacity-35"
-                >
-                  <Plus className="h-3 w-3" />
-                </button>
-              </div>
+  const codeEditorOnly = (
+    <div className="flex h-full flex-col overflow-hidden bg-[var(--bg-surface)]">
+      {/* 4-Language Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center gap-1">
+          {LANGUAGES.map((lang) => {
+            const meta = LANGUAGE_META[lang];
+            const active = language === lang;
+            const solvedLang = problem.solved_languages.includes(lang);
+            const avail = toolchains ? toolchains[lang]?.available : true;
+            return (
               <button
+                key={lang}
                 type="button"
-                onClick={handleResetCode}
-                title="Reset starter template"
-                className="flex cursor-pointer items-center gap-1 rounded border border-[var(--border-default)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                onClick={() => setLanguage(lang)}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold transition-colors ${
+                  active
+                    ? "border-[#a855f7]/60 bg-[#a855f7]/15 text-[var(--text-primary)]"
+                    : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                }`}
               >
-                <Eraser className="h-3 w-3" />
-                <span className="hidden md:inline">Reset</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditorExpanded((v) => !v)}
-                title={editorExpanded ? "Exit focus mode" : "Expand code lab"}
-                className="cursor-pointer rounded border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              >
-                {editorExpanded ? (
-                  <Minimize2 className="h-3 w-3" />
-                ) : (
-                  <Maximize2 className="h-3 w-3" />
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor: avail ? meta.color : "#ef4444",
+                  }}
+                />
+                <span>{isMobile ? meta.short : meta.label}</span>
+                {solvedLang && (
+                  <Check className="h-3 w-3 text-[var(--accept)]" />
                 )}
               </button>
-            </div>
-          </div>
+            );
+          })}
+        </div>
 
-          {activeToolchain && !activeToolchain.available && (
-            <div className="border-b border-[var(--hard)]/30 bg-[var(--hard)]/10 px-3 py-1.5 text-[11px] text-[var(--hard)]">
-              Local toolchain <code>{activeToolchain.command}</code> is not installed on
-              PATH.
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] text-[var(--text-muted)]">
+            {codeDraftState === "saving"
+              ? "Saving..."
+              : codeDraftState === "dirty"
+              ? "Unsaved"
+              : "Saved"}
+          </span>
+          {!isMobile && (
+            <div className="flex items-center rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)]">
+              <button
+                type="button"
+                onClick={() => setFontSizeIdx((i) => Math.max(0, i - 1))}
+                disabled={fontSizeIdx === 0}
+                aria-label="Decrease font size"
+                className="cursor-pointer px-1 py-0.5 text-[var(--text-secondary)] disabled:opacity-35"
+              >
+                <Minus className="h-3 w-3" />
+              </button>
+              <span className="px-1 font-mono text-[10px] text-[var(--text-secondary)]">
+                {FONT_SIZES[fontSizeIdx]}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setFontSizeIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))
+                }
+                disabled={fontSizeIdx === FONT_SIZES.length - 1}
+                aria-label="Increase font size"
+                className="cursor-pointer px-1 py-0.5 text-[var(--text-secondary)] disabled:opacity-35"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
             </div>
           )}
-
-          <div className="min-h-0 flex-1">
-            <Editor
-              height="100%"
-              language={LANGUAGE_META[language].monacoId}
-              theme={theme === "oled" ? "4son-oled" : theme === "dark" ? "4son-dark" : "4son-light"}
-              value={currentCode}
-              onChange={handleCodeChange}
-              onMount={handleEditorMount}
-              options={{
-                fontSize: FONT_SIZES[fontSizeIdx],
-                fontFamily:
-                  '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                minimap: { enabled: false },
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-                tabSize: language === "python" ? 4 : 2,
-                insertSpaces: true,
-                wordWrap: "on",
-                padding: { top: 10, bottom: 10 },
-                renderLineHighlight: "line",
-                smoothScrolling: true,
-              }}
-            />
-          </div>
+          <button
+            type="button"
+            onClick={handleResetCode}
+            title="Reset starter template"
+            className="flex cursor-pointer items-center gap-1 rounded border border-[var(--border-default)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <Eraser className="h-3 w-3" />
+            <span className="hidden md:inline">Reset</span>
+          </button>
+          {!isMobile && (
+            <button
+              type="button"
+              onClick={() => setEditorExpanded((v) => !v)}
+              title={editorExpanded ? "Exit focus mode" : "Expand code lab"}
+              className="cursor-pointer rounded border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              {editorExpanded ? (
+                <Minimize2 className="h-3 w-3" />
+              ) : (
+                <Maximize2 className="h-3 w-3" />
+              )}
+            </button>
+          )}
         </div>
+      </div>
+
+      {activeToolchain && !activeToolchain.available && (
+        <div className="border-b border-[var(--hard)]/30 bg-[var(--hard)]/10 px-3 py-1.5 text-[11px] text-[var(--hard)]">
+          Local toolchain <code>{activeToolchain.command}</code> is not installed on
+          PATH.
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1">
+        <Editor
+          height="100%"
+          language={LANGUAGE_META[language].monacoId}
+          theme={theme === "oled" ? "4son-oled" : theme === "dark" ? "4son-dark" : "4son-light"}
+          value={currentCode}
+          onChange={handleCodeChange}
+          onMount={handleEditorMount}
+          options={{
+            fontSize: isMobile ? Math.min(FONT_SIZES[fontSizeIdx], 13) : FONT_SIZES[fontSizeIdx],
+            fontFamily:
+              '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            automaticLayout: true,
+            tabSize: language === "python" ? 4 : 2,
+            insertSpaces: true,
+            wordWrap: "on",
+            lineNumbersMinChars: isMobile ? 3 : 5,
+            glyphMargin: !isMobile,
+            folding: !isMobile,
+            lineDecorationsWidth: isMobile ? 4 : 10,
+            overviewRulerLanes: isMobile ? 0 : 2,
+            padding: { top: 10, bottom: 10 },
+            renderLineHighlight: "line",
+            smoothScrolling: true,
+          }}
+        />
+      </div>
+
+      {isMobile && (
+        <MobileCodeToolbar
+          editorRef={editorRef}
+          mode="code"
+          tabSize={language === "python" ? 4 : 2}
+          onRun={() => void handleRunCode()}
+          onSubmit={() => void handleSubmitCode()}
+          executing={executing}
+          disabled={Boolean(activeToolchain && !activeToolchain.available)}
+          accentColor="#38bdf8"
+          submitLabel="Submit Code"
+        />
+      )}
+    </div>
+  );
+
+  const sdConsoleWrap = (
+    <div className="h-full overflow-hidden rounded-xl border border-[var(--border-default)]">
+      <ConsolePanel
+        activeTab={consoleTab}
+        onTabChange={setConsoleTab}
+        cases={cases}
+        onCasesChange={setCases}
+        result={consoleResult}
+        executing={executing}
+        onAddFailedCaseToCustom={handleAddFailedCase}
+      />
+    </div>
+  );
+
+  const codeLabBody = isMobile ? (
+    codeEditorOnly
+  ) : (
+    <PanelGroup direction="vertical" autoSaveId="4son-sd-codelab-v">
+      <Panel defaultSize={62} minSize={28}>
+        {codeEditorOnly}
       </Panel>
       <PanelResizeHandle className="resize-handle-v" />
       <Panel defaultSize={38} minSize={20}>
@@ -838,35 +891,39 @@ export function SystemDesignWorkspacePage() {
   const studioSection = (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
       {/* Studio Tab Bar */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2">
-        <div className="flex items-center gap-1" role="tablist">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2">
+        <div className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist">
           <button
             type="button"
             role="tab"
             aria-selected={studioTab === "doc"}
             onClick={() => setStudioTab("doc")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${
               studioTab === "doc"
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             <FileText className="h-3.5 w-3.5 text-[#c084fc]" />
-            <span>Design Doc</span>
+            <span>
+              <span className="hidden sm:inline">Design </span>Doc
+            </span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={studioTab === "code"}
             onClick={() => setStudioTab("code")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${
               studioTab === "code"
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Code2 className="h-3.5 w-3.5 text-[#38bdf8]" />
-            <span>Code Lab (4 Langs)</span>
+            <span>
+              Code<span className="hidden sm:inline"> Lab (4 Langs)</span>
+            </span>
             {problem.solved_languages.length > 0 && (
               <span className="rounded-full bg-[#2cbb5d]/15 px-1.5 font-mono text-[10px] font-semibold text-[var(--accept)]">
                 {problem.solved_languages.length}/4
@@ -878,7 +935,7 @@ export function SystemDesignWorkspacePage() {
             role="tab"
             aria-selected={studioTab === "rubric"}
             onClick={() => setStudioTab("rubric")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors sm:px-2.5 ${
               studioTab === "rubric"
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -892,7 +949,7 @@ export function SystemDesignWorkspacePage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 pr-1">
+        <div className="flex shrink-0 items-center gap-1.5 pr-0.5 sm:gap-2 sm:pr-1">
           {studioTab === "doc" && (
             <>
               <button
@@ -1059,7 +1116,7 @@ export function SystemDesignWorkspacePage() {
   );
 
   return (
-    <div className="flex h-[calc(100vh-48px)] flex-col overflow-hidden bg-[var(--bg-canvas)]">
+    <div className="flex h-[calc(100dvh-var(--header-h))] flex-col overflow-hidden bg-[var(--bg-canvas)]">
       {/* Sticky Workspace Header */}
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-3">
         {/* Left: Back & Nav */}
@@ -1105,50 +1162,54 @@ export function SystemDesignWorkspacePage() {
           </span>
         </div>
 
-        {/* Center: Togglable Canvas Controls + Run/Submit/Complete */}
+        {/* Center: Togglable Canvas Controls (Desktop) + Run/Submit/Complete */}
         <div className="flex items-center gap-1.5">
-          {/* Togglable Node-Arrow & Free Whiteboard controls */}
-          <button
-            type="button"
-            onClick={() => setShowNodeArrow((v) => !v)}
-            aria-pressed={showNodeArrow}
-            title="Show or hide Node-Arrow architecture canvas"
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
-              showNodeArrow
-                ? "border-[#a855f7]/60 bg-[#a855f7]/16 text-[#c084fc]"
-                : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            <Network className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Node-Arrow</span>
-            {showNodeArrow ? (
-              <Eye className="h-3 w-3 opacity-80" />
-            ) : (
-              <EyeOff className="h-3 w-3 opacity-60" />
-            )}
-          </button>
+          {!isMobile && (
+            <>
+              {/* Togglable Node-Arrow & Free Whiteboard controls */}
+              <button
+                type="button"
+                onClick={() => setShowNodeArrow((v) => !v)}
+                aria-pressed={showNodeArrow}
+                title="Show or hide Node-Arrow architecture canvas"
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  showNodeArrow
+                    ? "border-[#a855f7]/60 bg-[#a855f7]/16 text-[#c084fc]"
+                    : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Network className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Node-Arrow</span>
+                {showNodeArrow ? (
+                  <Eye className="h-3 w-3 opacity-80" />
+                ) : (
+                  <EyeOff className="h-3 w-3 opacity-60" />
+                )}
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setShowWhiteboard((v) => !v)}
-            aria-pressed={showWhiteboard}
-            title="Show or hide Freehand Whiteboard"
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
-              showWhiteboard
-                ? "border-[#ffa116]/60 bg-[#ffa116]/16 text-[#ffa116]"
-                : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            <PenTool className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Whiteboard</span>
-            {showWhiteboard ? (
-              <Eye className="h-3 w-3 opacity-80" />
-            ) : (
-              <EyeOff className="h-3 w-3 opacity-60" />
-            )}
-          </button>
+              <button
+                type="button"
+                onClick={() => setShowWhiteboard((v) => !v)}
+                aria-pressed={showWhiteboard}
+                title="Show or hide Freehand Whiteboard"
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  showWhiteboard
+                    ? "border-[#ffa116]/60 bg-[#ffa116]/16 text-[#ffa116]"
+                    : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <PenTool className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Whiteboard</span>
+                {showWhiteboard ? (
+                  <Eye className="h-3 w-3 opacity-80" />
+                ) : (
+                  <EyeOff className="h-3 w-3 opacity-60" />
+                )}
+              </button>
 
-          <div className="mx-0.5 h-4 w-px bg-[var(--border-default)]" />
+              <div className="mx-0.5 h-4 w-px bg-[var(--border-default)]" />
+            </>
+          )}
 
           {studioTab === "code" ? (
             <>
@@ -1257,19 +1318,64 @@ export function SystemDesignWorkspacePage() {
         </div>
       </div>
 
-      {/* Main Split-Pane Workspace */}
-      <div className="min-h-0 flex-1 p-2">
-        {editorExpanded && studioTab === "code" ? (
-          <div className="h-full overflow-hidden rounded-xl border border-[var(--border-default)]">
-            {codeLabBody}
-          </div>
-        ) : (
-          <PanelGroup direction="horizontal" autoSaveId="4son-sd-workspace-h">
-            {/* LEFT PANEL: Crisp, Legible Prompt + Visual Mermaid Charts */}
-            <Panel defaultSize={45} minSize={28}>
-              <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
-                <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2">
-                  <div className="flex items-center gap-1 overflow-x-auto" role="tablist">
+      {/* Mobile Workspace Tabs (replaces nested split panes on <768px) */}
+      {isMobile && (
+        <div
+          className="grid shrink-0 grid-cols-4 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-1.5 py-1.5"
+          role="tablist"
+          aria-label="System design workspace tabs"
+        >
+          {(
+            [
+              { id: "brief", label: "Brief" },
+              { id: "canvas", label: "Canvas" },
+              { id: "studio", label: "Studio" },
+              { id: "results", label: "Results" },
+            ] as const
+          ).map((tab) => {
+            const active = mobileTab === tab.id;
+            const hasResultDot = tab.id === "results" && consoleResult !== null && !executing;
+            const passedAll =
+              consoleResult &&
+              consoleResult.kind !== "error" &&
+              consoleResult.data.status === "Accepted";
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(tab.id)}
+                className={`flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition-colors ${
+                  active
+                    ? "bg-[#a855f7]/18 text-[#c084fc]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.id === "results" && executing && (
+                  <Loader2 className="h-3 w-3 animate-spin text-[#38bdf8]" />
+                )}
+                {hasResultDot && (
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      passedAll ? "bg-[var(--accept)]" : "bg-[var(--hard)]"
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Main Split-Pane Workspace (Desktop) or Tabbed Panels (Mobile) */}
+      <div className="min-h-0 flex-1 p-1.5 sm:p-2">
+        {(() => {
+          const briefPanel = (
+            <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
+              <div className="flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-default)] bg-[var(--bg-subtle)] px-2">
+                <div className="no-scrollbar flex items-center gap-1 overflow-x-auto" role="tablist">
                     <button
                       type="button"
                       role="tab"
@@ -1360,12 +1466,12 @@ export function SystemDesignWorkspacePage() {
                 </div>
 
                 {/* Left Body */}
-                <div className="flex-1 overflow-y-auto p-5">
+                <div className="flex-1 overflow-y-auto p-3.5 sm:p-5">
                   {leftTab === "overview" && (
                     <div className="space-y-5">
                       {/* Title & Badges */}
                       <div>
-                        <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                        <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
                           <span className="mr-2 font-mono text-base text-[var(--text-muted)]">
                             {problem.number}.
                           </span>
@@ -1604,7 +1710,10 @@ export function SystemDesignWorkspacePage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => setStudioTab("code")}
+                          onClick={() => {
+                            setStudioTab("code");
+                            if (isMobile) setMobileTab("studio");
+                          }}
                           className="cursor-pointer rounded-lg bg-[#38bdf8] px-3 py-1.5 text-xs font-semibold text-[#0b1924] hover:opacity-90"
                         >
                           Open Editor →
@@ -1840,35 +1949,105 @@ export function SystemDesignWorkspacePage() {
                           value={notesMd}
                           onChange={(e) => handleNotesChange(e.target.value)}
                           placeholder="Jot down capacity numbers, edge cases, or interview follow-ups..."
-                          className="min-h-[340px] flex-1 resize-none rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#a855f7] focus:outline-none"
+                          className="min-h-[260px] flex-1 resize-none rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#a855f7] focus:outline-none"
                         />
                       )}
                     </div>
                   )}
                 </div>
               </div>
-            </Panel>
+          );
 
-            <PanelResizeHandle className="resize-handle-h" />
+          if (isMobile) {
+            if (mobileTab === "canvas") {
+              return (
+                <div className="flex h-full flex-col gap-1.5">
+                  <div className="grid shrink-0 grid-cols-2 gap-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setMobileCanvasMode("diagram")}
+                      className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-md py-1 font-semibold ${
+                        mobileCanvasMode === "diagram"
+                          ? "bg-[var(--bg-surface)] text-[#c084fc] shadow-xs"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      <Network className="h-3.5 w-3.5" />
+                      Node-Arrow
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMobileCanvasMode("whiteboard")}
+                      className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-md py-1 font-semibold ${
+                        mobileCanvasMode === "whiteboard"
+                          ? "bg-[var(--bg-surface)] text-[#ffa116] shadow-xs"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      <PenTool className="h-3.5 w-3.5" />
+                      Whiteboard
+                    </button>
+                  </div>
+                  <div className="min-h-0 flex-1">
+                    {mobileCanvasMode === "diagram" ? (
+                      <NodeArrowCanvas
+                        value={diagramState}
+                        onChange={handleDiagramChange}
+                        starterDiagram={problem.starter_diagram}
+                        theme={theme}
+                      />
+                    ) : (
+                      <FreehandCanvas
+                        value={whiteboardState}
+                        onChange={handleWhiteboardChange}
+                        theme={theme}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            }
+            if (mobileTab === "studio") return <div className="h-full">{studioSection}</div>;
+            if (mobileTab === "results") return <div className="h-full">{sdConsoleWrap}</div>;
+            return <div className="h-full">{briefPanel}</div>;
+          }
 
-            {/* RIGHT PANEL: Togglable Visual Canvases + Multi-Mode Studio */}
-            <Panel defaultSize={55} minSize={34}>
-              {anyCanvasVisible ? (
-                <PanelGroup direction="vertical" autoSaveId="4son-sd-right-v">
-                  <Panel defaultSize={50} minSize={24}>
-                    {canvasesSection}
-                  </Panel>
-                  <PanelResizeHandle className="resize-handle-v" />
-                  <Panel defaultSize={50} minSize={24}>
-                    {studioSection}
-                  </Panel>
-                </PanelGroup>
-              ) : (
-                studioSection
-              )}
-            </Panel>
-          </PanelGroup>
-        )}
+          if (editorExpanded && studioTab === "code") {
+            return (
+              <div className="h-full overflow-hidden rounded-xl border border-[var(--border-default)]">
+                {codeLabBody}
+              </div>
+            );
+          }
+
+          return (
+            <PanelGroup direction="horizontal" autoSaveId="4son-sd-workspace-h">
+              {/* LEFT PANEL: Crisp, Legible Prompt + Visual Mermaid Charts */}
+              <Panel defaultSize={45} minSize={28}>
+                {briefPanel}
+              </Panel>
+
+              <PanelResizeHandle className="resize-handle-h" />
+
+              {/* RIGHT PANEL: Togglable Visual Canvases + Multi-Mode Studio */}
+              <Panel defaultSize={55} minSize={34}>
+                {anyCanvasVisible ? (
+                  <PanelGroup direction="vertical" autoSaveId="4son-sd-right-v">
+                    <Panel defaultSize={50} minSize={24}>
+                      {canvasesSection}
+                    </Panel>
+                    <PanelResizeHandle className="resize-handle-v" />
+                    <Panel defaultSize={50} minSize={24}>
+                      {studioSection}
+                    </Panel>
+                  </PanelGroup>
+                ) : (
+                  studioSection
+                )}
+              </Panel>
+            </PanelGroup>
+          );
+        })()}
       </div>
 
       <SubmissionModal

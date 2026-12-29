@@ -40,8 +40,8 @@ export function SubmissionModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-3.5">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-default)] px-4 py-3 sm:px-5 sm:py-3.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h2 id="submission-modal-title" className="text-sm">
               <VerdictText verdict={submission.status} />
             </h2>
@@ -69,7 +69,7 @@ export function SubmissionModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
           <div className="text-xs text-[var(--text-muted)]">
             Submitted at <span className="font-mono">{submission.submitted_at}</span>
           </div>
@@ -120,7 +120,7 @@ export function SubmissionModal({
           )}
 
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-secondary)]">
                 Submitted Source Code
               </span>
