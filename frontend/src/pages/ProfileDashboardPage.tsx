@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   Award,
+  Brain,
   CalendarDays,
   Clock,
   Code2,
@@ -13,6 +14,7 @@ import {
   Network,
   Target,
   Terminal,
+  Timer,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { api, LANGUAGE_META } from "../lib/api";
@@ -167,6 +169,60 @@ export function ProfileDashboardPage() {
             ))}
           </select>
         </div>
+      </section>
+
+      {/* Study Studio Shortcuts */}
+      <section className="grid gap-2.5 sm:grid-cols-3">
+        <Link
+          to="/study?tab=review"
+          className="flex items-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 transition-colors hover:border-[#14b8a6]/50 hover:bg-[var(--bg-surface-hover)]"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14b8a6]/15 text-[#14b8a6]">
+            <Brain className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-[var(--text-primary)]">
+              Spaced Repetition Queue
+            </div>
+            <div className="truncate text-[11px] text-[var(--text-muted)]">
+              Review problems scheduled from history
+            </div>
+          </div>
+        </Link>
+
+        <Link
+          to="/study?tab=mock"
+          className="flex items-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 transition-colors hover:border-[#ffa116]/50 hover:bg-[var(--bg-surface-hover)]"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ffa116]/15 text-[#ffa116]">
+            <Timer className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-[var(--text-primary)]">
+              Timed DSA + SQL Mock
+            </div>
+            <div className="truncate text-[11px] text-[var(--text-muted)]">
+              Mixed timed test with result summary
+            </div>
+          </div>
+        </Link>
+
+        <Link
+          to="/study?tab=weak"
+          className="flex items-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 transition-colors hover:border-[var(--hard)]/50 hover:bg-[var(--bg-surface-hover)]"
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--hard)]/15 text-[var(--hard)]">
+            <Target className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-[var(--text-primary)]">
+              Weak Topics View
+            </div>
+            <div className="truncate text-[11px] text-[var(--text-muted)]">
+              Target low-accuracy &amp; rusty topics
+            </div>
+          </div>
+        </Link>
       </section>
 
       {/* Streak & Activity Summary Cards */}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BarChart3,
+  Brain,
   CheckCircle2,
   Code2,
   Contrast,
@@ -12,7 +13,9 @@ import {
   Search,
   Shuffle,
   Sun,
+  Target,
   Terminal,
+  Timer,
   X,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
@@ -223,6 +226,24 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         label: "Go to System Design Bank",
         icon: Network,
         run: () => navigate("/system-design"),
+      },
+      {
+        id: "action-study-review",
+        label: "Open Spaced Repetition Queue",
+        icon: Brain,
+        run: () => navigate("/study?tab=review"),
+      },
+      {
+        id: "action-study-mock",
+        label: "Start Timed DSA + SQL Mock Test",
+        icon: Timer,
+        run: () => navigate("/study?tab=mock"),
+      },
+      {
+        id: "action-study-weak",
+        label: "View Weak Topics Diagnostics",
+        icon: Target,
+        run: () => navigate("/study?tab=weak"),
       },
       {
         id: "action-profile",

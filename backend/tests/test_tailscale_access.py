@@ -85,7 +85,7 @@ def test_single_port_serves_spa_assets_and_api_404(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Root and SPA client-side routes serve index.html with security headers
-    for path in ("/", "/problems", "/problems/two-sum", "/sql", "/bash", "/git", "/system-design", "/profile"):
+    for path in ("/", "/problems", "/problems/two-sum", "/sql", "/bash", "/git", "/system-design", "/study", "/study/mock/1", "/profile"):
         resp = client.get(path, headers={"Host": "127.0.0.1:6000"})
         assert resp.status_code == 200
         assert "4SON_SPA" in resp.text

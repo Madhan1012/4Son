@@ -11,6 +11,7 @@ import {
   Download,
   Flame,
   GitBranch,
+  GraduationCap,
   Moon,
   Network,
   RefreshCw,
@@ -80,6 +81,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
   const isBash = location.pathname.startsWith("/bash");
   const isGit = location.pathname.startsWith("/git");
   const isSystemDesign = location.pathname.startsWith("/system-design");
+  const isStudy = location.pathname.startsWith("/study");
   const isProfile = location.pathname.startsWith("/profile");
 
   const handleRefreshTc = async () => {
@@ -128,6 +130,14 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
       active: isSystemDesign,
       color: "#a855f7",
       Icon: Network,
+    },
+    {
+      to: "/study",
+      label: "Study",
+      shortLabel: "Study",
+      active: isStudy,
+      color: "#14b8a6",
+      Icon: GraduationCap,
     },
     {
       to: "/profile",
@@ -529,7 +539,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
 
         {/* Mobile Track Navigation Strip (36px, fits 380px cleanly with zero overflow) */}
         <nav
-          className="grid h-9 grid-cols-6 border-t border-[var(--border-default)] bg-[var(--bg-subtle)]/75 md:hidden"
+          className="grid h-9 grid-cols-7 border-t border-[var(--border-default)] bg-[var(--bg-subtle)]/75 md:hidden"
           aria-label="Mobile track navigation"
         >
           {navItems.map(({ to, shortLabel, active, color, Icon }) => (

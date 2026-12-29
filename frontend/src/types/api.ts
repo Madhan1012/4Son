@@ -797,3 +797,251 @@ export interface SandboxExecResponse {
   git_snapshot: GitSnapshot | null;
   commands_history: string[];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 4: Learning — Spaced Repetition, Weak Topics, Timed DSA+SQL Mocks
+// ---------------------------------------------------------------------------
+
+export type LearningTrack = "dsa" | "sql" | "bash" | "git" | "sd";
+
+export interface SrsCard {
+  track: LearningTrack;
+  problem_id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  topics: string[];
+  href: string;
+  repetitions: number;
+  interval_days: number;
+  ease_factor: number;
+  due_date: string;
+  days_overdue: number;
+  last_reviewed_at: string | null;
+  last_verdict: string | null;
+  last_quality: number | null;
+  lapses: number;
+  suspended: boolean;
+  total_attempts: number;
+  accepted_attempts: number;
+  reason: string;
+}
+
+export interface ReviewQueueResponse {
+  today: string;
+  summary: {
+    due_now: number;
+    overdue: number;
+    due_this_week: number;
+    total_tracked: number;
+    mastered: number;
+    struggling: number;
+    by_track_due: Record<LearningTrack, number>;
+  };
+  due_cards: SrsCard[];
+  upcoming_cards: SrsCard[];
+}
+
+export interface WeakTopicRecommendation {
+  track: LearningTrack;
+  problem_id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  href: string;
+  reason: string;
+}
+
+export type WeakTopicStatus = "Needs Work" | "Rusty" | "Strong" | "Unexplored";
+
+export interface WeakTopicItem {
+  track: LearningTrack;
+  topic: string;
+  status: WeakTopicStatus;
+  weakness_score: number;
+  total_problems: number;
+  solved_problems: number;
+  attempted_problems: number;
+  failed_only_problems: number;
+  total_submissions: number;
+  accepted_submissions: number;
+  failed_submissions: number;
+  acceptance_rate: number | null;
+  solve_rate: number;
+  due_review_count: number;
+  last_practiced_at: string | null;
+  recommended_problems: WeakTopicRecommendation[];
+}
+
+export interface WeakTopicsResponse {
+  summary: {
+    total_topics: number;
+    needs_work_count: number;
+    rusty_count: number;
+    strong_count: number;
+    unexplored_count: number;
+    overall_acceptance_rate: number | null;
+    weakest_topic: {
+      track: LearningTrack;
+      topic: string;
+      status: WeakTopicStatus;
+      weakness_score: number;
+    } | null;
+  };
+  topics: WeakTopicItem[];
+}
+
+export type MockDifficultyMix = "balanced" | "easy" | "medium" | "hard" | "any";
+export type MockSelectionMode = "smart" | "unsolved" | "weak_topics" | "due_review" | "random";
+
+export interface MockSessionSummaryItem {
+  id: number;
+  title: string;
+  duration_sec: number;
+  difficulty_mix: MockDifficultyMix;
+  selection_mode: MockSelectionMode;
+  status: "in_progress" | "completed" | "abandoned";
+  started_at: string;
+  finished_at: string | null;
+  elapsed_sec: number;
+  remaining_sec: number;
+  total_questions: number;
+  solved_count: number;
+  score_pct: number;
+  dsa_count: number;
+  sql_count: number;
+  dsa_solved: number;
+  sql_solved: number;
+}
+
+export interface MockDsaProblemPayload {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: string;
+  description_md: string;
+  constraints_md: string;
+  examples: ExampleItem[];
+  io_mode: "stdio" | "driver";
+  time_limit_ms: number;
+  memory_limit_mb: number;
+  topics: string[];
+  templates: Partial<Record<Language, ProblemTemplate>>;
+  sample_cases: TestCase[];
+  href: string;
+}
+
+export interface MockSqlProblemPayload {
+  id: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  source: string;
+  description_md: string;
+  schema_sql: string;
+  schema_meta: SqlTableSchema[];
+  examples: ExampleItem[];
+  starter_sql: string;
+  order_sensitive: boolean;
+  query_mode: "select" | "dml";
+  time_limit_ms: number;
+  topics: string[];
+  sample_cases: SqlSampleCase[];
+  href: string;
+}
+
+export interface MockSessionItem {
+  id: number;
+  order_index: number;
+  track: "dsa" | "sql";
+  problem_id: number;
+  language: Language | null;
+  code: string;
+  attempts: number;
+  best_status: string;
+  passed_cases: number;
+  total_cases: number;
+  runtime_ms: number | null;
+  solved_at: string | null;
+  time_spent_sec: number;
+  submission_id: number | null;
+  problem: MockDsaProblemPayload | MockSqlProblemPayload;
+}
+
+export interface MockSessionTrackBreakdown {
+  total: number;
+  solved: number;
+  attempted: number;
+  passed_cases: number;
+  total_cases: number;
+}
+
+export interface MockSessionDetail {
+  id: number;
+  profile_id: number;
+  title: string;
+  duration_sec: number;
+  difficulty_mix: MockDifficultyMix;
+  selection_mode: MockSelectionMode;
+  status: "in_progress" | "completed" | "abandoned";
+  started_at: string;
+  finished_at: string | null;
+  elapsed_sec: number;
+  remaining_sec: number;
+  total_questions: number;
+  solved_count: number;
+  score_pct: number;
+  items: MockSessionItem[];
+  summary: {
+    solved_count: number;
+    total_questions: number;
+    score_pct: number;
+    total_attempts: number;
+    passed_cases: number;
+    total_cases: number;
+    case_pass_rate: number;
+    elapsed_sec: number;
+    duration_sec: number;
+    by_track: {
+      dsa: MockSessionTrackBreakdown;
+      sql: MockSessionTrackBreakdown;
+    };
+    topics: {
+      track: "dsa" | "sql";
+      topic: string;
+      total: number;
+      solved: number;
+      attempts: number;
+    }[];
+  };
+}
+
+export interface MockItemSubmitResponse {
+  track: "dsa" | "sql";
+  submission_id: number;
+  status: Verdict | SqlVerdict;
+  runtime_ms: number;
+  passed_cases: number;
+  total_cases: number;
+  error_output: string | null;
+  failed_case: unknown;
+  submitted_at: string;
+  current_streak: number;
+  longest_streak: number;
+  item_best_status: string;
+  item_attempts: number;
+  session_metrics: {
+    status: "in_progress" | "completed" | "abandoned";
+    elapsed_sec: number;
+    remaining_sec: number;
+    finished_at: string | null;
+    total_questions: number;
+    solved_count: number;
+    score_pct: number;
+  };
+}

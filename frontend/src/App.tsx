@@ -39,6 +39,12 @@ const ShellWorkspacePage = lazy(() =>
 const ProfileDashboardPage = lazy(() =>
   import("./pages/ProfileDashboardPage").then((m) => ({ default: m.ProfileDashboardPage }))
 );
+const StudyHubPage = lazy(() =>
+  import("./pages/StudyHubPage").then((m) => ({ default: m.StudyHubPage }))
+);
+const MockTestPage = lazy(() =>
+  import("./pages/MockTestPage").then((m) => ({ default: m.MockTestPage }))
+);
 
 function PageFallback() {
   return (
@@ -107,6 +113,8 @@ export default function App() {
             <Route path="/git/:slug" element={<ShellWorkspacePage track="git" />} />
             <Route path="/system-design" element={<SystemDesignListPage />} />
             <Route path="/system-design/:slug" element={<SystemDesignWorkspacePage />} />
+            <Route path="/study" element={<StudyHubPage />} />
+            <Route path="/study/mock/:sessionId" element={<MockTestPage />} />
             <Route path="/profile" element={<ProfileDashboardPage />} />
             <Route path="*" element={<Navigate to="/problems" replace />} />
           </Routes>

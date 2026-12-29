@@ -1,9 +1,16 @@
 import type {
   Language,
+  LearningTrack,
+  MockDifficultyMix,
+  MockItemSubmitResponse,
+  MockSelectionMode,
+  MockSessionDetail,
+  MockSessionSummaryItem,
   ProblemDetail,
   ProblemListResponse,
   Profile,
   ProfileStats,
+  ReviewQueueResponse,
   RunResponse,
   SandboxExecResponse,
   SandboxResetResponse,
@@ -26,6 +33,7 @@ import type {
   Submission,
   SubmitResponse,
   ToolchainsResponse,
+  WeakTopicsResponse,
 } from "../types/api";
 
 // Lightweight TTL cache for instant back/forward navigation & hover prefetching
@@ -770,6 +778,140 @@ export const api = {
     request<SandboxExecResponse>("/api/shell/sandbox/exec", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+
+  // --- Phase 4: Learning (Spaced Repetition, Weak Topics, Timed Mocks) ---
+  getReviewQueue: (params: {
+    profile_id: number;
+    track?: LearningTrack | "all";
+    include_suspended?: boolean;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.track) qs.set("track", params.track);
+    if (params.include_suspended) qs.set("include_suspended", "true");
+    return request<ReviewQueueResponse>(`/api/learning/reviews?${qs.toString()}`);
+  },
+
+  rateReviewCard: (payload: {
+    profile_id: number;
+    track: LearningTrack;
+    problem_id: number;
+    quality: 1 | 3 | 4 | 5;
+  }) =>
+    request<{ status: string; card: Record<string, unknown> }>(
+      "/api/learning/reviews/rate",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  suspendReviewCard: (payload: {
+    profile_id: number;
+    track: LearningTrack;
+    problem_id: number;
+    suspended: boolean;
+  }) =>
+    request<{ status: string; suspended: boolean }>("/api/learning/reviews/suspend", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getWeakTopics: (params: {
+    profile_id: number;
+    track?: LearningTrack | "all";
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.track) qs.set("track", params.track);
+    return request<WeakTopicsResponse>(`/api/learning/weak-topics?${qs.toString()}`);
+  },
+
+  getMockSessions: (params: { profile_id: number; limit?: number }) => {
+    const qs = new URLSearchParams();
+    qs.set("profile_id", String(params.profile_id));
+    if (params.limit) qs.set("limit", String(params.limit));
+    return request<{ sessions: MockSessionSummaryItem[] }>(
+      `/api/learning/mocks?${qs.toString()}`
+    );
+  },
+
+  createMockSession: (payload: {
+    profile_id: number;
+    title?: string;
+    dsa_count: number;
+    sql_count: number;
+    duration_min: number;
+    difficulty_mix?: MockDifficultyMix;
+    selection_mode?: MockSelectionMode;
+    focus_topics?: string[];
+  }) =>
+    request<MockSessionDetail>("/api/learning/mocks", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getMockSession: (sessionId: number) =>
+    request<MockSessionDetail>(`/api/learning/mocks/${sessionId}`),
+
+  saveMockItemDraft: (
+    sessionId: number,
+    itemId: number,
+    payload: { code: string; language?: Language | null; time_spent_sec?: number }
+  ) =>
+    request<{ saved: boolean }>(
+      `/api/learning/mocks/${sessionId}/items/${itemId}/draft`,
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  runMockItem: (
+    sessionId: number,
+    itemId: number,
+    payload: {
+      code: string;
+      language?: Language | null;
+      custom_cases?: { input_data: string; expected_output?: string | null }[];
+      custom_sql_cases?: {
+        case_name: string;
+        seed_sql: string;
+        expected_columns?: string[] | null;
+        expected_rows?: (string | number | null)[][] | null;
+      }[];
+    }
+  ) =>
+    request<
+      | ({ track: "dsa" } & RunResponse)
+      | ({ track: "sql" } & SqlRunResponse)
+    >(`/api/learning/mocks/${sessionId}/items/${itemId}/run`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  submitMockItem: async (
+    sessionId: number,
+    itemId: number,
+    payload: { code: string; language?: Language | null; time_spent_sec?: number }
+  ) => {
+    const res = await request<MockItemSubmitResponse>(
+      `/api/learning/mocks/${sessionId}/items/${itemId}/submit`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+    invalidateApiCache("/api/problems");
+    invalidateApiCache("/api/sql/problems");
+    invalidateApiCache("/api/profiles");
+    return res;
+  },
+
+  finishMockSession: (sessionId: number) =>
+    request<MockSessionDetail>(`/api/learning/mocks/${sessionId}/finish`, {
+      method: "POST",
     }),
 };
 
