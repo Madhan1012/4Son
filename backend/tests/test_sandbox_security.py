@@ -677,11 +677,26 @@ def test_all_remote_execution_endpoints_refuse_without_bwrap(
     shell_id = api_client.get("/api/shell/problems?track=bash&profile_id=1").json()["problems"][0]["id"]
 
     _patch_bwrap_unavailable(monkeypatch)
+    monkeypatch.setenv("FOURSON_ALLOWED_TAILSCALE_LOGIN", "alice@example.com")
+    monkeypatch.setenv("FOURSON_TAILSCALE_HOST", "mybox.tail1234.ts.net")
 
+    # Even fully authorized tailnet requests with valid Host + Origin MUST be
+    # refused with HTTP 503 whenever bwrap is unavailable.
     remote_header_sets = [
-        {"Tailscale-User-Login": "alice@example.com"},
-        {"X-Forwarded-For": "100.64.0.2"},
-        {"Host": "mybox.tail1234.ts.net"},
+        {
+            "Host": "127.0.0.1:6000",
+            "X-Forwarded-For": "100.64.0.2",
+            "X-Forwarded-Host": "mybox.tail1234.ts.net",
+            "X-Forwarded-Proto": "https",
+            "Tailscale-User-Login": "alice@example.com",
+            "Origin": "https://mybox.tail1234.ts.net",
+        },
+        {
+            "Host": "mybox.tail1234.ts.net",
+            "X-Forwarded-Proto": "https",
+            "Tailscale-User-Login": "alice@example.com",
+            "Origin": "https://mybox.tail1234.ts.net",
+        },
     ]
 
     for headers in remote_header_sets:
