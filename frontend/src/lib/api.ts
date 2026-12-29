@@ -38,6 +38,32 @@ const CACHE_TTL_MS = 15_000;
 const responseCache = new Map<string, CacheEntry<unknown>>();
 const inflightRequests = new Map<string, Promise<unknown>>();
 
+export const HOST_UNREACHABLE_MESSAGE =
+  "Cannot reach the 4Son host. Make sure your Linux machine is awake, Tailscale is connected, and the server (make serve-tailnet or make start) is running.";
+
+export class HostUnreachableError extends Error {
+  constructor(message = HOST_UNREACHABLE_MESSAGE) {
+    super(message);
+    this.name = "HostUnreachableError";
+  }
+}
+
+type HostStatusListener = (status: { reachable: boolean; message: string | null }) => void;
+const hostStatusListeners = new Set<HostStatusListener>();
+
+export function onHostStatusChange(listener: HostStatusListener): () => void {
+  hostStatusListeners.add(listener);
+  return () => {
+    hostStatusListeners.delete(listener);
+  };
+}
+
+function emitHostStatus(reachable: boolean, message: string | null = null): void {
+  for (const listener of hostStatusListeners) {
+    listener({ reachable, message });
+  }
+}
+
 export function invalidateApiCache(prefix?: string): void {
   if (!prefix) {
     responseCache.clear();
@@ -51,13 +77,36 @@ export function invalidateApiCache(prefix?: string): void {
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-    ...init,
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+      ...init,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    const msg =
+      typeof navigator !== "undefined" && navigator.onLine === false
+        ? "You appear to be offline. Reconnect to your network or Tailscale to reach the 4Son host."
+        : HOST_UNREACHABLE_MESSAGE;
+    emitHostStatus(false, msg);
+    throw new HostUnreachableError(msg);
+  }
+
+  // 502 Bad Gateway / 504 Gateway Timeout from tailscale serve or reverse proxy
+  // mean the upstream 4Son backend process is down or unreachable.
+  if (res.status === 502 || res.status === 504) {
+    emitHostStatus(false, HOST_UNREACHABLE_MESSAGE);
+    throw new HostUnreachableError(HOST_UNREACHABLE_MESSAGE);
+  }
+
+  emitHostStatus(true, null);
+
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {

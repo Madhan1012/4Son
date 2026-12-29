@@ -1,5 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, invalidateApiCache, localTodayIso } from "../lib/api";
+import {
+  api,
+  HOST_UNREACHABLE_MESSAGE,
+  invalidateApiCache,
+  localTodayIso,
+  onHostStatusChange,
+} from "../lib/api";
 import type {
   Language,
   Profile,
@@ -10,6 +16,11 @@ import type {
 
 export type Theme = "light" | "dark" | "oled";
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
 interface AppContextValue {
   profiles: Profile[];
   activeProfile: Profile | null;
@@ -19,6 +30,10 @@ interface AppContextValue {
   shellToolchains: ShellToolchainsInfo | null;
   theme: Theme;
   solvedToday: boolean;
+  hostReachable: boolean;
+  hostError: string | null;
+  checkingHost: boolean;
+  canInstallApp: boolean;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   switchProfile: (profileId: number) => void;
@@ -33,6 +48,8 @@ interface AppContextValue {
   ) => Promise<void>;
   refreshProfiles: () => Promise<void>;
   refreshToolchains: (force?: boolean) => Promise<void>;
+  retryConnection: () => Promise<void>;
+  promptInstallApp: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -50,6 +67,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toolchains, setToolchains] = useState<Record<Language, ToolchainInfo> | null>(null);
   const [sqliteEngine, setSqliteEngine] = useState<SqliteEngineInfo | null>(null);
   const [shellToolchains, setShellToolchains] = useState<ShellToolchainsInfo | null>(null);
+  const [hostReachable, setHostReachable] = useState<boolean>(
+    typeof navigator === "undefined" ? true : navigator.onLine
+  );
+  const [hostError, setHostError] = useState<string | null>(
+    typeof navigator !== "undefined" && navigator.onLine === false
+      ? "You appear to be offline. Reconnect to your network or Tailscale to reach the 4Son host."
+      : null
+  );
+  const [checkingHost, setCheckingHost] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === "light" || saved === "dark" || saved === "oled") return saved;
@@ -67,6 +94,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove("oled");
     }
     localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+    const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.content = theme === "light" ? "#e9edf4" : theme === "oled" ? "#000000" : "#1a1a1a";
+    }
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
@@ -83,6 +115,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (firstId !== null) localStorage.setItem(PROFILE_STORAGE_KEY, String(firstId));
         return firstId;
       });
+    } catch {
+      // Host reachability banner handles network errors cleanly
     } finally {
       setLoadingProfiles(false);
     }
@@ -95,14 +129,79 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res.sqlite) setSqliteEngine(res.sqlite);
       if (res.shell) setShellToolchains(res.shell);
     } catch {
-      // keep previous state on transient error
+      // keep previous state on transient error; HostStatusBanner shows unreachable state
     }
   }, []);
+
+  const retryConnection = useCallback(async () => {
+    setCheckingHost(true);
+    invalidateApiCache();
+    try {
+      const res = await api.getToolchains(true);
+      setToolchains(res.toolchains);
+      if (res.sqlite) setSqliteEngine(res.sqlite);
+      if (res.shell) setShellToolchains(res.shell);
+      setHostReachable(true);
+      setHostError(null);
+      await refreshProfiles();
+    } catch (err) {
+      setHostReachable(false);
+      setHostError(err instanceof Error ? err.message : HOST_UNREACHABLE_MESSAGE);
+    } finally {
+      setCheckingHost(false);
+    }
+  }, [refreshProfiles]);
 
   useEffect(() => {
     void refreshProfiles();
     void refreshToolchains(false);
   }, [refreshProfiles, refreshToolchains]);
+
+  useEffect(() => {
+    const unsub = onHostStatusChange(({ reachable, message }) => {
+      setHostReachable(reachable);
+      setHostError(reachable ? null : message ?? HOST_UNREACHABLE_MESSAGE);
+    });
+
+    const handleOffline = () => {
+      setHostReachable(false);
+      setHostError(
+        "You appear to be offline. Reconnect to your network or Tailscale to reach the 4Son host."
+      );
+    };
+    const handleOnline = () => {
+      void retryConnection();
+    };
+    const handleInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+    };
+
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("beforeinstallprompt", handleInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      unsub();
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, [retryConnection]);
+
+  const promptInstallApp = useCallback(async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    try {
+      await installPrompt.userChoice;
+    } finally {
+      setInstallPrompt(null);
+    }
+  }, [installPrompt]);
 
   const switchProfile = useCallback((profileId: number) => {
     invalidateApiCache();
@@ -154,6 +253,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         shellToolchains,
         theme,
         solvedToday,
+        hostReachable,
+        hostError,
+        checkingHost,
+        canInstallApp: installPrompt !== null,
         setTheme,
         toggleTheme,
         switchProfile,
@@ -161,6 +264,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateActiveProfile,
         refreshProfiles,
         refreshToolchains,
+        retryConnection,
+        promptInstallApp,
       }}
     >
       {children}
