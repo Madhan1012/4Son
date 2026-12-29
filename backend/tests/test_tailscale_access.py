@@ -373,3 +373,62 @@ def test_admin_import_blocked_over_tailnet_allowed_on_localhost(
         headers={"Host": "127.0.0.1:6000", "Origin": "http://127.0.0.1:6000"},
     )
     assert local_res.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# 5. Phase 3 PWA Manifest, Icons & Service Worker Serving
+# ---------------------------------------------------------------------------
+
+
+def test_pwa_manifest_and_service_worker_assets(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    public_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "public"
+    manifest_path = public_dir / "manifest.webmanifest"
+    sw_path = public_dir / "sw.js"
+    assert manifest_path.is_file()
+    assert sw_path.is_file()
+
+    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest_data["display"] == "standalone"
+    assert manifest_data["start_url"] == "/problems"
+    icon_sizes = {icon["sizes"] for icon in manifest_data["icons"]}
+    assert {"192x192", "512x512"}.issubset(icon_sizes)
+    for icon in manifest_data["icons"]:
+        icon_file = public_dir / icon["src"].lstrip("/")
+        assert icon_file.is_file(), f"Missing PWA icon: {icon_file}"
+
+    sw_text = sw_path.read_text(encoding="utf-8")
+    assert 'url.pathname.startsWith("/api/")' in sw_text
+
+    # Serve directly from frontend/public (or built dist) via FastAPI single-port route
+    dist_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+    if (dist_dir / "index.html").is_file():
+        monkeypatch.setenv("FOURSON_FRONTEND_DIST", str(dist_dir))
+        monkeypatch.setenv("FOURSON_ALLOWED_TAILSCALE_LOGIN", "madhan@example.com")
+        monkeypatch.setenv("FOURSON_TAILSCALE_HOST", "zenbook.tail123.ts.net")
+
+        # Localhost serves manifest + SW with no-cache and proper MIME types
+        m_res = client.get("/manifest.webmanifest", headers={"Host": "127.0.0.1:6000"})
+        assert m_res.status_code == 200
+        assert "application/manifest+json" in m_res.headers["content-type"]
+        assert m_res.headers["cache-control"] == "no-cache"
+        assert m_res.json()["short_name"] == "4Son"
+
+        sw_res = client.get("/sw.js", headers={"Host": "127.0.0.1:6000"})
+        assert sw_res.status_code == 200
+        assert sw_res.headers["cache-control"] == "no-cache"
+        assert "4son-shell" in sw_res.text
+
+        icon_res = client.get("/icon-192.png", headers={"Host": "127.0.0.1:6000"})
+        assert icon_res.status_code == 200
+        assert icon_res.headers["content-type"].startswith("image/png")
+
+        # Valid tailnet user can install the PWA; unauthorized tailnet user is rejected
+        assert client.get("/manifest.webmanifest", headers=_tailnet_headers()).status_code == 200
+        assert (
+            client.get("/manifest.webmanifest", headers=_tailnet_headers(login="other@example.com")).status_code
+            == 403
+        )

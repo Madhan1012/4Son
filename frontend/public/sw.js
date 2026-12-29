@@ -106,7 +106,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response("", { status: 503 }));
       return cached || networkFetch;
     })
   );

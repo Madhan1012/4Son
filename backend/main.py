@@ -1062,7 +1062,12 @@ def serve_frontend_spa(full_path: str = ""):
                     if normalized.startswith("assets/")
                     else {"Cache-Control": "no-cache"}
                 )
-                return FileResponse(candidate, headers=headers)
+                media_type = (
+                    "application/manifest+json"
+                    if candidate.suffix == ".webmanifest"
+                    else None
+                )
+                return FileResponse(candidate, headers=headers, media_type=media_type)
         except OSError:
             pass
 
