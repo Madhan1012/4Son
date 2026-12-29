@@ -1,0 +1,61 @@
+{
+  "batch": "dsa_101_125",
+  "verified_total": 100,
+  "verified_passed": 100,
+  "confirmed_failures": [],
+  "wrong_outputs": [],
+  "unclear_statements": [
+    {
+      "number": 105,
+      "slug": "zombie-and-the-caves",
+      "issue": "Constraints state '1 <= C_i, H_i <= 10^9', but TC 1 (second test case) contains C = [0, 0, 0] (input: '2\\n3\\n1 1 1\\n2 3 2\\n3\\n0 0 0\\n1 1 1', expected: 'YES\\nYES'). A cave with C_i = 0 radiates [i, i] (itself, level 1). Update the constraint to '0 <= C_i <= 10^9' or remove C_i = 0 from TC 1."
+    }
+  ],
+  "missing_edge_cases": [
+    {
+      "number": 105,
+      "slug": "zombie-and-the-caves",
+      "note": "No large N test (e.g., N = 10^5) to reject O(N^2) range-update solutions; constraint lower bound for C_i conflicts with TC 1."
+    },
+    {
+      "number": 106,
+      "slug": "sherlock-and-valid-string",
+      "note": "Missing case where a single char of frequency 1 is removed while all others share frequency > 2 (e.g., 'aaabbbc' -> YES), and where the higher of two adjacent frequencies appears >1 time (e.g., 'aaabbbcc' -> NO)."
+    },
+    {
+      "number": 107,
+      "slug": "highest-value-palindrome",
+      "note": "Missing odd-length case where leftover k=1 upgrades the middle digit to '9' (e.g., '3 1\\n121' -> '191'), and case where upgrading a previously-changed mismatched pair costs only 1 more change."
+    },
+    {
+      "number": 110,
+      "slug": "count-triplets",
+      "note": "Missing overflow/64-bit test (e.g., large r=10^9, arr[i]=10^9, or r=1 with large n where triplet count exceeds 32-bit signed int)."
+    },
+    {
+      "number": 114,
+      "slug": "longest-substring-without-repeating-characters",
+      "note": "Statement specifies 'may be empty' (0 <= len(s)), but no empty-string test case is present."
+    },
+    {
+      "number": 116,
+      "slug": "fraudulent-activity-notifications",
+      "note": "No test with even d where the median has a .5 fractional part and expenditure[i] equals 2 * median."
+    },
+    {
+      "number": 119,
+      "slug": "lru-cache",
+      "note": "TC 2 updates key 2 and then reads it before evicting; missing a test where an existing key's value is updated via put (refreshing recency) without an intervening get, verifying it is not evicted."
+    },
+    {
+      "number": 120,
+      "slug": "evaluate-reverse-polish-notation",
+      "note": "Missing single-operand expression (n=1) and negative-divisor truncation case (e.g., '7 -3 /' -> -2)."
+    },
+    {
+      "number": 122,
+      "slug": "simple-text-editor",
+      "note": "Missing large stress test near Q=10^6 / total chars 10^6 to reject naive O(Q * |S|) string-copying undo stacks."
+    }
+  ]
+}

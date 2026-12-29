@@ -1,0 +1,730 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_system_design_20.json",
+  "checked": 80,
+  "passed": 80,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 1,
+      "slug": "unified-llm-api-gateway-fallback-proxy",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 392
+    },
+    {
+      "number": 1,
+      "slug": "unified-llm-api-gateway-fallback-proxy",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 391
+    },
+    {
+      "number": 1,
+      "slug": "unified-llm-api-gateway-fallback-proxy",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 398
+    },
+    {
+      "number": 1,
+      "slug": "unified-llm-api-gateway-fallback-proxy",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 691
+    },
+    {
+      "number": 2,
+      "slug": "token-aware-rate-limiter-ai-api",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 339
+    },
+    {
+      "number": 2,
+      "slug": "token-aware-rate-limiter-ai-api",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 198
+    },
+    {
+      "number": 2,
+      "slug": "token-aware-rate-limiter-ai-api",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 250
+    },
+    {
+      "number": 2,
+      "slug": "token-aware-rate-limiter-ai-api",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 731
+    },
+    {
+      "number": 3,
+      "slug": "isolated-local-code-execution-sandbox",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 355
+    },
+    {
+      "number": 3,
+      "slug": "isolated-local-code-execution-sandbox",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 252
+    },
+    {
+      "number": 3,
+      "slug": "isolated-local-code-execution-sandbox",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 352
+    },
+    {
+      "number": 3,
+      "slug": "isolated-local-code-execution-sandbox",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 692
+    },
+    {
+      "number": 4,
+      "slug": "prompt-golden-dataset-registry-server",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 442
+    },
+    {
+      "number": 4,
+      "slug": "prompt-golden-dataset-registry-server",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 267
+    },
+    {
+      "number": 4,
+      "slug": "prompt-golden-dataset-registry-server",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 325
+    },
+    {
+      "number": 4,
+      "slug": "prompt-golden-dataset-registry-server",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 984
+    },
+    {
+      "number": 5,
+      "slug": "live-sse-streaming-server-tokens-logs",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 461
+    },
+    {
+      "number": 5,
+      "slug": "live-sse-streaming-server-tokens-logs",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 297
+    },
+    {
+      "number": 5,
+      "slug": "live-sse-streaming-server-tokens-logs",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 262
+    },
+    {
+      "number": 5,
+      "slug": "live-sse-streaming-server-tokens-logs",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 447
+    },
+    {
+      "number": 6,
+      "slug": "exact-semantic-response-cache-llm",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 549
+    },
+    {
+      "number": 6,
+      "slug": "exact-semantic-response-cache-llm",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 253
+    },
+    {
+      "number": 6,
+      "slug": "exact-semantic-response-cache-llm",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 554
+    },
+    {
+      "number": 6,
+      "slug": "exact-semantic-response-cache-llm",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 764
+    },
+    {
+      "number": 7,
+      "slug": "host-telemetry-container-monitoring-server",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 528
+    },
+    {
+      "number": 7,
+      "slug": "host-telemetry-container-monitoring-server",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 391
+    },
+    {
+      "number": 7,
+      "slug": "host-telemetry-container-monitoring-server",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 433
+    },
+    {
+      "number": 7,
+      "slug": "host-telemetry-container-monitoring-server",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1132
+    },
+    {
+      "number": 8,
+      "slug": "deterministic-benchmark-regression-eval-harness",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 399
+    },
+    {
+      "number": 8,
+      "slug": "deterministic-benchmark-regression-eval-harness",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 470
+    },
+    {
+      "number": 8,
+      "slug": "deterministic-benchmark-regression-eval-harness",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 791
+    },
+    {
+      "number": 8,
+      "slug": "deterministic-benchmark-regression-eval-harness",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1321
+    },
+    {
+      "number": 9,
+      "slug": "reliable-webhook-async-callback-service",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 709
+    },
+    {
+      "number": 9,
+      "slug": "reliable-webhook-async-callback-service",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 838
+    },
+    {
+      "number": 9,
+      "slug": "reliable-webhook-async-callback-service",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 874
+    },
+    {
+      "number": 9,
+      "slug": "reliable-webhook-async-callback-service",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 895
+    },
+    {
+      "number": 10,
+      "slug": "incremental-document-chunking-rag-pipeline",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 821
+    },
+    {
+      "number": 10,
+      "slug": "incremental-document-chunking-rag-pipeline",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 431
+    },
+    {
+      "number": 10,
+      "slug": "incremental-document-chunking-rag-pipeline",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1116
+    },
+    {
+      "number": 10,
+      "slug": "incremental-document-chunking-rag-pipeline",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1379
+    },
+    {
+      "number": 11,
+      "slug": "multi-tenant-agent-tool-use-harness-mcp",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 583
+    },
+    {
+      "number": 11,
+      "slug": "multi-tenant-agent-tool-use-harness-mcp",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1485
+    },
+    {
+      "number": 11,
+      "slug": "multi-tenant-agent-tool-use-harness-mcp",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 866
+    },
+    {
+      "number": 11,
+      "slug": "multi-tenant-agent-tool-use-harness-mcp",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1035
+    },
+    {
+      "number": 12,
+      "slug": "high-throughput-llm-inference-router-scheduler",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 829
+    },
+    {
+      "number": 12,
+      "slug": "high-throughput-llm-inference-router-scheduler",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 875
+    },
+    {
+      "number": 12,
+      "slug": "high-throughput-llm-inference-router-scheduler",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1027
+    },
+    {
+      "number": 12,
+      "slug": "high-throughput-llm-inference-router-scheduler",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1064
+    },
+    {
+      "number": 13,
+      "slug": "distributed-code-evaluation-cluster",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 915
+    },
+    {
+      "number": 13,
+      "slug": "distributed-code-evaluation-cluster",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 638
+    },
+    {
+      "number": 13,
+      "slug": "distributed-code-evaluation-cluster",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 467
+    },
+    {
+      "number": 13,
+      "slug": "distributed-code-evaluation-cluster",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 842
+    },
+    {
+      "number": 14,
+      "slug": "programmable-l7-reverse-proxy-load-balancer",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1059
+    },
+    {
+      "number": 14,
+      "slug": "programmable-l7-reverse-proxy-load-balancer",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 689
+    },
+    {
+      "number": 14,
+      "slug": "programmable-l7-reverse-proxy-load-balancer",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 862
+    },
+    {
+      "number": 14,
+      "slug": "programmable-l7-reverse-proxy-load-balancer",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 804
+    },
+    {
+      "number": 15,
+      "slug": "llm-as-a-judge-pairwise-eval-platform",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 862
+    },
+    {
+      "number": 15,
+      "slug": "llm-as-a-judge-pairwise-eval-platform",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 800
+    },
+    {
+      "number": 15,
+      "slug": "llm-as-a-judge-pairwise-eval-platform",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 649
+    },
+    {
+      "number": 15,
+      "slug": "llm-as-a-judge-pairwise-eval-platform",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 856
+    },
+    {
+      "number": 16,
+      "slug": "stateful-long-running-ai-coding-agent-runtime",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1172
+    },
+    {
+      "number": 16,
+      "slug": "stateful-long-running-ai-coding-agent-runtime",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 699
+    },
+    {
+      "number": 16,
+      "slug": "stateful-long-running-ai-coding-agent-runtime",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 517
+    },
+    {
+      "number": 16,
+      "slug": "stateful-long-running-ai-coding-agent-runtime",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 776
+    },
+    {
+      "number": 17,
+      "slug": "multi-tenant-hybrid-search-retrieval-server",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 700
+    },
+    {
+      "number": 17,
+      "slug": "multi-tenant-hybrid-search-retrieval-server",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 571
+    },
+    {
+      "number": 17,
+      "slug": "multi-tenant-hybrid-search-retrieval-server",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 578
+    },
+    {
+      "number": 17,
+      "slug": "multi-tenant-hybrid-search-retrieval-server",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1046
+    },
+    {
+      "number": 18,
+      "slug": "realtime-streaming-guardrails-safety-firewall",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1015
+    },
+    {
+      "number": 18,
+      "slug": "realtime-streaming-guardrails-safety-firewall",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1000
+    },
+    {
+      "number": 18,
+      "slug": "realtime-streaming-guardrails-safety-firewall",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 572
+    },
+    {
+      "number": 18,
+      "slug": "realtime-streaming-guardrails-safety-firewall",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1355
+    },
+    {
+      "number": 19,
+      "slug": "distributed-gpu-batch-job-queue-orchestrator",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 825
+    },
+    {
+      "number": 19,
+      "slug": "distributed-gpu-batch-job-queue-orchestrator",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 364
+    },
+    {
+      "number": 19,
+      "slug": "distributed-gpu-batch-job-queue-orchestrator",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 686
+    },
+    {
+      "number": 19,
+      "slug": "distributed-gpu-batch-job-queue-orchestrator",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 671
+    },
+    {
+      "number": 20,
+      "slug": "shadow-traffic-canary-replay-harness",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 638
+    },
+    {
+      "number": 20,
+      "slug": "shadow-traffic-canary-replay-harness",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 524
+    },
+    {
+      "number": 20,
+      "slug": "shadow-traffic-canary-replay-harness",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 607
+    },
+    {
+      "number": 20,
+      "slug": "shadow-traffic-canary-replay-harness",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 926
+    }
+  ]
+}

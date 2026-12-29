@@ -1,0 +1,3186 @@
+{
+  "dsa_200_static": {
+    "file": "4son_200_problems.json",
+    "count": 200,
+    "issues": [
+      [
+        5,
+        "dynamic-array",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        7,
+        "trace-of-matrix",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        8,
+        "carvans",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        14,
+        "easy-pronunciation",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        15,
+        "magical-doors",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        20,
+        "two-strings",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        21,
+        "mathison-and-pangrams",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        22,
+        "lapindromes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        23,
+        "card-swipe",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        28,
+        "cops-and-the-thief-devu",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        37,
+        "insert-node-sorted-doubly-linked-list",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        38,
+        "reverse-a-doubly-linked-list",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        41,
+        "equal-stacks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        42,
+        "snake-procession",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        43,
+        "implement-queue-using-stacks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        48,
+        "uncle-johny",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        51,
+        "fit-squares-in-triangle",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        62,
+        "kth-largest-element-in-a-stream",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        64,
+        "qheap1",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        66,
+        "flood-fill",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        72,
+        "luck-balance",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        75,
+        "ciel-and-receipt",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        76,
+        "maximum-weight-difference",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        83,
+        "flipping-bits",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        86,
+        "minimum-xor",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        87,
+        "append-for-or",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        88,
+        "open-the-dragon-scroll",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        88,
+        "open-the-dragon-scroll",
+        "example_tc_output_mismatch",
+        "Example 1 output '6\\n16\\n14' != test_case output ['7\\n16\\n14'] for same input"
+      ],
+      [
+        92,
+        "sherlock-and-squares",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        95,
+        "primality-test",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        96,
+        "coin-flip",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        97,
+        "subtraction-game-1",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        98,
+        "arranging-cup-cakes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        99,
+        "count-substrings",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        100,
+        "appy-and-contest",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        104,
+        "new-year-chaos",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        105,
+        "zombie-and-the-caves",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        108,
+        "group-anagrams",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        113,
+        "pairs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        116,
+        "fraudulent-activity-notifications",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        119,
+        "lru-cache",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        122,
+        "simple-text-editor",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        123,
+        "compilers-and-parsers",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        124,
+        "design-circular-queue",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        126,
+        "iron-magnet-and-wall",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        130,
+        "stacks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        135,
+        "connecting-soldiers",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        139,
+        "swap-nodes-algo",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        140,
+        "shortest-path-in-binary-trees",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        146,
+        "xor-with-smallest-element",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        150,
+        "snakes-and-ladders-quickest-way-up",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        151,
+        "kruskal-mst-really-special-subtree",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        152,
+        "fire-escape-routes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        153,
+        "fencing",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        154,
+        "implement-trie-prefix-tree",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        155,
+        "contacts",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        156,
+        "redundant-connection",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        157,
+        "components-in-a-graph",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        158,
+        "chef-and-frogs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        161,
+        "hotel-bytelandia",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        166,
+        "sherlock-and-cost",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        167,
+        "abbreviation",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        168,
+        "polo-the-penguin-and-the-test",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        169,
+        "k-concatenation",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        170,
+        "sansa-and-xor",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        171,
+        "interesting-xor",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        172,
+        "bitwise-tuples",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        173,
+        "count-k-primes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        174,
+        "prime-generator",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        175,
+        "gcd-queries",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        185,
+        "maximum-subarray-sum",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        186,
+        "sudoku-solver",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        188,
+        "subtree-removal",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        191,
+        "ipc-trainers",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        193,
+        "dijkstra-shortest-reach-2",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        195,
+        "word-search-ii",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        200,
+        "xor-with-subset",
+        "few_test_cases",
+        "Only 3 test cases"
+      ]
+    ]
+  },
+  "dsa_seed_refs": {
+    "file": "seed_sample.json",
+    "passed": 24,
+    "total": 24,
+    "failures": []
+  },
+  "sql_100": {
+    "file": "4son_100_sql_problems.json",
+    "passed": 100,
+    "total": 100,
+    "failures": [],
+    "static_issues": [
+      [
+        1,
+        "recyclable-and-low-fat-products",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        1,
+        "recyclable-and-low-fat-products",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        2,
+        "customer-who-visited-but-did-not-make-any-transactions",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "customer-who-visited-but-did-not-make-any-transactions",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        3,
+        "average-selling-price",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        3,
+        "average-selling-price",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        3,
+        "average-selling-price",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        4,
+        "average-time-of-process-per-machine",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        4,
+        "average-time-of-process-per-machine",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        4,
+        "average-time-of-process-per-machine",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        5,
+        "list-the-products-ordered-in-a-period",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        5,
+        "list-the-products-ordered-in-a-period",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        6,
+        "patients-with-a-condition",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        6,
+        "patients-with-a-condition",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        7,
+        "find-users-with-valid-e-mails",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        7,
+        "find-users-with-valid-e-mails",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        7,
+        "find-users-with-valid-e-mails",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        8,
+        "group-sold-products-by-the-date",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        8,
+        "group-sold-products-by-the-date",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        8,
+        "group-sold-products-by-the-date",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        9,
+        "top-travellers",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        9,
+        "top-travellers",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        9,
+        "top-travellers",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        10,
+        "reformat-department-table",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        10,
+        "reformat-department-table",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        10,
+        "reformat-department-table",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        11,
+        "employees-with-missing-information",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        11,
+        "employees-with-missing-information",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        12,
+        "rising-temperature",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        12,
+        "rising-temperature",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        12,
+        "rising-temperature",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        13,
+        "queries-quality-and-percentage",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        13,
+        "queries-quality-and-percentage",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        14,
+        "histogram-of-tweets",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        14,
+        "histogram-of-tweets",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        15,
+        "unfinished-parts",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        16,
+        "cities-with-completed-trades",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        16,
+        "cities-with-completed-trades",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        17,
+        "cards-issued-difference",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        17,
+        "cards-issued-difference",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        17,
+        "cards-issued-difference",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        18,
+        "pharmacy-analytics-part-1",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        18,
+        "pharmacy-analytics-part-1",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        18,
+        "pharmacy-analytics-part-1",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        19,
+        "pharmacy-analytics-part-2",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        19,
+        "pharmacy-analytics-part-2",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        20,
+        "pharmacy-analytics-part-3",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        20,
+        "pharmacy-analytics-part-3",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        20,
+        "pharmacy-analytics-part-3",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        21,
+        "patient-support-analysis-part-1",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        21,
+        "patient-support-analysis-part-1",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        21,
+        "patient-support-analysis-part-1",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        21,
+        "patient-support-analysis-part-1",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        22,
+        "app-click-through-rate-ctr",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        22,
+        "app-click-through-rate-ctr",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        22,
+        "app-click-through-rate-ctr",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        23,
+        "duplicate-job-listings",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        23,
+        "duplicate-job-listings",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        23,
+        "duplicate-job-listings",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        24,
+        "compressed-mean",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        24,
+        "compressed-mean",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        24,
+        "compressed-mean",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        25,
+        "second-day-confirmation",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        25,
+        "second-day-confirmation",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        26,
+        "salaries-differences",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        26,
+        "salaries-differences",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        26,
+        "salaries-differences",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        26,
+        "salaries-differences",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        27,
+        "finding-updated-records",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        27,
+        "finding-updated-records",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        27,
+        "finding-updated-records",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        28,
+        "workers-with-the-highest-salaries",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        28,
+        "workers-with-the-highest-salaries",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        28,
+        "workers-with-the-highest-salaries",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        29,
+        "bikes-last-used",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        29,
+        "bikes-last-used",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        29,
+        "bikes-last-used",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        30,
+        "total-order-per-status-per-service",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        30,
+        "total-order-per-status-per-service",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        30,
+        "total-order-per-status-per-service",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        31,
+        "number-of-violations",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        32,
+        "change-of-currency-exchange-rates",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        32,
+        "change-of-currency-exchange-rates",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        32,
+        "change-of-currency-exchange-rates",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        33,
+        "dannys-diner-pre-membership-items-and-spend",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        33,
+        "dannys-diner-pre-membership-items-and-spend",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        34,
+        "pizza-runner-delivered-pizzas-customizations",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        34,
+        "pizza-runner-delivered-pizzas-customizations",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        35,
+        "foodie-fi-overall-customer-churn",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        35,
+        "foodie-fi-overall-customer-churn",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        35,
+        "foodie-fi-overall-customer-churn",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        35,
+        "foodie-fi-overall-customer-churn",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        36,
+        "data-mart-missing-calendar-week-numbers-audit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        36,
+        "data-mart-missing-calendar-week-numbers-audit",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        37,
+        "balanced-tree-segment-revenue-and-discount",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        37,
+        "balanced-tree-segment-revenue-and-discount",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        37,
+        "balanced-tree-segment-revenue-and-discount",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        38,
+        "fresh-segments-orphan-interest-ids-audit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        38,
+        "fresh-segments-orphan-interest-ids-audit",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        38,
+        "fresh-segments-orphan-interest-ids-audit",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        39,
+        "employee-salaries",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        39,
+        "employee-salaries",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        40,
+        "top-earners",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        40,
+        "top-earners",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        40,
+        "top-earners",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        40,
+        "top-earners",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        41,
+        "the-blunder",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        41,
+        "the-blunder",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        41,
+        "the-blunder",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        41,
+        "the-blunder",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        42,
+        "average-population-of-each-continent",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        42,
+        "average-population-of-each-continent",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        42,
+        "average-population-of-each-continent",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        43,
+        "high-price-of-products",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        43,
+        "high-price-of-products",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        44,
+        "department-of-each-employee",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        44,
+        "department-of-each-employee",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        44,
+        "department-of-each-employee",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        45,
+        "handling-null-values-library-qa",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        46,
+        "player-performance-insights",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        46,
+        "player-performance-insights",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        46,
+        "player-performance-insights",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        47,
+        "flight-passenger-origin-filter",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        47,
+        "flight-passenger-origin-filter",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        48,
+        "supermarket-unified-inventory",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        48,
+        "supermarket-unified-inventory",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        48,
+        "supermarket-unified-inventory",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        49,
+        "supermarket-out-of-stock-audit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        49,
+        "supermarket-out-of-stock-audit",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        50,
+        "above-average-priced-restaurant-dishes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        50,
+        "above-average-priced-restaurant-dishes",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        51,
+        "monthly-transactions-i",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        51,
+        "monthly-transactions-i",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        52,
+        "immediate-food-delivery-ii",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        52,
+        "immediate-food-delivery-ii",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        52,
+        "immediate-food-delivery-ii",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        53,
+        "game-play-analysis-iv",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        53,
+        "game-play-analysis-iv",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        53,
+        "game-play-analysis-iv",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        54,
+        "restaurant-growth",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        54,
+        "restaurant-growth",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        54,
+        "restaurant-growth",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        55,
+        "last-person-to-fit-in-the-bus",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        55,
+        "last-person-to-fit-in-the-bus",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        55,
+        "last-person-to-fit-in-the-bus",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        56,
+        "analyze-subscription-conversion",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        56,
+        "analyze-subscription-conversion",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        57,
+        "users-third-transaction",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        57,
+        "users-third-transaction",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        58,
+        "sending-vs-opening-snaps",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        58,
+        "sending-vs-opening-snaps",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        58,
+        "sending-vs-opening-snaps",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        59,
+        "tweets-rolling-averages",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        59,
+        "tweets-rolling-averages",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        59,
+        "tweets-rolling-averages",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        60,
+        "highest-grossing-items",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        60,
+        "highest-grossing-items",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        60,
+        "highest-grossing-items",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        61,
+        "supercloud-customer",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        61,
+        "supercloud-customer",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        62,
+        "card-launch-success",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        62,
+        "card-launch-success",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        62,
+        "card-launch-success",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        63,
+        "patient-support-analysis-part-2",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        63,
+        "patient-support-analysis-part-2",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        63,
+        "patient-support-analysis-part-2",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        64,
+        "risky-projects",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        64,
+        "risky-projects",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        65,
+        "finding-user-purchases",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        65,
+        "finding-user-purchases",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        66,
+        "users-by-average-session-time",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        66,
+        "users-by-average-session-time",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        67,
+        "health-inspections-by-risk-category",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        67,
+        "health-inspections-by-risk-category",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        68,
+        "premium-vs-freemium",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        68,
+        "premium-vs-freemium",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        69,
+        "dannys-diner-first-week-2x-loyalty-points",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        69,
+        "dannys-diner-first-week-2x-loyalty-points",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        69,
+        "dannys-diner-first-week-2x-loyalty-points",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        70,
+        "data-bank-customer-month-end-closing-balances",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        70,
+        "data-bank-customer-month-end-closing-balances",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        70,
+        "data-bank-customer-month-end-closing-balances",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        71,
+        "data-mart-4-week-pre-post-packaging-impact",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        71,
+        "data-mart-4-week-pre-post-packaging-impact",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        71,
+        "data-mart-4-week-pre-post-packaging-impact",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        71,
+        "data-mart-4-week-pre-post-packaging-impact",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        72,
+        "clique-bait-product-funnel-and-abandonment",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        72,
+        "clique-bait-product-funnel-and-abandonment",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        73,
+        "balanced-tree-product-transaction-penetration",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        73,
+        "balanced-tree-product-transaction-penetration",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        73,
+        "balanced-tree-product-transaction-penetration",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        74,
+        "fresh-segments-3-month-rolling-max-avg-composition",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        74,
+        "fresh-segments-3-month-rolling-max-avg-composition",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        74,
+        "fresh-segments-3-month-rolling-max-avg-composition",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        75,
+        "new-companies",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        75,
+        "new-companies",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        75,
+        "new-companies",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        76,
+        "occupations",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        76,
+        "occupations",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        76,
+        "occupations",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        77,
+        "ollivanders-inventory",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        77,
+        "ollivanders-inventory",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        78,
+        "sql-project-planning",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        78,
+        "sql-project-planning",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        78,
+        "sql-project-planning",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        79,
+        "highly-rated-restaurant-dishes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        79,
+        "highly-rated-restaurant-dishes",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        80,
+        "hospital-treatment-trends-per-department",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        80,
+        "hospital-treatment-trends-per-department",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        80,
+        "hospital-treatment-trends-per-department",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        81,
+        "department-top-three-salaries",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        81,
+        "department-top-three-salaries",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        81,
+        "department-top-three-salaries",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        82,
+        "trips-and-users",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        82,
+        "trips-and-users",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        82,
+        "trips-and-users",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        83,
+        "human-traffic-of-stadium",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        83,
+        "human-traffic-of-stadium",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        84,
+        "find-invalid-ip-addresses",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        84,
+        "find-invalid-ip-addresses",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        85,
+        "analyze-organization-hierarchy",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        85,
+        "analyze-organization-hierarchy",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        86,
+        "active-user-retention",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        86,
+        "active-user-retention",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        86,
+        "active-user-retention",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        86,
+        "active-user-retention",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        87,
+        "patient-support-analysis-part-3",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        87,
+        "patient-support-analysis-part-3",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        87,
+        "patient-support-analysis-part-3",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        87,
+        "patient-support-analysis-part-3",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        88,
+        "maximize-prime-item-inventory",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        88,
+        "maximize-prime-item-inventory",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        88,
+        "maximize-prime-item-inventory",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        89,
+        "median-google-search-frequency",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        89,
+        "median-google-search-frequency",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        89,
+        "median-google-search-frequency",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        89,
+        "median-google-search-frequency",
+        "order_sensitive_true_unspecified",
+        "order_sensitive=True, but description may not clearly specify sort order"
+      ],
+      [
+        90,
+        "repeated-payments",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        90,
+        "repeated-payments",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        90,
+        "repeated-payments",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        91,
+        "monthly-percentage-difference",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        91,
+        "monthly-percentage-difference",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        91,
+        "monthly-percentage-difference",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        92,
+        "rank-variance-per-country",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        92,
+        "rank-variance-per-country",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        93,
+        "consecutive-days",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        93,
+        "consecutive-days",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        93,
+        "consecutive-days",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        94,
+        "popularity-percentage",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        94,
+        "popularity-percentage",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        94,
+        "popularity-percentage",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        95,
+        "pizza-runner-total-ingredient-usage",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        95,
+        "pizza-runner-total-ingredient-usage",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        96,
+        "foodie-fi-2020-recurring-payment-ledger",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        97,
+        "data-bank-regional-reallocation-percentiles",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        97,
+        "data-bank-regional-reallocation-percentiles",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        97,
+        "data-bank-regional-reallocation-percentiles",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        98,
+        "clique-bait-session-campaign-attribution",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        98,
+        "clique-bait-session-campaign-attribution",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        99,
+        "interviews",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        99,
+        "interviews",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        99,
+        "interviews",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        100,
+        "15-days-of-learning-sql",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        100,
+        "15-days-of-learning-sql",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        100,
+        "15-days-of-learning-sql",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ]
+    ]
+  },
+  "sql_seed": {
+    "file": "seed_sql_sample.json",
+    "passed": 6,
+    "total": 6,
+    "failures": [],
+    "static_issues": [
+      [
+        1,
+        "combine-two-tables",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        2,
+        "loyal-customer-spend",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "loyal-customer-spend",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        3,
+        "department-highest-salary",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        3,
+        "department-highest-salary",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        3,
+        "department-highest-salary",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        4,
+        "monthly-running-revenue",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        4,
+        "monthly-running-revenue",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        4,
+        "monthly-running-revenue",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        5,
+        "department-top-three-salaries",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        5,
+        "department-top-three-salaries",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        5,
+        "department-top-three-salaries",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ],
+      [
+        6,
+        "consecutive-login-streaks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        6,
+        "consecutive-login-streaks",
+        "no_null_test_case",
+        "No NULL value in any test case seed_sql"
+      ],
+      [
+        6,
+        "consecutive-login-streaks",
+        "no_empty_result_case",
+        "No test case expects 0 rows"
+      ]
+    ]
+  },
+  "bash_100": {
+    "file": "4son_100_bash_problems.json",
+    "passed": 100,
+    "total": 100,
+    "failures": [],
+    "static_issues": [
+      [
+        1,
+        "bash-tenth-line",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "bash-valid-phone-numbers",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        3,
+        "bash-word-frequency",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        4,
+        "bash-transpose-file",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        5,
+        "bash-print-odd-numbers",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        6,
+        "bash-slice-line-range",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        7,
+        "bash-cut-csv-columns",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        8,
+        "bash-filter-error-logs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        9,
+        "bash-count-unique-case-insensitive",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        10,
+        "bash-strip-comments-and-blanks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        11,
+        "bash-squeeze-spaces-to-single",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        12,
+        "bash-reverse-lines",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        13,
+        "bash-number-non-empty-lines",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        14,
+        "bash-tsv-to-csv",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        15,
+        "bash-extract-email-domains",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        16,
+        "bash-sort-semver-versions",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        17,
+        "bash-top-3-error-ips",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        18,
+        "bash-count-http-status-classes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        19,
+        "bash-detect-duplicate-lines-with-counts",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        20,
+        "bash-palindrome-words",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        21,
+        "bash-count-files-by-extension",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        22,
+        "bash-find-empty-files",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        23,
+        "bash-make-scripts-executable",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        24,
+        "bash-fix-ssh-key-permissions",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        25,
+        "bash-find-largest-file",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        26,
+        "bash-remove-tmp-files-safely",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        27,
+        "bash-create-relative-symlink",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        28,
+        "bash-find-broken-symlinks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        29,
+        "bash-replace-spaces-in-filenames",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        30,
+        "bash-mirror-directory-skeleton",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        31,
+        "bash-sha256-manifest",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        32,
+        "bash-archive-logs-tar-gz",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        33,
+        "bash-extract-single-file-from-tar",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        34,
+        "bash-flatten-files-into-out",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        35,
+        "bash-set-difference-files",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        36,
+        "bash-common-lines-two-files",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        37,
+        "bash-sum-csv-column",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        38,
+        "bash-filter-csv-numeric-threshold",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        39,
+        "bash-join-two-tables",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        40,
+        "bash-extract-env-value",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        41,
+        "bash-merge-env-files",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        42,
+        "bash-arithmetic-stats",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        43,
+        "bash-compare-two-directories",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        44,
+        "bash-split-file-into-chunks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        45,
+        "bash-wrap-long-lines",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        46,
+        "bash-exit-code-guard",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        47,
+        "bash-paste-two-columns",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        48,
+        "bash-extract-urls-from-markdown",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        49,
+        "bash-count-lines-per-source-file",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        50,
+        "bash-remove-trailing-empty-lines",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        51,
+        "bash-csv-groupby-sum",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        52,
+        "bash-csv-groupby-avg",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        53,
+        "bash-dedup-preserve-order",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        54,
+        "bash-flatten-ini-sections",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        55,
+        "bash-mask-secrets-in-logs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        56,
+        "bash-filter-logs-between-timestamps",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        57,
+        "bash-compute-p95-latency",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        58,
+        "bash-pivot-kv-blocks-to-csv",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        59,
+        "bash-count-multiline-exceptions",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        60,
+        "bash-markdown-toc-slugs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        61,
+        "bash-join-aggregate-orders-prices",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        62,
+        "bash-nginx-combined-log-tsv",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        63,
+        "bash-dedup-files-by-content",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        64,
+        "bash-prune-stale-files-7-days",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        65,
+        "bash-batch-rename-zero-padded",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        66,
+        "bash-verify-checksum-manifest",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        67,
+        "bash-hardlink-identical-files",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        68,
+        "bash-fix-crlf-recursively",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        69,
+        "bash-audit-and-strip-world-writable",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        70,
+        "bash-sync-two-folders",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        71,
+        "bash-extract-python-imports",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        72,
+        "bash-validate-ipv4-strict",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        73,
+        "bash-semver-bump",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        74,
+        "bash-parse-cli-flags",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        75,
+        "bash-run-length-encoding",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        76,
+        "bash-find-missing-partition-chunks",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        77,
+        "bash-rolling-3-row-average",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        78,
+        "bash-diff-config-keys",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        79,
+        "bash-merge-sorted-log-streams",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        80,
+        "bash-symlink-config-overlay",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        81,
+        "bash-detect-ssh-bruteforce-window",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        82,
+        "bash-per-endpoint-p50-p95-error-rate",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        83,
+        "bash-parse-quoted-csv-fields",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        84,
+        "bash-reconstruct-trace-tree",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        85,
+        "bash-detect-heartbeat-gaps",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        86,
+        "bash-topological-sort-makefile",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        87,
+        "bash-reconcile-two-ledger-csvs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        88,
+        "bash-aggregate-ndjson-without-jq",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        89,
+        "bash-user-sessionization-30m-gap",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        90,
+        "bash-detect-service-dependency-cycles",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        91,
+        "bash-atomic-config-deploy-with-rollback",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        92,
+        "bash-incremental-tar-backup",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        93,
+        "bash-batch-job-runner-with-retry",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        94,
+        "bash-resolve-symlink-chains-detect-cycles",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        95,
+        "bash-recursive-directory-size-rollup",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        96,
+        "bash-validate-host-inventory-rules",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        97,
+        "bash-generate-conventional-changelog",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        98,
+        "bash-diff-directory-trees-by-hash",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        99,
+        "bash-mini-template-engine",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        100,
+        "bash-log-rotation-keep-n",
+        "few_test_cases",
+        "Only 3 test cases"
+      ]
+    ]
+  },
+  "git_40": {
+    "file": "4son_40_git_problems.json",
+    "passed": 40,
+    "total": 40,
+    "failures": [],
+    "static_issues": [
+      [
+        1,
+        "git-init-and-gitignore",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "git-selective-staging",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        3,
+        "git-amend-last-commit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        4,
+        "git-unstage-keep-changes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        5,
+        "git-discard-working-changes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        6,
+        "git-remove-tracked-keep-local",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        7,
+        "git-rename-file-preserve-history",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        8,
+        "git-create-and-switch-branch",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        9,
+        "git-fast-forward-merge",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        10,
+        "git-create-annotated-tag",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        11,
+        "git-delete-merged-branches",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        12,
+        "git-stash-and-apply-on-branch",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        13,
+        "git-inspect-commit-by-author",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        14,
+        "git-connect-remote-and-push",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        15,
+        "git-clean-untracked-artifacts",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        16,
+        "git-resolve-merge-conflict",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        17,
+        "git-cherry-pick-hotfix",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        18,
+        "git-revert-bad-commit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        19,
+        "git-soft-reset-squash-commits",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        20,
+        "git-mixed-reset-split-commit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        21,
+        "git-linear-rebase-onto-main",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        22,
+        "git-rebase-resolve-conflict",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        23,
+        "git-stash-untracked-and-named",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        24,
+        "git-pull-rebase-diverged-remote",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        25,
+        "git-fetch-prune-stale-remotes",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        26,
+        "git-find-commit-introducing-string",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        27,
+        "git-export-and-apply-patch",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        28,
+        "git-extract-file-from-older-commit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        29,
+        "git-no-ff-merge-feature",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        30,
+        "git-fix-detached-head",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        31,
+        "git-reflog-recover-hard-reset",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        32,
+        "git-reflog-recover-deleted-branch",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        33,
+        "git-automated-bisect-bug-hunt",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        34,
+        "git-rebase-onto-transplant",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        35,
+        "git-non-interactive-autosquash",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        36,
+        "git-force-with-lease-safe-push",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        37,
+        "git-worktree-parallel-hotfix",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        38,
+        "git-offline-bundle-transfer",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        39,
+        "git-pre-commit-hook-block-secrets",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        40,
+        "git-sparse-checkout-cone-mode",
+        "few_test_cases",
+        "Only 3 test cases"
+      ]
+    ]
+  },
+  "shell_seed": {
+    "file": "seed_shell_sample.json",
+    "passed": 4,
+    "total": 4,
+    "failures": [],
+    "static_issues": [
+      [
+        1,
+        "top-error-ips",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "archive-clean-service-logs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        1,
+        "git-init-and-first-commit",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "resolve-feature-merge-conflict",
+        "few_test_cases",
+        "Only 3 test cases"
+      ]
+    ]
+  },
+  "sd_20_static": {
+    "file": "4son_system_design_20.json",
+    "count": 20,
+    "issues": [
+      [
+        1,
+        "unified-llm-api-gateway-fallback-proxy",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        2,
+        "token-aware-rate-limiter-ai-api",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        3,
+        "isolated-local-code-execution-sandbox",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        4,
+        "prompt-golden-dataset-registry-server",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        5,
+        "live-sse-streaming-server-tokens-logs",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        6,
+        "exact-semantic-response-cache-llm",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        7,
+        "host-telemetry-container-monitoring-server",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        8,
+        "deterministic-benchmark-regression-eval-harness",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        9,
+        "reliable-webhook-async-callback-service",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        10,
+        "incremental-document-chunking-rag-pipeline",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        11,
+        "multi-tenant-agent-tool-use-harness-mcp",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        12,
+        "high-throughput-llm-inference-router-scheduler",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        13,
+        "distributed-code-evaluation-cluster",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        14,
+        "programmable-l7-reverse-proxy-load-balancer",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        15,
+        "llm-as-a-judge-pairwise-eval-platform",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        16,
+        "stateful-long-running-ai-coding-agent-runtime",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        17,
+        "multi-tenant-hybrid-search-retrieval-server",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        18,
+        "realtime-streaming-guardrails-safety-firewall",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        19,
+        "distributed-gpu-batch-job-queue-orchestrator",
+        "few_test_cases",
+        "Only 3 test cases"
+      ],
+      [
+        20,
+        "shadow-traffic-canary-replay-harness",
+        "few_test_cases",
+        "Only 3 test cases"
+      ]
+    ]
+  }
+}

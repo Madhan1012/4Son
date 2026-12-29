@@ -1,0 +1,131 @@
+{
+  "batch": "sd_001_020",
+  "verified_total": 80,
+  "verified_passed": 80,
+  "confirmed_failures": [],
+  "wrong_outputs": [],
+  "unclear_statements": [
+    {
+      "number": 5,
+      "slug": "live-sse-streaming-server-tokens-logs",
+      "issue": "In SUB rules, the condition reads: 'If last_id == 0 and ring has events, or if last_id is older than (oldest_in_ring - 1) when events were evicted, print RESYNC <client_id> if last_id > 0 and last_id + 1 < oldest_in_ring; otherwise replay all ring events with id > last_id as REPLAY <client_id> <count>.' The leading 'If last_id == 0 and ring has events, or ...' clause is redundant and confusing since it has no distinct branch from the inner 'if last_id > 0 and last_id + 1 < oldest_in_ring'."
+    },
+    {
+      "number": 10,
+      "slug": "incremental-document-chunking-rag-pipeline",
+      "issue": "The EMBED rule instructs to 'count distinct new hash values to embed (unique_embeds) AND total paths needing embed (paths_embedded)', but the Output Format only prints NEW_EMBEDS=<unique_new_hashes> and never uses paths_embedded."
+    },
+    {
+      "number": 2,
+      "slug": "token-aware-rate-limiter-ai-api",
+      "issue": "The FINISH rule does not explicitly state whether expired entries (timestamp <= ts - 60) are pruned on FINISH, nor does the RESERVE rule explicitly spell out the formulas rem_rpm = max_rpm - (used_rpm + 1) and rem_tpm = max_tpm - (used_tpm + est_tokens) (both are inferable from the sample cases)."
+    },
+    {
+      "number": 12,
+      "slug": "high-throughput-llm-inference-router-scheduler",
+      "issue": "The prompt does not explicitly state that DONE does NOT clear a prefix's primary owner replica (inferable from Case 0 where q4 hits R0 after DONE q1)."
+    }
+  ],
+  "missing_edge_cases": [
+    {
+      "number": 1,
+      "slug": "unified-llm-api-gateway-fallback-proxy",
+      "missing": "No test for breaker tripping specifically on MID_STREAM or recovering after cooldown following a MID_STREAM trip."
+    },
+    {
+      "number": 2,
+      "slug": "token-aware-rate-limiter-ai-api",
+      "missing": "No test for FINISH arriving after a request has expired from the 60s window or for an unknown req_id."
+    },
+    {
+      "number": 3,
+      "slug": "isolated-local-code-execution-sandbox",
+      "missing": "No test for RE or WA verdicts, or multi-failure priority ordering (TLE > MLE > RE > WA)."
+    },
+    {
+      "number": 4,
+      "slug": "prompt-golden-dataset-registry-server",
+      "missing": "No test for PUBLISH on an undefined prompt name or PROMOTE referencing a non-existent version."
+    },
+    {
+      "number": 5,
+      "slug": "live-sse-streaming-server-tokens-logs",
+      "missing": "No test for ACK on a disconnected/unknown client, or SUB when the ring buffer is empty."
+    },
+    {
+      "number": 6,
+      "slug": "exact-semantic-response-cache-llm",
+      "missing": "No test for cosine similarity tie-breaking by smallest id or zero-norm vectors."
+    },
+    {
+      "number": 7,
+      "slug": "host-telemetry-container-monitoring-server",
+      "missing": "No test for cpu_pct=0 on an OK sample or negative timestamps (floor division vs truncation toward zero)."
+    },
+    {
+      "number": 8,
+      "slug": "deterministic-benchmark-regression-eval-harness",
+      "missing": "No test for pass_pct right at min_pass_pct - 1 vs min_pass_pct."
+    },
+    {
+      "number": 9,
+      "slug": "reliable-webhook-async-callback-service",
+      "missing": "No test for HTTP 299 vs 300 boundary or 172.15.255.255 (allowed) vs 172.16.0.0 (blocked)."
+    },
+    {
+      "number": 10,
+      "slug": "incremental-document-chunking-rag-pipeline",
+      "missing": "No test with an empty previous snapshot (P = 0)."
+    },
+    {
+      "number": 11,
+      "slug": "multi-tenant-agent-tool-use-harness-mcp",
+      "missing": "No test for APPROVE on a non-PENDING key (IGNORED) or operator calling a MUTATE tool directly."
+    },
+    {
+      "number": 12,
+      "slug": "high-throughput-llm-inference-router-scheduler",
+      "missing": "No test for exact boundary (kv_used + req_tokens) * 100 == kv_cap * max_pct or DONE for an unknown/queued request."
+    },
+    {
+      "number": 13,
+      "slug": "distributed-code-evaluation-cluster",
+      "missing": "No test returning NONE (0 jobs dispatched)."
+    },
+    {
+      "number": 14,
+      "slug": "programmable-l7-reverse-proxy-load-balancer",
+      "missing": "No test for 4xx responses (must update EWMA and reset consec_5xx) or exact cooldown boundary ts == ejected_until[idx]."
+    },
+    {
+      "number": 15,
+      "slug": "llm-as-a-judge-pairwise-eval-platform",
+      "missing": "No test for one-sided tie (e.g., FIRST TIE or TIE SECOND), which should score 0.5 without incrementing bias_flips."
+    },
+    {
+      "number": 16,
+      "slug": "stateful-long-running-ai-coding-agent-runtime",
+      "missing": "No test for used_tokens == token_budget (exact match should COMMIT) or a FAIL step that also exceeds budget."
+    },
+    {
+      "number": 17,
+      "slug": "multi-tenant-hybrid-search-retrieval-server",
+      "missing": "No test for a document excluded solely because it is absent from allowed (not in revoked)."
+    },
+    {
+      "number": 18,
+      "slug": "realtime-streaming-guardrails-safety-firewall",
+      "missing": "No test for near-miss non-matching patterns (e.g., lowercase SECRET_9x2a or symbol SECRET_9X2!)."
+    },
+    {
+      "number": 19,
+      "slug": "distributed-gpu-batch-job-queue-orchestrator",
+      "missing": "No test for CHECKPOINT on an unknown job_id (REJECTED_STALE) or worker-index tie-breaking when cached_model and free_vram both tie."
+    },
+    {
+      "number": 20,
+      "slug": "shadow-traffic-canary-replay-harness",
+      "missing": "No test for exact boundary fail_pct == max_fail_pct (HEALTHY) or DRAIN with k > queue_len."
+    }
+  ]
+}

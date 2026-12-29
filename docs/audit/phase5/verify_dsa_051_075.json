@@ -1,0 +1,910 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_200_problems.json",
+  "checked": 100,
+  "passed": 100,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 51,
+      "slug": "fit-squares-in-triangle",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 228
+    },
+    {
+      "number": 51,
+      "slug": "fit-squares-in-triangle",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 188
+    },
+    {
+      "number": 51,
+      "slug": "fit-squares-in-triangle",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 118
+    },
+    {
+      "number": 51,
+      "slug": "fit-squares-in-triangle",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 365
+    },
+    {
+      "number": 52,
+      "slug": "symmetric-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 294
+    },
+    {
+      "number": 52,
+      "slug": "symmetric-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 155
+    },
+    {
+      "number": 52,
+      "slug": "symmetric-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 167
+    },
+    {
+      "number": 52,
+      "slug": "symmetric-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 514
+    },
+    {
+      "number": 53,
+      "slug": "maximum-depth-of-binary-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 448
+    },
+    {
+      "number": 53,
+      "slug": "maximum-depth-of-binary-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 157
+    },
+    {
+      "number": 53,
+      "slug": "maximum-depth-of-binary-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 264
+    },
+    {
+      "number": 53,
+      "slug": "maximum-depth-of-binary-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 533
+    },
+    {
+      "number": 54,
+      "slug": "balanced-binary-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 457
+    },
+    {
+      "number": 54,
+      "slug": "balanced-binary-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 277
+    },
+    {
+      "number": 54,
+      "slug": "balanced-binary-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 248
+    },
+    {
+      "number": 54,
+      "slug": "balanced-binary-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 510
+    },
+    {
+      "number": 55,
+      "slug": "invert-binary-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 366
+    },
+    {
+      "number": 55,
+      "slug": "invert-binary-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 319
+    },
+    {
+      "number": 55,
+      "slug": "invert-binary-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 150
+    },
+    {
+      "number": 55,
+      "slug": "invert-binary-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 498
+    },
+    {
+      "number": 56,
+      "slug": "diameter-of-binary-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 304
+    },
+    {
+      "number": 56,
+      "slug": "diameter-of-binary-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 276
+    },
+    {
+      "number": 56,
+      "slug": "diameter-of-binary-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 272
+    },
+    {
+      "number": 56,
+      "slug": "diameter-of-binary-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 453
+    },
+    {
+      "number": 57,
+      "slug": "tree-top-view",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 413
+    },
+    {
+      "number": 57,
+      "slug": "tree-top-view",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 260
+    },
+    {
+      "number": 57,
+      "slug": "tree-top-view",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 234
+    },
+    {
+      "number": 57,
+      "slug": "tree-top-view",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 510
+    },
+    {
+      "number": 58,
+      "slug": "minimum-absolute-difference-in-bst",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 454
+    },
+    {
+      "number": 58,
+      "slug": "minimum-absolute-difference-in-bst",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 218
+    },
+    {
+      "number": 58,
+      "slug": "minimum-absolute-difference-in-bst",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 251
+    },
+    {
+      "number": 58,
+      "slug": "minimum-absolute-difference-in-bst",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 480
+    },
+    {
+      "number": 59,
+      "slug": "search-in-a-bst",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 481
+    },
+    {
+      "number": 59,
+      "slug": "search-in-a-bst",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 317
+    },
+    {
+      "number": 59,
+      "slug": "search-in-a-bst",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 168
+    },
+    {
+      "number": 59,
+      "slug": "search-in-a-bst",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 512
+    },
+    {
+      "number": 60,
+      "slug": "range-sum-of-bst",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 509
+    },
+    {
+      "number": 60,
+      "slug": "range-sum-of-bst",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 292
+    },
+    {
+      "number": 60,
+      "slug": "range-sum-of-bst",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 262
+    },
+    {
+      "number": 60,
+      "slug": "range-sum-of-bst",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 516
+    },
+    {
+      "number": 61,
+      "slug": "bst-insertion",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 451
+    },
+    {
+      "number": 61,
+      "slug": "bst-insertion",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 177
+    },
+    {
+      "number": 61,
+      "slug": "bst-insertion",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 295
+    },
+    {
+      "number": 61,
+      "slug": "bst-insertion",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 598
+    },
+    {
+      "number": 62,
+      "slug": "kth-largest-element-in-a-stream",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 325
+    },
+    {
+      "number": 62,
+      "slug": "kth-largest-element-in-a-stream",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 167
+    },
+    {
+      "number": 62,
+      "slug": "kth-largest-element-in-a-stream",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 372
+    },
+    {
+      "number": 62,
+      "slug": "kth-largest-element-in-a-stream",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 323
+    },
+    {
+      "number": 63,
+      "slug": "last-stone-weight",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 298
+    },
+    {
+      "number": 63,
+      "slug": "last-stone-weight",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 257
+    },
+    {
+      "number": 63,
+      "slug": "last-stone-weight",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 294
+    },
+    {
+      "number": 63,
+      "slug": "last-stone-weight",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 508
+    },
+    {
+      "number": 64,
+      "slug": "qheap1",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 222
+    },
+    {
+      "number": 64,
+      "slug": "qheap1",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 230
+    },
+    {
+      "number": 64,
+      "slug": "qheap1",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 121
+    },
+    {
+      "number": 64,
+      "slug": "qheap1",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 349
+    },
+    {
+      "number": 65,
+      "slug": "jesse-and-cookies",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 306
+    },
+    {
+      "number": 65,
+      "slug": "jesse-and-cookies",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 284
+    },
+    {
+      "number": 65,
+      "slug": "jesse-and-cookies",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 201
+    },
+    {
+      "number": 65,
+      "slug": "jesse-and-cookies",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 719
+    },
+    {
+      "number": 66,
+      "slug": "flood-fill",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 276
+    },
+    {
+      "number": 66,
+      "slug": "flood-fill",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 190
+    },
+    {
+      "number": 66,
+      "slug": "flood-fill",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 391
+    },
+    {
+      "number": 66,
+      "slug": "flood-fill",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 395
+    },
+    {
+      "number": 67,
+      "slug": "find-if-path-exists-in-graph",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 346
+    },
+    {
+      "number": 67,
+      "slug": "find-if-path-exists-in-graph",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 335
+    },
+    {
+      "number": 67,
+      "slug": "find-if-path-exists-in-graph",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 344
+    },
+    {
+      "number": 67,
+      "slug": "find-if-path-exists-in-graph",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 694
+    },
+    {
+      "number": 68,
+      "slug": "longest-common-prefix",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 642
+    },
+    {
+      "number": 68,
+      "slug": "longest-common-prefix",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 326
+    },
+    {
+      "number": 68,
+      "slug": "longest-common-prefix",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 410
+    },
+    {
+      "number": 68,
+      "slug": "longest-common-prefix",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 964
+    },
+    {
+      "number": 69,
+      "slug": "longest-palindrome",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 674
+    },
+    {
+      "number": 69,
+      "slug": "longest-palindrome",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 389
+    },
+    {
+      "number": 69,
+      "slug": "longest-palindrome",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 535
+    },
+    {
+      "number": 69,
+      "slug": "longest-palindrome",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 776
+    },
+    {
+      "number": 70,
+      "slug": "can-place-flowers",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 860
+    },
+    {
+      "number": 70,
+      "slug": "can-place-flowers",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 651
+    },
+    {
+      "number": 70,
+      "slug": "can-place-flowers",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 486
+    },
+    {
+      "number": 70,
+      "slug": "can-place-flowers",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1050
+    },
+    {
+      "number": 71,
+      "slug": "jumping-on-the-clouds",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 728
+    },
+    {
+      "number": 71,
+      "slug": "jumping-on-the-clouds",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 314
+    },
+    {
+      "number": 71,
+      "slug": "jumping-on-the-clouds",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 529
+    },
+    {
+      "number": 71,
+      "slug": "jumping-on-the-clouds",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 778
+    },
+    {
+      "number": 72,
+      "slug": "luck-balance",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 361
+    },
+    {
+      "number": 72,
+      "slug": "luck-balance",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 198
+    },
+    {
+      "number": 72,
+      "slug": "luck-balance",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 475
+    },
+    {
+      "number": 72,
+      "slug": "luck-balance",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 528
+    },
+    {
+      "number": 73,
+      "slug": "mark-and-toys",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 562
+    },
+    {
+      "number": 73,
+      "slug": "mark-and-toys",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 535
+    },
+    {
+      "number": 73,
+      "slug": "mark-and-toys",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 443
+    },
+    {
+      "number": 73,
+      "slug": "mark-and-toys",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 960
+    },
+    {
+      "number": 74,
+      "slug": "minimum-absolute-difference-in-an-array",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 568
+    },
+    {
+      "number": 74,
+      "slug": "minimum-absolute-difference-in-an-array",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 420
+    },
+    {
+      "number": 74,
+      "slug": "minimum-absolute-difference-in-an-array",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 551
+    },
+    {
+      "number": 74,
+      "slug": "minimum-absolute-difference-in-an-array",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 640
+    },
+    {
+      "number": 75,
+      "slug": "ciel-and-receipt",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 722
+    },
+    {
+      "number": 75,
+      "slug": "ciel-and-receipt",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 335
+    },
+    {
+      "number": 75,
+      "slug": "ciel-and-receipt",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 302
+    },
+    {
+      "number": 75,
+      "slug": "ciel-and-receipt",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 389
+    }
+  ]
+}

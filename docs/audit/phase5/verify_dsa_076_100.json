@@ -1,0 +1,910 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_200_problems.json",
+  "checked": 100,
+  "passed": 100,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 76,
+      "slug": "maximum-weight-difference",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 187
+    },
+    {
+      "number": 76,
+      "slug": "maximum-weight-difference",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 187
+    },
+    {
+      "number": 76,
+      "slug": "maximum-weight-difference",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 190
+    },
+    {
+      "number": 76,
+      "slug": "maximum-weight-difference",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 373
+    },
+    {
+      "number": 77,
+      "slug": "chopsticks",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 296
+    },
+    {
+      "number": 77,
+      "slug": "chopsticks",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 165
+    },
+    {
+      "number": 77,
+      "slug": "chopsticks",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 278
+    },
+    {
+      "number": 77,
+      "slug": "chopsticks",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 526
+    },
+    {
+      "number": 78,
+      "slug": "climbing-stairs",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 441
+    },
+    {
+      "number": 78,
+      "slug": "climbing-stairs",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 380
+    },
+    {
+      "number": 78,
+      "slug": "climbing-stairs",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 324
+    },
+    {
+      "number": 78,
+      "slug": "climbing-stairs",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 593
+    },
+    {
+      "number": 79,
+      "slug": "min-cost-climbing-stairs",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 467
+    },
+    {
+      "number": 79,
+      "slug": "min-cost-climbing-stairs",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 254
+    },
+    {
+      "number": 79,
+      "slug": "min-cost-climbing-stairs",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 366
+    },
+    {
+      "number": 79,
+      "slug": "min-cost-climbing-stairs",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 448
+    },
+    {
+      "number": 80,
+      "slug": "single-number",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 500
+    },
+    {
+      "number": 80,
+      "slug": "single-number",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 299
+    },
+    {
+      "number": 80,
+      "slug": "single-number",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 273
+    },
+    {
+      "number": 80,
+      "slug": "single-number",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 444
+    },
+    {
+      "number": 81,
+      "slug": "reverse-bits",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 404
+    },
+    {
+      "number": 81,
+      "slug": "reverse-bits",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 358
+    },
+    {
+      "number": 81,
+      "slug": "reverse-bits",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 286
+    },
+    {
+      "number": 81,
+      "slug": "reverse-bits",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 567
+    },
+    {
+      "number": 82,
+      "slug": "counting-bits",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 289
+    },
+    {
+      "number": 82,
+      "slug": "counting-bits",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 266
+    },
+    {
+      "number": 82,
+      "slug": "counting-bits",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 174
+    },
+    {
+      "number": 82,
+      "slug": "counting-bits",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 391
+    },
+    {
+      "number": 83,
+      "slug": "flipping-bits",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 223
+    },
+    {
+      "number": 83,
+      "slug": "flipping-bits",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 183
+    },
+    {
+      "number": 83,
+      "slug": "flipping-bits",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 198
+    },
+    {
+      "number": 83,
+      "slug": "flipping-bits",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 369
+    },
+    {
+      "number": 84,
+      "slug": "maximizing-xor",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 293
+    },
+    {
+      "number": 84,
+      "slug": "maximizing-xor",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 186
+    },
+    {
+      "number": 84,
+      "slug": "maximizing-xor",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 432
+    },
+    {
+      "number": 84,
+      "slug": "maximizing-xor",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 515
+    },
+    {
+      "number": 85,
+      "slug": "sum-vs-xor",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 316
+    },
+    {
+      "number": 85,
+      "slug": "sum-vs-xor",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 162
+    },
+    {
+      "number": 85,
+      "slug": "sum-vs-xor",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 311
+    },
+    {
+      "number": 85,
+      "slug": "sum-vs-xor",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 472
+    },
+    {
+      "number": 86,
+      "slug": "minimum-xor",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 368
+    },
+    {
+      "number": 86,
+      "slug": "minimum-xor",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 155
+    },
+    {
+      "number": 86,
+      "slug": "minimum-xor",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 124
+    },
+    {
+      "number": 86,
+      "slug": "minimum-xor",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 364
+    },
+    {
+      "number": 87,
+      "slug": "append-for-or",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 218
+    },
+    {
+      "number": 87,
+      "slug": "append-for-or",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 195
+    },
+    {
+      "number": 87,
+      "slug": "append-for-or",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 189
+    },
+    {
+      "number": 87,
+      "slug": "append-for-or",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 378
+    },
+    {
+      "number": 88,
+      "slug": "open-the-dragon-scroll",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 228
+    },
+    {
+      "number": 88,
+      "slug": "open-the-dragon-scroll",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 119
+    },
+    {
+      "number": 88,
+      "slug": "open-the-dragon-scroll",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 229
+    },
+    {
+      "number": 88,
+      "slug": "open-the-dragon-scroll",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 377
+    },
+    {
+      "number": 89,
+      "slug": "happy-number",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 552
+    },
+    {
+      "number": 89,
+      "slug": "happy-number",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 335
+    },
+    {
+      "number": 89,
+      "slug": "happy-number",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 415
+    },
+    {
+      "number": 89,
+      "slug": "happy-number",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 654
+    },
+    {
+      "number": 90,
+      "slug": "missing-number",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 382
+    },
+    {
+      "number": 90,
+      "slug": "missing-number",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 159
+    },
+    {
+      "number": 90,
+      "slug": "missing-number",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 327
+    },
+    {
+      "number": 90,
+      "slug": "missing-number",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 501
+    },
+    {
+      "number": 91,
+      "slug": "between-two-sets",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 355
+    },
+    {
+      "number": 91,
+      "slug": "between-two-sets",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 283
+    },
+    {
+      "number": 91,
+      "slug": "between-two-sets",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 314
+    },
+    {
+      "number": 91,
+      "slug": "between-two-sets",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 513
+    },
+    {
+      "number": 92,
+      "slug": "sherlock-and-squares",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 327
+    },
+    {
+      "number": 92,
+      "slug": "sherlock-and-squares",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 218
+    },
+    {
+      "number": 92,
+      "slug": "sherlock-and-squares",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 211
+    },
+    {
+      "number": 92,
+      "slug": "sherlock-and-squares",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 381
+    },
+    {
+      "number": 93,
+      "slug": "repeated-string",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 476
+    },
+    {
+      "number": 93,
+      "slug": "repeated-string",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 289
+    },
+    {
+      "number": 93,
+      "slug": "repeated-string",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 318
+    },
+    {
+      "number": 93,
+      "slug": "repeated-string",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 492
+    },
+    {
+      "number": 94,
+      "slug": "divisible-sum-pairs",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 366
+    },
+    {
+      "number": 94,
+      "slug": "divisible-sum-pairs",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 280
+    },
+    {
+      "number": 94,
+      "slug": "divisible-sum-pairs",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 269
+    },
+    {
+      "number": 94,
+      "slug": "divisible-sum-pairs",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 469
+    },
+    {
+      "number": 95,
+      "slug": "primality-test",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 338
+    },
+    {
+      "number": 95,
+      "slug": "primality-test",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 221
+    },
+    {
+      "number": 95,
+      "slug": "primality-test",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 227
+    },
+    {
+      "number": 95,
+      "slug": "primality-test",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 369
+    },
+    {
+      "number": 96,
+      "slug": "coin-flip",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 279
+    },
+    {
+      "number": 96,
+      "slug": "coin-flip",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 215
+    },
+    {
+      "number": 96,
+      "slug": "coin-flip",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 158
+    },
+    {
+      "number": 96,
+      "slug": "coin-flip",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 328
+    },
+    {
+      "number": 97,
+      "slug": "subtraction-game-1",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 270
+    },
+    {
+      "number": 97,
+      "slug": "subtraction-game-1",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 195
+    },
+    {
+      "number": 97,
+      "slug": "subtraction-game-1",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 191
+    },
+    {
+      "number": 97,
+      "slug": "subtraction-game-1",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 325
+    },
+    {
+      "number": 98,
+      "slug": "arranging-cup-cakes",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 224
+    },
+    {
+      "number": 98,
+      "slug": "arranging-cup-cakes",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 125
+    },
+    {
+      "number": 98,
+      "slug": "arranging-cup-cakes",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 197
+    },
+    {
+      "number": 98,
+      "slug": "arranging-cup-cakes",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 365
+    },
+    {
+      "number": 99,
+      "slug": "count-substrings",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 228
+    },
+    {
+      "number": 99,
+      "slug": "count-substrings",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 155
+    },
+    {
+      "number": 99,
+      "slug": "count-substrings",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 191
+    },
+    {
+      "number": 99,
+      "slug": "count-substrings",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 314
+    },
+    {
+      "number": 100,
+      "slug": "appy-and-contest",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 218
+    },
+    {
+      "number": 100,
+      "slug": "appy-and-contest",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 162
+    },
+    {
+      "number": 100,
+      "slug": "appy-and-contest",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 167
+    },
+    {
+      "number": 100,
+      "slug": "appy-and-contest",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 258
+    }
+  ]
+}

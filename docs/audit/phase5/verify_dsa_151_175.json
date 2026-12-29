@@ -1,0 +1,910 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_200_problems.json",
+  "checked": 100,
+  "passed": 100,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 151,
+      "slug": "kruskal-mst-really-special-subtree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 220
+    },
+    {
+      "number": 151,
+      "slug": "kruskal-mst-really-special-subtree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 133
+    },
+    {
+      "number": 151,
+      "slug": "kruskal-mst-really-special-subtree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 120
+    },
+    {
+      "number": 151,
+      "slug": "kruskal-mst-really-special-subtree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 370
+    },
+    {
+      "number": 152,
+      "slug": "fire-escape-routes",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 222
+    },
+    {
+      "number": 152,
+      "slug": "fire-escape-routes",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 122
+    },
+    {
+      "number": 152,
+      "slug": "fire-escape-routes",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 165
+    },
+    {
+      "number": 152,
+      "slug": "fire-escape-routes",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 321
+    },
+    {
+      "number": 153,
+      "slug": "fencing",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 235
+    },
+    {
+      "number": 153,
+      "slug": "fencing",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 124
+    },
+    {
+      "number": 153,
+      "slug": "fencing",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 191
+    },
+    {
+      "number": 153,
+      "slug": "fencing",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 335
+    },
+    {
+      "number": 154,
+      "slug": "implement-trie-prefix-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 221
+    },
+    {
+      "number": 154,
+      "slug": "implement-trie-prefix-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 194
+    },
+    {
+      "number": 154,
+      "slug": "implement-trie-prefix-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 134
+    },
+    {
+      "number": 154,
+      "slug": "implement-trie-prefix-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 376
+    },
+    {
+      "number": 155,
+      "slug": "contacts",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 217
+    },
+    {
+      "number": 155,
+      "slug": "contacts",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 222
+    },
+    {
+      "number": 155,
+      "slug": "contacts",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 160
+    },
+    {
+      "number": 155,
+      "slug": "contacts",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 349
+    },
+    {
+      "number": 156,
+      "slug": "redundant-connection",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 217
+    },
+    {
+      "number": 156,
+      "slug": "redundant-connection",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 129
+    },
+    {
+      "number": 156,
+      "slug": "redundant-connection",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 136
+    },
+    {
+      "number": 156,
+      "slug": "redundant-connection",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 378
+    },
+    {
+      "number": 157,
+      "slug": "components-in-a-graph",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 234
+    },
+    {
+      "number": 157,
+      "slug": "components-in-a-graph",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 234
+    },
+    {
+      "number": 157,
+      "slug": "components-in-a-graph",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 130
+    },
+    {
+      "number": 157,
+      "slug": "components-in-a-graph",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 364
+    },
+    {
+      "number": 158,
+      "slug": "chef-and-frogs",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 330
+    },
+    {
+      "number": 158,
+      "slug": "chef-and-frogs",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 133
+    },
+    {
+      "number": 158,
+      "slug": "chef-and-frogs",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 134
+    },
+    {
+      "number": 158,
+      "slug": "chef-and-frogs",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 492
+    },
+    {
+      "number": 159,
+      "slug": "merge-intervals",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 406
+    },
+    {
+      "number": 159,
+      "slug": "merge-intervals",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 223
+    },
+    {
+      "number": 159,
+      "slug": "merge-intervals",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 272
+    },
+    {
+      "number": 159,
+      "slug": "merge-intervals",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 525
+    },
+    {
+      "number": 160,
+      "slug": "greedy-florist",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 465
+    },
+    {
+      "number": 160,
+      "slug": "greedy-florist",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 241
+    },
+    {
+      "number": 160,
+      "slug": "greedy-florist",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 184
+    },
+    {
+      "number": 160,
+      "slug": "greedy-florist",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 506
+    },
+    {
+      "number": 161,
+      "slug": "hotel-bytelandia",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 224
+    },
+    {
+      "number": 161,
+      "slug": "hotel-bytelandia",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 234
+    },
+    {
+      "number": 161,
+      "slug": "hotel-bytelandia",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 400
+    },
+    {
+      "number": 161,
+      "slug": "hotel-bytelandia",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 707
+    },
+    {
+      "number": 162,
+      "slug": "edit-distance",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 302
+    },
+    {
+      "number": 162,
+      "slug": "edit-distance",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 218
+    },
+    {
+      "number": 162,
+      "slug": "edit-distance",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 329
+    },
+    {
+      "number": 162,
+      "slug": "edit-distance",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 671
+    },
+    {
+      "number": 163,
+      "slug": "longest-increasing-subsequence",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 607
+    },
+    {
+      "number": 163,
+      "slug": "longest-increasing-subsequence",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 553
+    },
+    {
+      "number": 163,
+      "slug": "longest-increasing-subsequence",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 599
+    },
+    {
+      "number": 163,
+      "slug": "longest-increasing-subsequence",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 743
+    },
+    {
+      "number": 164,
+      "slug": "coin-change",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 525
+    },
+    {
+      "number": 164,
+      "slug": "coin-change",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 333
+    },
+    {
+      "number": 164,
+      "slug": "coin-change",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 392
+    },
+    {
+      "number": 164,
+      "slug": "coin-change",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 755
+    },
+    {
+      "number": 165,
+      "slug": "longest-common-subsequence",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 529
+    },
+    {
+      "number": 165,
+      "slug": "longest-common-subsequence",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 298
+    },
+    {
+      "number": 165,
+      "slug": "longest-common-subsequence",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 619
+    },
+    {
+      "number": 165,
+      "slug": "longest-common-subsequence",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 698
+    },
+    {
+      "number": 166,
+      "slug": "sherlock-and-cost",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 485
+    },
+    {
+      "number": 166,
+      "slug": "sherlock-and-cost",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 268
+    },
+    {
+      "number": 166,
+      "slug": "sherlock-and-cost",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 387
+    },
+    {
+      "number": 166,
+      "slug": "sherlock-and-cost",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 787
+    },
+    {
+      "number": 167,
+      "slug": "abbreviation",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 338
+    },
+    {
+      "number": 167,
+      "slug": "abbreviation",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 308
+    },
+    {
+      "number": 167,
+      "slug": "abbreviation",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 234
+    },
+    {
+      "number": 167,
+      "slug": "abbreviation",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 435
+    },
+    {
+      "number": 168,
+      "slug": "polo-the-penguin-and-the-test",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 414
+    },
+    {
+      "number": 168,
+      "slug": "polo-the-penguin-and-the-test",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 207
+    },
+    {
+      "number": 168,
+      "slug": "polo-the-penguin-and-the-test",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 241
+    },
+    {
+      "number": 168,
+      "slug": "polo-the-penguin-and-the-test",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 744
+    },
+    {
+      "number": 169,
+      "slug": "k-concatenation",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 474
+    },
+    {
+      "number": 169,
+      "slug": "k-concatenation",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 501
+    },
+    {
+      "number": 169,
+      "slug": "k-concatenation",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 586
+    },
+    {
+      "number": 169,
+      "slug": "k-concatenation",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 857
+    },
+    {
+      "number": 170,
+      "slug": "sansa-and-xor",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 506
+    },
+    {
+      "number": 170,
+      "slug": "sansa-and-xor",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 385
+    },
+    {
+      "number": 170,
+      "slug": "sansa-and-xor",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 620
+    },
+    {
+      "number": 170,
+      "slug": "sansa-and-xor",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 791
+    },
+    {
+      "number": 171,
+      "slug": "interesting-xor",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 584
+    },
+    {
+      "number": 171,
+      "slug": "interesting-xor",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 705
+    },
+    {
+      "number": 171,
+      "slug": "interesting-xor",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 232
+    },
+    {
+      "number": 171,
+      "slug": "interesting-xor",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 968
+    },
+    {
+      "number": 172,
+      "slug": "bitwise-tuples",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 848
+    },
+    {
+      "number": 172,
+      "slug": "bitwise-tuples",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 740
+    },
+    {
+      "number": 172,
+      "slug": "bitwise-tuples",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 598
+    },
+    {
+      "number": 172,
+      "slug": "bitwise-tuples",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1433
+    },
+    {
+      "number": 173,
+      "slug": "count-k-primes",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1438
+    },
+    {
+      "number": 173,
+      "slug": "count-k-primes",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 518
+    },
+    {
+      "number": 173,
+      "slug": "count-k-primes",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 643
+    },
+    {
+      "number": 173,
+      "slug": "count-k-primes",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1494
+    },
+    {
+      "number": 174,
+      "slug": "prime-generator",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1922
+    },
+    {
+      "number": 174,
+      "slug": "prime-generator",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 814
+    },
+    {
+      "number": 174,
+      "slug": "prime-generator",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 781
+    },
+    {
+      "number": 174,
+      "slug": "prime-generator",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1211
+    },
+    {
+      "number": 175,
+      "slug": "gcd-queries",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 897
+    },
+    {
+      "number": 175,
+      "slug": "gcd-queries",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 629
+    },
+    {
+      "number": 175,
+      "slug": "gcd-queries",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 942
+    },
+    {
+      "number": 175,
+      "slug": "gcd-queries",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1284
+    }
+  ]
+}

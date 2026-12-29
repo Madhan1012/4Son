@@ -1,0 +1,67 @@
+{
+  "batch": "dsa_126_150",
+  "verified_total": 100,
+  "verified_passed": 96,
+  "confirmed_failures": [
+    {
+      "number": 128,
+      "slug": "koko-eating-bananas",
+      "languages_failed": ["python", "c", "rust", "java"],
+      "test_index": 3,
+      "input": "3 1000000000\n1000000000 1000000000 1000000000",
+      "expected": "3",
+      "actual": "4",
+      "verdict": "bank_defect_wrong_expected_output",
+      "proof": "With k=3, each pile takes ceil(10^9 / 3) = 333333334 hours, so total hours = 3 * 333333334 = 1000000002 > 1000000000 (invalid). With k=4, each pile takes ceil(10^9 / 4) = 250000000 hours, total hours = 750000000 <= 1000000000 (valid). Expected output '3' appears to come from the erroneous formula ceil(sum(piles) / h)."
+    }
+  ],
+  "wrong_outputs": [
+    {
+      "number": 128,
+      "slug": "koko-eating-bananas",
+      "test_index": 3,
+      "is_sample": false,
+      "input": "3 1000000000\n1000000000 1000000000 1000000000",
+      "expected_output": "3",
+      "correct_output": "4",
+      "reason": "ceil(10^9/3)*3 = 1000000002 > h=10^9; minimum integer k is 4 (ceil(10^9/4)*3 = 750000000 <= 10^9)."
+    }
+  ],
+  "unclear_statements": [
+    {
+      "number": 146,
+      "slug": "xor-with-smallest-element",
+      "issue": "Constraints state `1 <= A_i, X, Y <= 10^9`, but sample test case tc1 includes `X = 0` (`3 0 1000000\\n5 2 8`). Constraint should be `0 <= X <= 10^9`."
+    }
+  ],
+  "missing_edge_cases": [
+    {
+      "batch_note": "All 25 problems (#126-#150) have only 3-5 small test cases (max input length 66 chars), with no large/stress tests verifying stated time/memory limits (e.g., N=10^5 for #126, #129, #130, #131, #138, #140, #143, #144, #146)."
+    },
+    {
+      "number": 126,
+      "slug": "iron-magnet-and-wall",
+      "missing": "K=0 case, all-'X' / no-pairs case, multiple segments separated by 'X' with conducting sheets."
+    },
+    {
+      "number": 131,
+      "slug": "forest-gathering",
+      "missing": "N=10^5 overflow/performance test where R_i * m exceeds 64-bit signed integer range."
+    },
+    {
+      "number": 141,
+      "slug": "validate-binary-search-tree",
+      "missing": "INT_MIN (-2147483648) boundary node test (only INT_MAX is tested)."
+    },
+    {
+      "number": 148,
+      "slug": "course-schedule",
+      "missing": "m=0 (no prerequisites) and self-loop (`0 0`) edge cases."
+    },
+    {
+      "number": 149,
+      "slug": "network-delay-time",
+      "missing": "Zero-weight edges (`w=0`) and single-node graph (`n=1`)."
+    }
+  ]
+}

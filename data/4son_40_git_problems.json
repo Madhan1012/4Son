@@ -2390,7 +2390,7 @@
         "setup_sh": "git init -b main\necho 'ok' > app.py && git add . && git commit -m 'Init'\n",
         "stdin_data": null,
         "expected_stdout": null,
-        "verify_sh": "test -x .git/hooks/pre-commit\necho 'API_SECRET=supersecret' > bad.env\ngit add bad.env\nif git commit -m 'leak' >/dev/null 2>&1; then echo 'Hook failed to block API_SECRET=' >&2; exit 1; fi\ngit restore --staged bad.env && rm -f bad.env\necho 'PUBLIC_URL=https://example.com' > good.env\ngit add good.env\ngit commit -m 'clean commit' >/dev/null\ntest \"$(git log -1 --format=%s)\" = \"clean commit\"\n",
+        "verify_sh": "test -x .git/hooks/pre-commit\necho 'API_SECRET=supersecret' > bad.env\ngit add bad.env\nif git commit -m 'leak' >/dev/null 2>&1; then echo 'Hook failed to block API_SECRET=' >&2; exit 1; fi\ngit restore --staged bad.env && rm -f bad.env\necho 'PUBLIC_URL=https://example.com' > good.env\ngit add good.env\ngit commit -m 'clean commit' >/dev/null\n",
         "is_sample": true
       },
       {
@@ -2398,7 +2398,7 @@
         "setup_sh": "git init -b main\necho 'API_SECRET=old_leak' > legacy.env && git add . && git commit -m 'Legacy'\n",
         "stdin_data": null,
         "expected_stdout": null,
-        "verify_sh": "test -x .git/hooks/pre-commit\necho 'SAFE=1' > legacy.env\ngit add legacy.env\ngit commit -m 'remove secret' >/dev/null\ntest \"$(git log -1 --format=%s)\" = \"remove secret\"\n",
+        "verify_sh": "test -x .git/hooks/pre-commit\necho 'SAFE=1' > legacy.env\ngit add legacy.env\ngit commit -m 'remove secret' >/dev/null\n",
         "is_sample": true
       },
       {

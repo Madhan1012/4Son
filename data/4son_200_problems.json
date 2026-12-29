@@ -220,7 +220,7 @@
       },
       {
         "input": "4\n-1 -1 0 0",
-        "expected_output": "2",
+        "expected_output": "-1",
         "is_sample": false
       }
     ]
@@ -1585,7 +1585,7 @@
     "examples": [
       {
         "input": "4\n4\n1 2 2 1\n4\n1 1 1 2\n5\n3 5 2 4 1\n5\n1 2 1 5 4",
-        "output": "2\n1\n5\n3",
+        "output": "2\n2\n5\n3",
         "explanation": "In test 4, occupancy evolves: 1 -> 2 -> 1 -> 2 -> 3, peak is 3."
       }
     ],
@@ -1617,7 +1617,7 @@
     "test_cases": [
       {
         "input": "4\n4\n1 2 2 1\n4\n1 1 1 2\n5\n3 5 2 4 1\n5\n1 2 1 5 4",
-        "expected_output": "2\n1\n5\n3",
+        "expected_output": "2\n2\n5\n3",
         "is_sample": true
       },
       {
@@ -9105,7 +9105,7 @@
       },
       {
         "input": "3 1000000000\n1000000000 1000000000 1000000000",
-        "expected_output": "3",
+        "expected_output": "4",
         "is_sample": false
       }
     ]

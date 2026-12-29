@@ -1,0 +1,121 @@
+{
+  "batch": "dsa_151_175",
+  "verified_total": 100,
+  "verified_passed": 100,
+  "confirmed_failures": [],
+  "wrong_outputs": [],
+  "unclear_statements": [
+    {
+      "number": 153,
+      "slug": "fencing",
+      "note": "Constraints do not explicitly state whether the K plant coordinates are guaranteed distinct or 1-indexed within [1..R] x [1..C]."
+    },
+    {
+      "number": 155,
+      "slug": "contacts",
+      "note": "Does not explicitly clarify whether duplicate `add` names are counted multiple times (multiset) or deduplicated (set)."
+    },
+    {
+      "number": 174,
+      "slug": "prime-generator",
+      "note": "Does not specify expected blank-line formatting if a test case range [m, n] contains zero primes."
+    }
+  ],
+  "missing_edge_cases": [
+    {
+      "number": 151,
+      "slug": "kruskal-mst-really-special-subtree",
+      "note": "No zero-weight edge (w=0), parallel edge, or large n/m performance test (max input 52 bytes)."
+    },
+    {
+      "number": 152,
+      "slug": "fire-escape-routes",
+      "note": "No test where the product of component sizes exceeds 10^9 + 7 (max expected ways is 8), so modulo logic is untested."
+    },
+    {
+      "number": 153,
+      "slug": "fencing",
+      "note": "No large K performance test (max input 65 bytes)."
+    },
+    {
+      "number": 154,
+      "slug": "implement-trie-prefix-tree",
+      "note": "No duplicate insert, max-length word, or large q performance test."
+    },
+    {
+      "number": 155,
+      "slug": "contacts",
+      "note": "No duplicate `add` name test or large n performance test."
+    },
+    {
+      "number": 157,
+      "slug": "components-in-a-graph",
+      "note": "No large n performance test (max input 21 bytes)."
+    },
+    {
+      "number": 158,
+      "slug": "chef-and-frogs",
+      "note": "No self-query (X == Y), duplicate coordinate with K > 0, or large N/P performance test."
+    },
+    {
+      "number": 159,
+      "slug": "merge-intervals",
+      "note": "No fully nested interval test (e.g. [1, 10] followed by [2, 5]) to catch bugs that overwrite cur_end without taking max."
+    },
+    {
+      "number": 160,
+      "slug": "greedy-florist",
+      "note": "No large c[i] test requiring 64-bit integer output (max expected output is 29)."
+    },
+    {
+      "number": 162,
+      "slug": "edit-distance",
+      "note": "Input Format explicitly states strings may be empty (0 <= len <= 500), yet no test case includes an empty string."
+    },
+    {
+      "number": 163,
+      "slug": "longest-increasing-subsequence",
+      "note": "No negative numbers test (constraints allow -10^4..10^4) and no n=1 test."
+    },
+    {
+      "number": 164,
+      "slug": "coin-change",
+      "note": "No coin denomination larger than amount or near 2^31-1 to catch overflow/out-of-bounds bugs."
+    },
+    {
+      "number": 165,
+      "slug": "longest-common-subsequence",
+      "note": "Only very short strings tested (max input 9 bytes); no stress test."
+    },
+    {
+      "number": 166,
+      "slug": "sherlock-and-cost",
+      "note": "No large n performance test (max input 28 bytes)."
+    },
+    {
+      "number": 169,
+      "slug": "k-concatenation",
+      "note": "No K >= 3 case with sum(A) <= 0 where the optimal subarray wraps across two copies."
+    },
+    {
+      "number": 170,
+      "slug": "sansa-and-xor",
+      "note": "No large n test (max n=5)."
+    },
+    {
+      "number": 173,
+      "slug": "count-k-primes",
+      "note": "No K=4 query and no large T performance test (max T=4)."
+    },
+    {
+      "number": 174,
+      "slug": "prime-generator",
+      "note": "No test case whose interval [m, n] contains zero primes."
+    },
+    {
+      "number": 175,
+      "slug": "gcd-queries",
+      "note": "No large N/Q performance test (max input 26 bytes)."
+    }
+  ]
+}

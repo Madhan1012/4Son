@@ -1,0 +1,86 @@
+{
+  "batch": "dsa_176_200",
+  "verified_total": 100,
+  "verified_passed": 100,
+  "confirmed_failures": [],
+  "wrong_outputs": [],
+  "unclear_statements": [
+    {
+      "number": 187,
+      "slug": "binary-tree-maximum-path-sum",
+      "issue": "States 'level-order format (null for missing nodes)' without specifying whether null nodes omit their children (LeetCode BFS-queue encoding) or reserve slots (heap 2*i+1 indexing). Current test cases agree under both, but skewed trees with internal nulls would be ambiguous."
+    },
+    {
+      "number": 189,
+      "slug": "maximum-sum-bst-in-binary-tree",
+      "issue": "Same level-order ambiguity as #187: does not explicitly specify LeetCode BFS-queue encoding vs heap indexing for null nodes."
+    },
+    {
+      "number": 200,
+      "slug": "xor-with-subset",
+      "issue": "Constraint mismatch: constraints_md states '1 <= K, A_i <= 1000', but TC1 includes a query with K = 0 ('4 0\\n8 1 2 12'). Should be '0 <= K <= 1000' (or fix TC1)."
+    }
+  ],
+  "missing_edge_cases": [
+    {
+      "number": 176,
+      "slug": "first-missing-positive",
+      "note": "No negative-only, single-element, INT_MIN/INT_MAX boundary, or large O(n) stress test."
+    },
+    {
+      "number": 180,
+      "slug": "largest-rectangle-in-histogram",
+      "note": "No zero-height bars, single bar, or large n=10^5 stress test."
+    },
+    {
+      "number": 182,
+      "slug": "chefs-in-queue",
+      "note": "No test case exercising modulo 10^9+7 overflow protection or large n."
+    },
+    {
+      "number": 185,
+      "slug": "maximum-subarray-sum",
+      "note": "Only 3 tiny test cases; no stress test for O(n log n) requirement (n=10^5) or a[i] near 10^18."
+    },
+    {
+      "number": 188,
+      "slug": "subtree-removal",
+      "note": "Only 3 small test cases; no deep chain tree test for recursion-depth / iterative DFS or 64-bit overflow."
+    },
+    {
+      "number": 190,
+      "slug": "minimum-average-waiting-time",
+      "note": "No large test case where total waiting time overflows 64-bit signed integer."
+    },
+    {
+      "number": 191,
+      "slug": "ipc-trainers",
+      "note": "No test where trainer arrives on day D_i > D (already excluded by constraint) or large n/D stress test."
+    },
+    {
+      "number": 193,
+      "slug": "dijkstra-shortest-reach-2",
+      "note": "No disconnected graph with multiple test cases in one input or large dense graph stress test."
+    },
+    {
+      "number": 194,
+      "slug": "chef-and-reversing",
+      "note": "No test with self-loops, duplicate edges, or n=1."
+    },
+    {
+      "number": 196,
+      "slug": "no-prefix-set",
+      "note": "No exact-duplicate string test case (statement explicitly mentions exact duplicates)."
+    },
+    {
+      "number": 197,
+      "slug": "galactik-football",
+      "note": "No single-planet (N=1, M=0) test case."
+    },
+    {
+      "number": 199,
+      "slug": "maximum-profit-in-job-scheduling",
+      "note": "No large n=5*10^4 stress test."
+    }
+  ]
+}

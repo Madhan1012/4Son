@@ -1,0 +1,910 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_200_problems.json",
+  "checked": 100,
+  "passed": 100,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 26,
+      "slug": "move-zeroes",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 487
+    },
+    {
+      "number": 26,
+      "slug": "move-zeroes",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 319
+    },
+    {
+      "number": 26,
+      "slug": "move-zeroes",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 312
+    },
+    {
+      "number": 26,
+      "slug": "move-zeroes",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 718
+    },
+    {
+      "number": 27,
+      "slug": "squares-of-a-sorted-array",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 454
+    },
+    {
+      "number": 27,
+      "slug": "squares-of-a-sorted-array",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 270
+    },
+    {
+      "number": 27,
+      "slug": "squares-of-a-sorted-array",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 580
+    },
+    {
+      "number": 27,
+      "slug": "squares-of-a-sorted-array",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 598
+    },
+    {
+      "number": 28,
+      "slug": "cops-and-the-thief-devu",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 316
+    },
+    {
+      "number": 28,
+      "slug": "cops-and-the-thief-devu",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 228
+    },
+    {
+      "number": 28,
+      "slug": "cops-and-the-thief-devu",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 239
+    },
+    {
+      "number": 28,
+      "slug": "cops-and-the-thief-devu",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 452
+    },
+    {
+      "number": 29,
+      "slug": "best-time-to-buy-and-sell-stock",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 464
+    },
+    {
+      "number": 29,
+      "slug": "best-time-to-buy-and-sell-stock",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 279
+    },
+    {
+      "number": 29,
+      "slug": "best-time-to-buy-and-sell-stock",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 277
+    },
+    {
+      "number": 29,
+      "slug": "best-time-to-buy-and-sell-stock",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 524
+    },
+    {
+      "number": 30,
+      "slug": "contains-duplicate-ii",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 412
+    },
+    {
+      "number": 30,
+      "slug": "contains-duplicate-ii",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 315
+    },
+    {
+      "number": 30,
+      "slug": "contains-duplicate-ii",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 348
+    },
+    {
+      "number": 30,
+      "slug": "contains-duplicate-ii",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 533
+    },
+    {
+      "number": 31,
+      "slug": "subarray-division",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 474
+    },
+    {
+      "number": 31,
+      "slug": "subarray-division",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 332
+    },
+    {
+      "number": 31,
+      "slug": "subarray-division",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 296
+    },
+    {
+      "number": 31,
+      "slug": "subarray-division",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 568
+    },
+    {
+      "number": 32,
+      "slug": "chef-and-subarray",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 510
+    },
+    {
+      "number": 32,
+      "slug": "chef-and-subarray",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 266
+    },
+    {
+      "number": 32,
+      "slug": "chef-and-subarray",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 284
+    },
+    {
+      "number": 32,
+      "slug": "chef-and-subarray",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 525
+    },
+    {
+      "number": 33,
+      "slug": "merge-two-sorted-lists",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 463
+    },
+    {
+      "number": 33,
+      "slug": "merge-two-sorted-lists",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 323
+    },
+    {
+      "number": 33,
+      "slug": "merge-two-sorted-lists",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 339
+    },
+    {
+      "number": 33,
+      "slug": "merge-two-sorted-lists",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 569
+    },
+    {
+      "number": 34,
+      "slug": "linked-list-cycle",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 466
+    },
+    {
+      "number": 34,
+      "slug": "linked-list-cycle",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 317
+    },
+    {
+      "number": 34,
+      "slug": "linked-list-cycle",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 262
+    },
+    {
+      "number": 34,
+      "slug": "linked-list-cycle",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 644
+    },
+    {
+      "number": 35,
+      "slug": "intersection-of-two-linked-lists",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 466
+    },
+    {
+      "number": 35,
+      "slug": "intersection-of-two-linked-lists",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 303
+    },
+    {
+      "number": 35,
+      "slug": "intersection-of-two-linked-lists",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 403
+    },
+    {
+      "number": 35,
+      "slug": "intersection-of-two-linked-lists",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 528
+    },
+    {
+      "number": 36,
+      "slug": "reverse-linked-list",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 480
+    },
+    {
+      "number": 36,
+      "slug": "reverse-linked-list",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 517
+    },
+    {
+      "number": 36,
+      "slug": "reverse-linked-list",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 327
+    },
+    {
+      "number": 36,
+      "slug": "reverse-linked-list",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 520
+    },
+    {
+      "number": 37,
+      "slug": "insert-node-sorted-doubly-linked-list",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 235
+    },
+    {
+      "number": 37,
+      "slug": "insert-node-sorted-doubly-linked-list",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 195
+    },
+    {
+      "number": 37,
+      "slug": "insert-node-sorted-doubly-linked-list",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 201
+    },
+    {
+      "number": 37,
+      "slug": "insert-node-sorted-doubly-linked-list",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 525
+    },
+    {
+      "number": 38,
+      "slug": "reverse-a-doubly-linked-list",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 329
+    },
+    {
+      "number": 38,
+      "slug": "reverse-a-doubly-linked-list",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 201
+    },
+    {
+      "number": 38,
+      "slug": "reverse-a-doubly-linked-list",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 298
+    },
+    {
+      "number": 38,
+      "slug": "reverse-a-doubly-linked-list",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 383
+    },
+    {
+      "number": 39,
+      "slug": "valid-parentheses",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 553
+    },
+    {
+      "number": 39,
+      "slug": "valid-parentheses",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 359
+    },
+    {
+      "number": 39,
+      "slug": "valid-parentheses",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 254
+    },
+    {
+      "number": 39,
+      "slug": "valid-parentheses",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 618
+    },
+    {
+      "number": 40,
+      "slug": "next-greater-element-i",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 495
+    },
+    {
+      "number": 40,
+      "slug": "next-greater-element-i",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 195
+    },
+    {
+      "number": 40,
+      "slug": "next-greater-element-i",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 276
+    },
+    {
+      "number": 40,
+      "slug": "next-greater-element-i",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 512
+    },
+    {
+      "number": 41,
+      "slug": "equal-stacks",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 219
+    },
+    {
+      "number": 41,
+      "slug": "equal-stacks",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 124
+    },
+    {
+      "number": 41,
+      "slug": "equal-stacks",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 134
+    },
+    {
+      "number": 41,
+      "slug": "equal-stacks",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 372
+    },
+    {
+      "number": 42,
+      "slug": "snake-procession",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 227
+    },
+    {
+      "number": 42,
+      "slug": "snake-procession",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 221
+    },
+    {
+      "number": 42,
+      "slug": "snake-procession",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 202
+    },
+    {
+      "number": 42,
+      "slug": "snake-procession",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 378
+    },
+    {
+      "number": 43,
+      "slug": "implement-queue-using-stacks",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 215
+    },
+    {
+      "number": 43,
+      "slug": "implement-queue-using-stacks",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 145
+    },
+    {
+      "number": 43,
+      "slug": "implement-queue-using-stacks",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 158
+    },
+    {
+      "number": 43,
+      "slug": "implement-queue-using-stacks",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 548
+    },
+    {
+      "number": 44,
+      "slug": "number-of-recent-calls",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 470
+    },
+    {
+      "number": 44,
+      "slug": "number-of-recent-calls",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 172
+    },
+    {
+      "number": 44,
+      "slug": "number-of-recent-calls",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 363
+    },
+    {
+      "number": 44,
+      "slug": "number-of-recent-calls",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 576
+    },
+    {
+      "number": 45,
+      "slug": "search-insert-position",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 503
+    },
+    {
+      "number": 45,
+      "slug": "search-insert-position",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 490
+    },
+    {
+      "number": 45,
+      "slug": "search-insert-position",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 256
+    },
+    {
+      "number": 45,
+      "slug": "search-insert-position",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 479
+    },
+    {
+      "number": 46,
+      "slug": "sqrtx",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 6,
+      "total": 6,
+      "runtime_ms": 837
+    },
+    {
+      "number": 46,
+      "slug": "sqrtx",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 6,
+      "total": 6,
+      "runtime_ms": 412
+    },
+    {
+      "number": 46,
+      "slug": "sqrtx",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 6,
+      "total": 6,
+      "runtime_ms": 395
+    },
+    {
+      "number": 46,
+      "slug": "sqrtx",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 6,
+      "total": 6,
+      "runtime_ms": 706
+    },
+    {
+      "number": 47,
+      "slug": "binary-search",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 414
+    },
+    {
+      "number": 47,
+      "slug": "binary-search",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 282
+    },
+    {
+      "number": 47,
+      "slug": "binary-search",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 338
+    },
+    {
+      "number": 47,
+      "slug": "binary-search",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 472
+    },
+    {
+      "number": 48,
+      "slug": "uncle-johny",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 220
+    },
+    {
+      "number": 48,
+      "slug": "uncle-johny",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 129
+    },
+    {
+      "number": 48,
+      "slug": "uncle-johny",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 239
+    },
+    {
+      "number": 48,
+      "slug": "uncle-johny",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 378
+    },
+    {
+      "number": 49,
+      "slug": "palindrome-linked-list",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 555
+    },
+    {
+      "number": 49,
+      "slug": "palindrome-linked-list",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 363
+    },
+    {
+      "number": 49,
+      "slug": "palindrome-linked-list",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 288
+    },
+    {
+      "number": 49,
+      "slug": "palindrome-linked-list",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 576
+    },
+    {
+      "number": 50,
+      "slug": "fibonacci-number",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 547
+    },
+    {
+      "number": 50,
+      "slug": "fibonacci-number",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 343
+    },
+    {
+      "number": 50,
+      "slug": "fibonacci-number",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 327
+    },
+    {
+      "number": 50,
+      "slug": "fibonacci-number",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 463
+    }
+  ]
+}

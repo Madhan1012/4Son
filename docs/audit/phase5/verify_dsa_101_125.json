@@ -1,0 +1,910 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_200_problems.json",
+  "checked": 100,
+  "passed": 100,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 101,
+      "slug": "maximum-subarray",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1567
+    },
+    {
+      "number": 101,
+      "slug": "maximum-subarray",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1644
+    },
+    {
+      "number": 101,
+      "slug": "maximum-subarray",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1340
+    },
+    {
+      "number": 101,
+      "slug": "maximum-subarray",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1368
+    },
+    {
+      "number": 102,
+      "slug": "spiral-matrix",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1236
+    },
+    {
+      "number": 102,
+      "slug": "spiral-matrix",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1320
+    },
+    {
+      "number": 102,
+      "slug": "spiral-matrix",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 818
+    },
+    {
+      "number": 102,
+      "slug": "spiral-matrix",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 2275
+    },
+    {
+      "number": 103,
+      "slug": "product-of-array-except-self",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1332
+    },
+    {
+      "number": 103,
+      "slug": "product-of-array-except-self",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1181
+    },
+    {
+      "number": 103,
+      "slug": "product-of-array-except-self",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1172
+    },
+    {
+      "number": 103,
+      "slug": "product-of-array-except-self",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1132
+    },
+    {
+      "number": 104,
+      "slug": "new-year-chaos",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1118
+    },
+    {
+      "number": 104,
+      "slug": "new-year-chaos",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1018
+    },
+    {
+      "number": 104,
+      "slug": "new-year-chaos",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 513
+    },
+    {
+      "number": 104,
+      "slug": "new-year-chaos",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1544
+    },
+    {
+      "number": 105,
+      "slug": "zombie-and-the-caves",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 738
+    },
+    {
+      "number": 105,
+      "slug": "zombie-and-the-caves",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 695
+    },
+    {
+      "number": 105,
+      "slug": "zombie-and-the-caves",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 803
+    },
+    {
+      "number": 105,
+      "slug": "zombie-and-the-caves",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 766
+    },
+    {
+      "number": 106,
+      "slug": "sherlock-and-valid-string",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1877
+    },
+    {
+      "number": 106,
+      "slug": "sherlock-and-valid-string",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1159
+    },
+    {
+      "number": 106,
+      "slug": "sherlock-and-valid-string",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 840
+    },
+    {
+      "number": 106,
+      "slug": "sherlock-and-valid-string",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1941
+    },
+    {
+      "number": 107,
+      "slug": "highest-value-palindrome",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1106
+    },
+    {
+      "number": 107,
+      "slug": "highest-value-palindrome",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 939
+    },
+    {
+      "number": 107,
+      "slug": "highest-value-palindrome",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1407
+    },
+    {
+      "number": 107,
+      "slug": "highest-value-palindrome",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 2089
+    },
+    {
+      "number": 108,
+      "slug": "group-anagrams",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 537
+    },
+    {
+      "number": 108,
+      "slug": "group-anagrams",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 486
+    },
+    {
+      "number": 108,
+      "slug": "group-anagrams",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 911
+    },
+    {
+      "number": 108,
+      "slug": "group-anagrams",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 1008
+    },
+    {
+      "number": 109,
+      "slug": "longest-consecutive-sequence",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 973
+    },
+    {
+      "number": 109,
+      "slug": "longest-consecutive-sequence",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1025
+    },
+    {
+      "number": 109,
+      "slug": "longest-consecutive-sequence",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1012
+    },
+    {
+      "number": 109,
+      "slug": "longest-consecutive-sequence",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1215
+    },
+    {
+      "number": 110,
+      "slug": "count-triplets",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1167
+    },
+    {
+      "number": 110,
+      "slug": "count-triplets",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 801
+    },
+    {
+      "number": 110,
+      "slug": "count-triplets",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 835
+    },
+    {
+      "number": 110,
+      "slug": "count-triplets",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1002
+    },
+    {
+      "number": 111,
+      "slug": "container-with-most-water",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 835
+    },
+    {
+      "number": 111,
+      "slug": "container-with-most-water",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 741
+    },
+    {
+      "number": 111,
+      "slug": "container-with-most-water",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 975
+    },
+    {
+      "number": 111,
+      "slug": "container-with-most-water",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 770
+    },
+    {
+      "number": 112,
+      "slug": "3sum",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 901
+    },
+    {
+      "number": 112,
+      "slug": "3sum",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 542
+    },
+    {
+      "number": 112,
+      "slug": "3sum",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 504
+    },
+    {
+      "number": 112,
+      "slug": "3sum",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 697
+    },
+    {
+      "number": 113,
+      "slug": "pairs",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 496
+    },
+    {
+      "number": 113,
+      "slug": "pairs",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 408
+    },
+    {
+      "number": 113,
+      "slug": "pairs",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 243
+    },
+    {
+      "number": 113,
+      "slug": "pairs",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 522
+    },
+    {
+      "number": 114,
+      "slug": "longest-substring-without-repeating-characters",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 873
+    },
+    {
+      "number": 114,
+      "slug": "longest-substring-without-repeating-characters",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 625
+    },
+    {
+      "number": 114,
+      "slug": "longest-substring-without-repeating-characters",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 497
+    },
+    {
+      "number": 114,
+      "slug": "longest-substring-without-repeating-characters",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 1138
+    },
+    {
+      "number": 115,
+      "slug": "longest-repeating-character-replacement",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 595
+    },
+    {
+      "number": 115,
+      "slug": "longest-repeating-character-replacement",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 498
+    },
+    {
+      "number": 115,
+      "slug": "longest-repeating-character-replacement",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 402
+    },
+    {
+      "number": 115,
+      "slug": "longest-repeating-character-replacement",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 750
+    },
+    {
+      "number": 116,
+      "slug": "fraudulent-activity-notifications",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 437
+    },
+    {
+      "number": 116,
+      "slug": "fraudulent-activity-notifications",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 450
+    },
+    {
+      "number": 116,
+      "slug": "fraudulent-activity-notifications",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 286
+    },
+    {
+      "number": 116,
+      "slug": "fraudulent-activity-notifications",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 542
+    },
+    {
+      "number": 117,
+      "slug": "add-two-numbers",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 622
+    },
+    {
+      "number": 117,
+      "slug": "add-two-numbers",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 368
+    },
+    {
+      "number": 117,
+      "slug": "add-two-numbers",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 755
+    },
+    {
+      "number": 117,
+      "slug": "add-two-numbers",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 1047
+    },
+    {
+      "number": 118,
+      "slug": "reorder-list",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 593
+    },
+    {
+      "number": 118,
+      "slug": "reorder-list",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 347
+    },
+    {
+      "number": 118,
+      "slug": "reorder-list",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 303
+    },
+    {
+      "number": 118,
+      "slug": "reorder-list",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 930
+    },
+    {
+      "number": 119,
+      "slug": "lru-cache",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 510
+    },
+    {
+      "number": 119,
+      "slug": "lru-cache",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 416
+    },
+    {
+      "number": 119,
+      "slug": "lru-cache",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 556
+    },
+    {
+      "number": 119,
+      "slug": "lru-cache",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 538
+    },
+    {
+      "number": 120,
+      "slug": "evaluate-reverse-polish-notation",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 615
+    },
+    {
+      "number": 120,
+      "slug": "evaluate-reverse-polish-notation",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 294
+    },
+    {
+      "number": 120,
+      "slug": "evaluate-reverse-polish-notation",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 412
+    },
+    {
+      "number": 120,
+      "slug": "evaluate-reverse-polish-notation",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 788
+    },
+    {
+      "number": 121,
+      "slug": "daily-temperatures",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 673
+    },
+    {
+      "number": 121,
+      "slug": "daily-temperatures",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 386
+    },
+    {
+      "number": 121,
+      "slug": "daily-temperatures",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 549
+    },
+    {
+      "number": 121,
+      "slug": "daily-temperatures",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 603
+    },
+    {
+      "number": 122,
+      "slug": "simple-text-editor",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 496
+    },
+    {
+      "number": 122,
+      "slug": "simple-text-editor",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 386
+    },
+    {
+      "number": 122,
+      "slug": "simple-text-editor",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 248
+    },
+    {
+      "number": 122,
+      "slug": "simple-text-editor",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 367
+    },
+    {
+      "number": 123,
+      "slug": "compilers-and-parsers",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 402
+    },
+    {
+      "number": 123,
+      "slug": "compilers-and-parsers",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 242
+    },
+    {
+      "number": 123,
+      "slug": "compilers-and-parsers",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 206
+    },
+    {
+      "number": 123,
+      "slug": "compilers-and-parsers",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 395
+    },
+    {
+      "number": 124,
+      "slug": "design-circular-queue",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 275
+    },
+    {
+      "number": 124,
+      "slug": "design-circular-queue",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 230
+    },
+    {
+      "number": 124,
+      "slug": "design-circular-queue",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 195
+    },
+    {
+      "number": 124,
+      "slug": "design-circular-queue",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 266
+    },
+    {
+      "number": 125,
+      "slug": "castle-on-the-grid",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 499
+    },
+    {
+      "number": 125,
+      "slug": "castle-on-the-grid",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 295
+    },
+    {
+      "number": 125,
+      "slug": "castle-on-the-grid",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 266
+    },
+    {
+      "number": 125,
+      "slug": "castle-on-the-grid",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 439
+    }
+  ]
+}

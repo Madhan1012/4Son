@@ -1841,7 +1841,7 @@
       "CTEs & Subqueries",
       "Healthcare"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -2159,7 +2159,7 @@
       "In SQLite, compare calendar dates with `date(e.signup_date, '+1 day') = date(t.action_date)`."
     ],
     "starter_sql": "-- Write your SQLite query below. Return columns: user_id\n",
-    "reference_sql": "SELECT DISTINCT e.user_id\nFROM emails e\nJOIN texts t ON e.email_id = t.email_id\nWHERE t.signup_action = 'Confirmed'\n  AND date(e.signup_date, '+1 day') = date(t.action_date);",
+    "reference_sql": "SELECT DISTINCT e.user_id\nFROM emails e\nJOIN texts t ON e.email_id = t.email_id\nWHERE t.signup_action = 'Confirmed'\n  AND date(e.signup_date, '+1 day') = date(t.action_date)\n  AND NOT EXISTS (\n      SELECT 1\n      FROM texts t0\n      WHERE t0.email_id = e.email_id\n        AND t0.signup_action = 'Confirmed'\n        AND date(t0.action_date) = date(e.signup_date)\n  );",
     "test_cases": [
       {
         "case_name": "Standard sign-up confirmation funnel",
@@ -2195,6 +2195,15 @@
         ],
         "expected_rows": [],
         "is_sample": false
+      },
+      {
+        "case_name": "Confirmed on both sign-up day and next day excluded",
+        "seed_sql": "INSERT INTO emails VALUES (1,100,'2023-05-01 09:00:00');\nINSERT INTO texts VALUES (1,1,'Confirmed','2023-05-01 12:00:00'),(2,1,'Confirmed','2023-05-02 09:00:00');",
+        "expected_columns": [
+          "user_id"
+        ],
+        "expected_rows": [],
+        "is_sample": false
       }
     ]
   },
@@ -2210,7 +2219,7 @@
       "Multi-Table & Self Joins",
       "HR/Payroll"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -3014,7 +3023,7 @@
       "Aggregations & HAVING",
       "SaaS/Subscriptions"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -3343,7 +3352,7 @@
       "Multi-Table & Self Joins",
       "Retail/Marketing"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -3497,7 +3506,7 @@
       "Filtering & Conditional Logic",
       "HR/Payroll"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -3575,7 +3584,7 @@
       "Aggregations & HAVING",
       "HR/Payroll"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -3630,6 +3639,19 @@
         "expected_rows": [
           [
             0
+          ]
+        ],
+        "is_sample": false
+      },
+      {
+        "case_name": "Fractional error below 0.5 still rounds up (74.25 -> 75)",
+        "seed_sql": "INSERT INTO EMPLOYEES VALUES (1,'A',100),(2,'B',100),(3,'C',100),(4,'D',11);",
+        "expected_columns": [
+          "salary_error"
+        ],
+        "expected_rows": [
+          [
+            75
           ]
         ],
         "is_sample": false
@@ -5516,7 +5538,7 @@
       "Aggregations & HAVING",
       "Healthcare"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -6193,7 +6215,7 @@
       "Time-Series & Rolling Metrics",
       "Supply Chain/Inventory"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -6584,6 +6606,29 @@
             10.67,
             "Alpha: 10.0",
             "Alpha: 10.0"
+          ]
+        ],
+        "is_sample": false
+      },
+      {
+        "case_name": "Non-terminating ratios require rounding to 2 decimals",
+        "seed_sql": "INSERT INTO interest_map VALUES (1,'A'),(2,'B'),(3,'C');\nINSERT INTO interest_metrics VALUES ('2020-01',1,10.0,3.0),('2020-02',2,14.0,3.0),('2020-03',3,17.0,3.0);",
+        "expected_columns": [
+          "month_year",
+          "interest_name",
+          "max_index_composition",
+          "rolling_3m_avg",
+          "one_month_ago",
+          "two_months_ago"
+        ],
+        "expected_rows": [
+          [
+            "2020-03",
+            "C",
+            5.67,
+            4.56,
+            "B: 4.67",
+            "A: 3.33"
           ]
         ],
         "is_sample": false
@@ -7888,7 +7933,7 @@
       "CTEs & Subqueries",
       "Social Media/Streaming"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -7967,7 +8012,7 @@
       "Deduplication & Point-in-Time",
       "Healthcare"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,
@@ -8056,7 +8101,7 @@
       "Sum `square_footage` and `COUNT(*)` per `item_type`, floor `500000.0 / prime_batch_sqft` via `CAST(... AS INTEGER)`, then allocate remaining space to `not_prime`."
     ],
     "starter_sql": "-- Write your SQLite query below. Return columns: item_type, item_count\n",
-    "reference_sql": "WITH summary AS (\n    SELECT item_type,\n           COUNT(*) AS sku_cnt,\n           SUM(square_footage) AS batch_sqft\n    FROM inventory\n    GROUP BY item_type\n),\nprime_alloc AS (\n    SELECT sku_cnt,\n           batch_sqft,\n           CAST(500000.0 / batch_sqft AS INTEGER) AS prime_batches\n    FROM summary\n    WHERE item_type = 'prime_eligible'\n),\nnot_prime_alloc AS (\n    SELECT s.sku_cnt,\n           CAST((500000.0 - p.prime_batches * p.batch_sqft) / s.batch_sqft AS INTEGER) AS np_batches\n    FROM summary s\n    CROSS JOIN prime_alloc p\n    WHERE s.item_type = 'not_prime'\n)\nSELECT 'prime_eligible' AS item_type, prime_batches * sku_cnt AS item_count FROM prime_alloc\nUNION ALL\nSELECT 'not_prime' AS item_type, np_batches * sku_cnt AS item_count FROM not_prime_alloc;",
+    "reference_sql": "WITH summary AS (\n    SELECT item_type,\n           COUNT(*) AS sku_cnt,\n           ROUND(SUM(square_footage), 6) AS batch_sqft\n    FROM inventory\n    GROUP BY item_type\n),\nprime_alloc AS (\n    SELECT sku_cnt,\n           batch_sqft,\n           CAST((500000.0 + 1e-9) / batch_sqft AS INTEGER) AS prime_batches\n    FROM summary\n    WHERE item_type = 'prime_eligible'\n),\nnot_prime_alloc AS (\n    SELECT s.sku_cnt,\n           CAST((ROUND(500000.0 - p.prime_batches * p.batch_sqft, 6) + 1e-9) / s.batch_sqft AS INTEGER) AS np_batches\n    FROM summary s\n    CROSS JOIN prime_alloc p\n    WHERE s.item_type = 'not_prime'\n)\nSELECT 'prime_eligible' AS item_type, prime_batches * sku_cnt AS item_count FROM prime_alloc\nUNION ALL\nSELECT 'not_prime' AS item_type, np_batches * sku_cnt AS item_count FROM not_prime_alloc;",
     "test_cases": [
       {
         "case_name": "Official DataLemur warehouse storage case",
@@ -8114,6 +8159,25 @@
           ]
         ],
         "is_sample": false
+      },
+      {
+        "case_name": "Decimal square footage without binary float drift",
+        "seed_sql": "INSERT INTO inventory VALUES (1,'prime_eligible','p1',0.1),(2,'prime_eligible','p2',0.2),(3,'not_prime','n1',0.1);",
+        "expected_columns": [
+          "item_type",
+          "item_count"
+        ],
+        "expected_rows": [
+          [
+            "prime_eligible",
+            3333332
+          ],
+          [
+            "not_prime",
+            2
+          ]
+        ],
+        "is_sample": false
       }
     ]
   },
@@ -8129,7 +8193,7 @@
       "Recursive CTEs & Hierarchies",
       "Social Media/Streaming"
     ],
-    "order_sensitive": true,
+    "order_sensitive": false,
     "query_mode": "select",
     "verify_sql": null,
     "time_limit_ms": 2000,

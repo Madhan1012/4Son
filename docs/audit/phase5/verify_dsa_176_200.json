@@ -1,0 +1,910 @@
+{
+  "bank": "/home/madhan/Projects/4Son/data/4son_200_problems.json",
+  "checked": 100,
+  "passed": 100,
+  "failed_count": 0,
+  "missing": [],
+  "failures": [],
+  "results": [
+    {
+      "number": 176,
+      "slug": "first-missing-positive",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 547
+    },
+    {
+      "number": 176,
+      "slug": "first-missing-positive",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 458
+    },
+    {
+      "number": 176,
+      "slug": "first-missing-positive",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 401
+    },
+    {
+      "number": 176,
+      "slug": "first-missing-positive",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 700
+    },
+    {
+      "number": 177,
+      "slug": "trapping-rain-water",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 482
+    },
+    {
+      "number": 177,
+      "slug": "trapping-rain-water",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 217
+    },
+    {
+      "number": 177,
+      "slug": "trapping-rain-water",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 292
+    },
+    {
+      "number": 177,
+      "slug": "trapping-rain-water",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 512
+    },
+    {
+      "number": 178,
+      "slug": "minimum-window-substring",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 321
+    },
+    {
+      "number": 178,
+      "slug": "minimum-window-substring",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 316
+    },
+    {
+      "number": 178,
+      "slug": "minimum-window-substring",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 325
+    },
+    {
+      "number": 178,
+      "slug": "minimum-window-substring",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 467
+    },
+    {
+      "number": 179,
+      "slug": "reverse-nodes-in-k-group",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 364
+    },
+    {
+      "number": 179,
+      "slug": "reverse-nodes-in-k-group",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 300
+    },
+    {
+      "number": 179,
+      "slug": "reverse-nodes-in-k-group",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 281
+    },
+    {
+      "number": 179,
+      "slug": "reverse-nodes-in-k-group",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 442
+    },
+    {
+      "number": 180,
+      "slug": "largest-rectangle-in-histogram",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 475
+    },
+    {
+      "number": 180,
+      "slug": "largest-rectangle-in-histogram",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 325
+    },
+    {
+      "number": 180,
+      "slug": "largest-rectangle-in-histogram",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 312
+    },
+    {
+      "number": 180,
+      "slug": "largest-rectangle-in-histogram",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 516
+    },
+    {
+      "number": 181,
+      "slug": "poisonous-plants",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 461
+    },
+    {
+      "number": 181,
+      "slug": "poisonous-plants",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 316
+    },
+    {
+      "number": 181,
+      "slug": "poisonous-plants",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 308
+    },
+    {
+      "number": 181,
+      "slug": "poisonous-plants",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 5,
+      "total": 5,
+      "runtime_ms": 632
+    },
+    {
+      "number": 182,
+      "slug": "chefs-in-queue",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 482
+    },
+    {
+      "number": 182,
+      "slug": "chefs-in-queue",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 299
+    },
+    {
+      "number": 182,
+      "slug": "chefs-in-queue",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 284
+    },
+    {
+      "number": 182,
+      "slug": "chefs-in-queue",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 635
+    },
+    {
+      "number": 183,
+      "slug": "sliding-window-maximum",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 500
+    },
+    {
+      "number": 183,
+      "slug": "sliding-window-maximum",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 265
+    },
+    {
+      "number": 183,
+      "slug": "sliding-window-maximum",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 171
+    },
+    {
+      "number": 183,
+      "slug": "sliding-window-maximum",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 495
+    },
+    {
+      "number": 184,
+      "slug": "split-array-largest-sum",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 360
+    },
+    {
+      "number": 184,
+      "slug": "split-array-largest-sum",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 284
+    },
+    {
+      "number": 184,
+      "slug": "split-array-largest-sum",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 271
+    },
+    {
+      "number": 184,
+      "slug": "split-array-largest-sum",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 475
+    },
+    {
+      "number": 185,
+      "slug": "maximum-subarray-sum",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 332
+    },
+    {
+      "number": 185,
+      "slug": "maximum-subarray-sum",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 163
+    },
+    {
+      "number": 185,
+      "slug": "maximum-subarray-sum",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 134
+    },
+    {
+      "number": 185,
+      "slug": "maximum-subarray-sum",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 382
+    },
+    {
+      "number": 186,
+      "slug": "sudoku-solver",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 332
+    },
+    {
+      "number": 186,
+      "slug": "sudoku-solver",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 218
+    },
+    {
+      "number": 186,
+      "slug": "sudoku-solver",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 120
+    },
+    {
+      "number": 186,
+      "slug": "sudoku-solver",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 379
+    },
+    {
+      "number": 187,
+      "slug": "binary-tree-maximum-path-sum",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 527
+    },
+    {
+      "number": 187,
+      "slug": "binary-tree-maximum-path-sum",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 280
+    },
+    {
+      "number": 187,
+      "slug": "binary-tree-maximum-path-sum",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 295
+    },
+    {
+      "number": 187,
+      "slug": "binary-tree-maximum-path-sum",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 532
+    },
+    {
+      "number": 188,
+      "slug": "subtree-removal",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 274
+    },
+    {
+      "number": 188,
+      "slug": "subtree-removal",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 205
+    },
+    {
+      "number": 188,
+      "slug": "subtree-removal",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 245
+    },
+    {
+      "number": 188,
+      "slug": "subtree-removal",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 329
+    },
+    {
+      "number": 189,
+      "slug": "maximum-sum-bst-in-binary-tree",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 472
+    },
+    {
+      "number": 189,
+      "slug": "maximum-sum-bst-in-binary-tree",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 245
+    },
+    {
+      "number": 189,
+      "slug": "maximum-sum-bst-in-binary-tree",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 331
+    },
+    {
+      "number": 189,
+      "slug": "maximum-sum-bst-in-binary-tree",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 481
+    },
+    {
+      "number": 190,
+      "slug": "minimum-average-waiting-time",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 464
+    },
+    {
+      "number": 190,
+      "slug": "minimum-average-waiting-time",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 255
+    },
+    {
+      "number": 190,
+      "slug": "minimum-average-waiting-time",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 282
+    },
+    {
+      "number": 190,
+      "slug": "minimum-average-waiting-time",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 682
+    },
+    {
+      "number": 191,
+      "slug": "ipc-trainers",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 282
+    },
+    {
+      "number": 191,
+      "slug": "ipc-trainers",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 201
+    },
+    {
+      "number": 191,
+      "slug": "ipc-trainers",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 227
+    },
+    {
+      "number": 191,
+      "slug": "ipc-trainers",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 536
+    },
+    {
+      "number": 192,
+      "slug": "word-ladder",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 512
+    },
+    {
+      "number": 192,
+      "slug": "word-ladder",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 252
+    },
+    {
+      "number": 192,
+      "slug": "word-ladder",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 283
+    },
+    {
+      "number": 192,
+      "slug": "word-ladder",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 540
+    },
+    {
+      "number": 193,
+      "slug": "dijkstra-shortest-reach-2",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 331
+    },
+    {
+      "number": 193,
+      "slug": "dijkstra-shortest-reach-2",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 161
+    },
+    {
+      "number": 193,
+      "slug": "dijkstra-shortest-reach-2",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 405
+    },
+    {
+      "number": 193,
+      "slug": "dijkstra-shortest-reach-2",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 480
+    },
+    {
+      "number": 194,
+      "slug": "chef-and-reversing",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 422
+    },
+    {
+      "number": 194,
+      "slug": "chef-and-reversing",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 266
+    },
+    {
+      "number": 194,
+      "slug": "chef-and-reversing",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 288
+    },
+    {
+      "number": 194,
+      "slug": "chef-and-reversing",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 511
+    },
+    {
+      "number": 195,
+      "slug": "word-search-ii",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 325
+    },
+    {
+      "number": 195,
+      "slug": "word-search-ii",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 127
+    },
+    {
+      "number": 195,
+      "slug": "word-search-ii",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 231
+    },
+    {
+      "number": 195,
+      "slug": "word-search-ii",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 378
+    },
+    {
+      "number": 196,
+      "slug": "no-prefix-set",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 477
+    },
+    {
+      "number": 196,
+      "slug": "no-prefix-set",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 276
+    },
+    {
+      "number": 196,
+      "slug": "no-prefix-set",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 331
+    },
+    {
+      "number": 196,
+      "slug": "no-prefix-set",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 716
+    },
+    {
+      "number": 197,
+      "slug": "galactik-football",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 461
+    },
+    {
+      "number": 197,
+      "slug": "galactik-football",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 300
+    },
+    {
+      "number": 197,
+      "slug": "galactik-football",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 303
+    },
+    {
+      "number": 197,
+      "slug": "galactik-football",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 541
+    },
+    {
+      "number": 198,
+      "slug": "reverse-shuffle-merge",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 454
+    },
+    {
+      "number": 198,
+      "slug": "reverse-shuffle-merge",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 260
+    },
+    {
+      "number": 198,
+      "slug": "reverse-shuffle-merge",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 289
+    },
+    {
+      "number": 198,
+      "slug": "reverse-shuffle-merge",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 510
+    },
+    {
+      "number": 199,
+      "slug": "maximum-profit-in-job-scheduling",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 476
+    },
+    {
+      "number": 199,
+      "slug": "maximum-profit-in-job-scheduling",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 332
+    },
+    {
+      "number": 199,
+      "slug": "maximum-profit-in-job-scheduling",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 279
+    },
+    {
+      "number": 199,
+      "slug": "maximum-profit-in-job-scheduling",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 4,
+      "total": 4,
+      "runtime_ms": 532
+    },
+    {
+      "number": 200,
+      "slug": "xor-with-subset",
+      "lang": "python",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 281
+    },
+    {
+      "number": 200,
+      "slug": "xor-with-subset",
+      "lang": "c",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 307
+    },
+    {
+      "number": 200,
+      "slug": "xor-with-subset",
+      "lang": "rust",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 209
+    },
+    {
+      "number": 200,
+      "slug": "xor-with-subset",
+      "lang": "java",
+      "status": "Accepted",
+      "passed": 3,
+      "total": 3,
+      "runtime_ms": 313
+    }
+  ]
+}
