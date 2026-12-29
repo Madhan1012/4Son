@@ -19,6 +19,7 @@ from backend.judge.workspace_runner import (
     preview_shell_case,
 )
 from backend.scripts.import_shell_problems import import_shell_problems_list
+from backend.learning import record_srs_submission
 from backend.security import require_sandbox_for_request
 from backend.stats import record_submission_activity
 
@@ -717,6 +718,14 @@ def submit_shell_code(payload: ShellSubmitRequest, request: Request) -> dict[str
             is_accepted=is_accepted,
             solved_today_already=bool(prior_accepted_today),
             today=today_local,
+        )
+        record_srs_submission(
+            conn,
+            profile_id=payload.profile_id,
+            track=track,
+            problem_id=payload.problem_id,
+            verdict=summary.status,
+            submitted_at=submitted_at_str,
         )
 
     return {

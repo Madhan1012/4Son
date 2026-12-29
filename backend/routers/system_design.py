@@ -15,6 +15,7 @@ from backend.database import SUPPORTED_LANGUAGES, get_db
 from backend.judge import CaseInput, execute_code
 from backend.models import CaseResultOut, CustomTestCase, FailedCaseDetail, Language, RunResponse, SubmitResponse
 from backend.scripts.import_system_design import import_sd_problems_list
+from backend.learning import record_srs_submission
 from backend.security import require_sandbox_for_request
 from backend.stats import record_submission_activity
 
@@ -795,6 +796,14 @@ def record_sd_attempt(payload: SdAttemptRequest) -> dict[str, Any]:
             solved_today_already=bool(prior_completed_today),
             today=today_local,
         )
+        record_srs_submission(
+            conn,
+            profile_id=payload.profile_id,
+            track="sd",
+            problem_id=payload.problem_id,
+            verdict="Accepted" if payload.completed else "Attempted",
+            submitted_at=submitted_at_str,
+        )
 
     return {
         "attempt_id": attempt_id,
@@ -1067,6 +1076,14 @@ def submit_sd_code(payload: SdSubmitCodeRequest, request: Request) -> SubmitResp
             is_accepted=is_accepted,
             solved_today_already=bool(prior_accepted_today),
             today=today_local,
+        )
+        record_srs_submission(
+            conn,
+            profile_id=payload.profile_id,
+            track="sd",
+            problem_id=payload.problem_id,
+            verdict=summary.status,
+            submitted_at=submitted_at_str,
         )
 
     return SubmitResponse(

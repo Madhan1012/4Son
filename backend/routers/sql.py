@@ -18,6 +18,7 @@ from backend.judge.sql_runner import (
     preview_case_tables,
 )
 from backend.scripts.import_sql_problems import import_sql_problems_list
+from backend.learning import record_srs_submission
 from backend.security import require_sandbox_for_request
 from backend.stats import record_submission_activity
 
@@ -654,6 +655,14 @@ def submit_sql_query(payload: SqlSubmitRequest, request: Request) -> dict[str, A
             is_accepted=is_accepted,
             solved_today_already=bool(prior_accepted_today),
             today=today_local,
+        )
+        record_srs_submission(
+            conn,
+            profile_id=payload.profile_id,
+            track="sql",
+            problem_id=payload.problem_id,
+            verdict=summary.status,
+            submitted_at=submitted_at_str,
         )
 
     return {

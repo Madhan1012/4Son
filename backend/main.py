@@ -42,9 +42,11 @@ from backend.models import (
     SubmitRequest,
     SubmitResponse,
 )
+from backend.routers.learning import router as learning_router
 from backend.routers.shell import admin_import_shell_problems, router as shell_router
 from backend.routers.sql import router as sql_router
 from backend.routers.system_design import router as sd_router
+from backend.learning import record_srs_submission
 from backend.scripts.import_problems import import_problems_list
 from backend.stats import (
     TARGETS,
@@ -99,6 +101,7 @@ app.add_middleware(SecurityGuardMiddleware)
 app.include_router(sql_router)
 app.include_router(sd_router)
 app.include_router(shell_router)
+app.include_router(learning_router)
 
 
 @app.exception_handler(SandboxUnavailableError)
@@ -836,6 +839,14 @@ def submit_code(payload: SubmitRequest, request: Request) -> SubmitResponse:
             is_accepted=is_accepted,
             solved_today_already=bool(prior_accepted_today),
             today=today_local,
+        )
+        record_srs_submission(
+            conn,
+            profile_id=payload.profile_id,
+            track="dsa",
+            problem_id=payload.problem_id,
+            verdict=summary.status,
+            submitted_at=submitted_at_str,
         )
 
     return SubmitResponse(
