@@ -117,9 +117,9 @@ export function ProfileDashboardPage() {
   );
 
   return (
-    <main className="mx-auto max-w-[1380px] space-y-5 px-4 py-6">
+    <main className="mx-auto max-w-[1380px] space-y-4 px-3 py-4 sm:space-y-5 sm:px-4 sm:py-6">
       {/* Profile Identity Header */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5">
         <div className="flex items-center gap-4">
           <div
             className="flex h-14 w-14 items-center justify-center rounded-2xl text-lg font-bold text-[#1a1a1a] shadow-sm"
@@ -763,16 +763,16 @@ export function ProfileDashboardPage() {
 
       {/* Recent Submissions List (DSA / SQL / System Design switcher) */}
       <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] px-5 py-3.5">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-default)] px-3.5 py-3 sm:px-5 sm:py-3.5">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5 sm:gap-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Recent Activity
             </h2>
-            <div className="flex rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5 text-xs">
+            <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setSubTab("dsa")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${
                   subTab === "dsa"
                     ? "bg-[var(--bg-surface)] text-[#ffa116] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -783,7 +783,7 @@ export function ProfileDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSubTab("sql")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${
                   subTab === "sql"
                     ? "bg-[var(--bg-surface)] text-[#38bdf8] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -794,7 +794,7 @@ export function ProfileDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSubTab("bash")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${
                   subTab === "bash"
                     ? "bg-[var(--bg-surface)] text-[#22c55e] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -805,7 +805,7 @@ export function ProfileDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSubTab("git")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${
                   subTab === "git"
                     ? "bg-[var(--bg-surface)] text-[#f97316] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -816,13 +816,13 @@ export function ProfileDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSubTab("sd")}
-                className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${
                   subTab === "sd"
                     ? "bg-[var(--bg-surface)] text-[#c084fc] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                System Design ({recentSdAttempts.length})
+                SD ({recentSdAttempts.length})
               </button>
             </div>
           </div>

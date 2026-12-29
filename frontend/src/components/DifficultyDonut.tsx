@@ -67,8 +67,8 @@ export const DifficultyDonut = memo(function DifficultyDonut({ stats }: { stats:
   const activeInfo = hovered ? stats[hovered] : null;
 
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3.5 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           Solved Problems
         </h2>

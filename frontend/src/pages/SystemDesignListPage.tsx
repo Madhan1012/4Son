@@ -160,9 +160,9 @@ export function SystemDesignListPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-[1380px] px-4 py-6">
+    <main className="mx-auto max-w-[1380px] px-3 py-4 sm:px-4 sm:py-6">
       {/* Top Progress Summary Bar */}
-      <section className="mb-5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+      <section className="mb-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3.5 sm:mb-5 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#a855f7]/35 bg-[#a855f7]/14 text-[#c084fc]">
@@ -292,8 +292,8 @@ export function SystemDesignListPage() {
       )}
 
       {/* Search & Filter Controls */}
-      <section className="mb-4 flex flex-wrap items-center gap-2.5">
-        <div className="relative min-w-[220px] flex-1">
+      <section className="mb-4 flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="relative w-full min-w-0 sm:min-w-[220px] sm:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
@@ -371,9 +371,80 @@ export function SystemDesignListPage() {
         </div>
       )}
 
-      {/* System Design Table */}
+      {/* System Design List: Mobile Cards (<md) + Desktop Table (md+) */}
       <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-[var(--border-default)] md:hidden">
+          {loading && !data ? (
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+              Loading local System Design bank...
+            </div>
+          ) : data && data.problems.length === 0 ? (
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+              No System Design prompts match your current filters.
+            </div>
+          ) : (
+            data?.problems.map((p) => (
+              <div key={p.id} className="space-y-2 px-3.5 py-3">
+                <div className="flex items-start justify-between gap-2">
+                  <Link
+                    to={`/system-design/${p.slug}`}
+                    className="flex min-w-0 flex-1 items-start gap-2 text-sm font-semibold text-[var(--text-primary)]"
+                  >
+                    <span className="mt-0.5 shrink-0">
+                      {p.status === "Solved" ? (
+                        <CheckCircle2 className="h-4 w-4 text-[var(--accept)]" aria-label="Completed" />
+                      ) : p.status === "Attempted" ? (
+                        <CircleDot className="h-4 w-4 text-[var(--medium)]" aria-label="In progress" />
+                      ) : (
+                        <span className="inline-block h-4 w-4 rounded-full border border-[var(--border-strong)]/60" aria-label="Todo" />
+                      )}
+                    </span>
+                    <span className="min-w-0 leading-snug">
+                      <span className="mr-1 font-mono text-xs text-[var(--text-muted)]">
+                        {p.number}.
+                      </span>
+                      {p.title}
+                    </span>
+                  </Link>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {p.is_bookmarked && (
+                      <Bookmark className="h-3.5 w-3.5 fill-[#ffa116] text-[#ffa116]" />
+                    )}
+                    <DifficultyBadge difficulty={p.difficulty} compact />
+                  </div>
+                </div>
+                <p className="line-clamp-2 pl-6 text-xs text-[var(--text-muted)]">
+                  {p.summary}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {p.domains.map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setDomain(domain === d ? "" : d)}
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          DOMAIN_STYLES[d] ??
+                          "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    ))}
+                    {p.solved_languages.map((lang) => (
+                      <LangMiniBadge key={lang} language={lang} />
+                    ))}
+                  </div>
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    Rubric {p.rubric_checked}/{p.rubric_total}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">

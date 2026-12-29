@@ -100,7 +100,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
   }, [days]);
 
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3.5 sm:p-5">
       {/* Header Row */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>

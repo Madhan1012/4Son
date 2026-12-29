@@ -144,9 +144,9 @@ export function SqlListPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-[1380px] px-4 py-6">
+    <main className="mx-auto max-w-[1380px] px-3 py-4 sm:px-4 sm:py-6">
       {/* Top SQL Progress Summary Bar + Pick One */}
-      <section className="mb-5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+      <section className="mb-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3.5 sm:mb-5 sm:p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#38bdf8]/30 bg-[#38bdf8]/12 text-[#38bdf8]">
@@ -246,8 +246,8 @@ export function SqlListPage() {
       )}
 
       {/* Filter Bar */}
-      <section className="mb-4 flex flex-wrap items-center gap-2.5">
-        <div className="relative min-w-[220px] flex-1">
+      <section className="mb-4 flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="relative w-full min-w-0 sm:min-w-[220px] sm:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
@@ -340,9 +340,75 @@ export function SqlListPage() {
         </div>
       )}
 
-      {/* SQL Problem Table */}
+      {/* SQL Problem List: Mobile Cards (<md) + Desktop Table (md+) */}
       <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
-        <div className="overflow-x-auto">
+        <div className="divide-y divide-[var(--border-default)] md:hidden">
+          {loading && !data ? (
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+              Loading local SQL question bank...
+            </div>
+          ) : data && data.problems.length === 0 ? (
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+              No SQL problems match your current filters.
+            </div>
+          ) : (
+            data?.problems.map((p) => (
+              <div key={p.id} className="space-y-2 px-3.5 py-3">
+                <div className="flex items-start justify-between gap-2">
+                  <Link
+                    to={`/sql/${p.slug}`}
+                    className="flex min-w-0 flex-1 items-start gap-2 text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    <span className="mt-0.5 shrink-0">
+                      {p.status === "Solved" ? (
+                        <CheckCircle2 className="h-4 w-4 text-[var(--accept)]" aria-label="Solved" />
+                      ) : p.status === "Attempted" ? (
+                        <CircleDot className="h-4 w-4 text-[var(--medium)]" aria-label="Attempted" />
+                      ) : (
+                        <span className="inline-block h-4 w-4 rounded-full border border-[var(--border-strong)]/60" aria-label="Todo" />
+                      )}
+                    </span>
+                    <span className="min-w-0 leading-snug">
+                      <span className="mr-1 font-mono text-xs text-[var(--text-muted)]">
+                        {p.number}.
+                      </span>
+                      {p.title}
+                    </span>
+                  </Link>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {p.is_bookmarked && (
+                      <Bookmark className="h-3.5 w-3.5 fill-[#ffa116] text-[#ffa116]" />
+                    )}
+                    <DifficultyBadge difficulty={p.difficulty} compact />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 pl-6">
+                  <SourceBadge source={p.source} />
+                  <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    {p.query_mode === "dml"
+                      ? "DML"
+                      : p.order_sensitive
+                      ? "Ordered"
+                      : "Any Order"}
+                  </span>
+                  {showTags &&
+                    p.topics.slice(0, 2).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTopic(topic === t ? "" : t)}
+                        className="rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]"
+                      >
+                        {t}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">

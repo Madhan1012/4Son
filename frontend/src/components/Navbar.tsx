@@ -8,6 +8,7 @@ import {
   Contrast,
   Cpu,
   Database,
+  Download,
   Flame,
   GitBranch,
   Moon,
@@ -43,9 +44,12 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
     shellToolchains,
     theme,
     solvedToday,
+    canInstallApp,
     setTheme,
+    toggleTheme,
     switchProfile,
     refreshToolchains,
+    promptInstallApp,
   } = useApp();
 
   const [tcOpen, setTcOpen] = useState(false);
@@ -84,17 +88,71 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
     setRefreshingTc(false);
   };
 
+  const navItems = [
+    {
+      to: "/problems",
+      label: "DSA",
+      shortLabel: "DSA",
+      active: isProblems,
+      color: "#ffa116",
+      Icon: Code2,
+    },
+    {
+      to: "/sql",
+      label: "SQL",
+      shortLabel: "SQL",
+      active: isSql,
+      color: "#38bdf8",
+      Icon: Database,
+    },
+    {
+      to: "/bash",
+      label: "Bash",
+      shortLabel: "Bash",
+      active: isBash,
+      color: "#22c55e",
+      Icon: Terminal,
+    },
+    {
+      to: "/git",
+      label: "Git",
+      shortLabel: "Git",
+      active: isGit,
+      color: "#f97316",
+      Icon: GitBranch,
+    },
+    {
+      to: "/system-design",
+      label: "System Design",
+      shortLabel: "SD",
+      active: isSystemDesign,
+      color: "#a855f7",
+      Icon: Network,
+    },
+    {
+      to: "/profile",
+      label: "Profile / Tracker",
+      shortLabel: "Profile",
+      active: isProfile,
+      color: "#ffa116",
+      Icon: BarChart3,
+    },
+  ];
+
+  const MobileThemeIcon = theme === "light" ? Sun : theme === "oled" ? Contrast : Moon;
+
   return (
     <>
-      <header className="sticky top-0 z-40 h-12 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between px-4">
-          {/* Left: Logo + Nav Links */}
-          <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
+        {/* Primary Top Row (48px) */}
+        <div className="mx-auto flex h-12 max-w-[1600px] items-center justify-between gap-2 px-2.5 sm:px-4">
+          {/* Left: Logo + Desktop Nav Links */}
+          <div className="flex min-w-0 items-center gap-4">
             <Link
               to="/problems"
               className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-[var(--text-primary)]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#ffa116]/15 border border-[#ffa116]/35">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#ffa116]/35 bg-[#ffa116]/15">
                 <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
                   <path
                     d="M4 16.5L10.5 5.5h3.2L7.8 15.5h7.2v2.8H4v-1.8zm10.5-11h4.8v12.8h-3V8.3h-1.8V5.5z"
@@ -107,111 +165,79 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
               </span>
             </Link>
 
-            <nav className="flex h-12 items-center gap-0.5" aria-label="Primary navigation">
-              <Link
-                to="/problems"
-                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
-                  isProblems
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <Code2 className="h-3.5 w-3.5" />
-                <span>DSA</span>
-                {isProblems && (
-                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#ffa116]" />
-                )}
-              </Link>
-              <Link
-                to="/sql"
-                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
-                  isSql
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <Database className="h-3.5 w-3.5" />
-                <span>SQL</span>
-                {isSql && (
-                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#38bdf8]" />
-                )}
-              </Link>
-              <Link
-                to="/bash"
-                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
-                  isBash
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <Terminal className="h-3.5 w-3.5" />
-                <span>Bash</span>
-                {isBash && (
-                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#22c55e]" />
-                )}
-              </Link>
-              <Link
-                to="/git"
-                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
-                  isGit
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <GitBranch className="h-3.5 w-3.5" />
-                <span>Git</span>
-                {isGit && (
-                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#f97316]" />
-                )}
-              </Link>
-              <Link
-                to="/system-design"
-                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
-                  isSystemDesign
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <Network className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">System Design</span>
-                <span className="lg:hidden">SD</span>
-                {isSystemDesign && (
-                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#a855f7]" />
-                )}
-              </Link>
-              <Link
-                to="/profile"
-                className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
-                  isProfile
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">Profile / Tracker</span>
-                <span className="xl:hidden">Profile</span>
-                {isProfile && (
-                  <span className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[#ffa116]" />
-                )}
-              </Link>
+            <nav
+              className="hidden h-12 items-center gap-0.5 md:flex"
+              aria-label="Primary navigation"
+            >
+              {navItems.map(({ to, label, shortLabel, active, color, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className={`relative flex h-full items-center gap-1.5 px-2.5 text-[13px] font-medium transition-colors ${
+                    active
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {label !== shortLabel ? (
+                    <>
+                      <span className="hidden xl:inline">{label}</span>
+                      <span className="xl:hidden">{shortLabel}</span>
+                    </>
+                  ) : (
+                    <span>{label}</span>
+                  )}
+                  {active && (
+                    <span
+                      className="absolute right-2 bottom-0 left-2 h-[2px] rounded-full"
+                      style={{ backgroundColor: color }}
+                    />
+                  )}
+                </Link>
+              ))}
             </nav>
           </div>
 
-          {/* Right: Quick Search, Streak, Toolchains, Theme, Profile Switcher */}
-          <div className="flex items-center gap-2">
+          {/* Right: Quick Search, Install, Streak, Toolchains, Theme, Profile Switcher */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {onOpenPalette && (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenPalette}
+                  aria-label="Search problems"
+                  title="Jump to problem"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:hidden"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenPalette}
+                  aria-label="Open command palette (Ctrl+K)"
+                  title="Quick jump to any problem or action (Ctrl+K)"
+                  className="hidden cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:flex"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  <span>Jump...</span>
+                  <kbd className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                    Ctrl+K
+                  </kbd>
+                </button>
+              </>
+            )}
+
+            {canInstallApp && (
               <button
                 type="button"
-                onClick={onOpenPalette}
-                aria-label="Open command palette (Ctrl+K)"
-                title="Quick jump to any problem or action (Ctrl+K)"
-                className="hidden cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:flex"
+                onClick={() => void promptInstallApp()}
+                aria-label="Install 4Son app"
+                title="Install 4Son as an app"
+                className="flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#ffa116]/40 bg-[#ffa116]/15 px-2 text-xs font-semibold text-[#ffa116] transition-colors hover:bg-[#ffa116]/25"
               >
-                <Search className="h-3.5 w-3.5" />
-                <span>Jump...</span>
-                <kbd className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
-                  Ctrl+K
-                </kbd>
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden lg:inline">Install</span>
               </button>
             )}
 
@@ -223,7 +249,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                   ? `Solved today! Current streak: ${activeProfile?.current_streak ?? 0}d (Longest: ${activeProfile?.longest_streak ?? 0}d)`
                   : `Solve a problem today to ${activeProfile?.current_streak ? "extend" : "start"} your streak (Longest: ${activeProfile?.longest_streak ?? 0}d)`
               }
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
+              className={`flex h-8 items-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-2.5 ${
                 solvedToday
                   ? "border-[#ffa116]/45 bg-[#ffa116]/15 text-[#ffa116]"
                   : "border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -235,7 +261,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                 }`}
               />
               <span>{activeProfile?.current_streak ?? 0}</span>
-              <span className="hidden sm:inline font-normal opacity-80">
+              <span className="hidden font-normal opacity-80 sm:inline">
                 {(activeProfile?.current_streak ?? 0) === 1 ? "day" : "days"}
               </span>
             </Link>
@@ -247,7 +273,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                 onClick={() => setTcOpen((o) => !o)}
                 aria-expanded={tcOpen}
                 aria-label="Local compiler toolchains status"
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] sm:px-2.5"
               >
                 <Cpu className="h-3.5 w-3.5" />
                 <span
@@ -259,13 +285,13 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                       : "bg-[#ffc01e]"
                   }`}
                 />
-                <span className="hidden md:inline font-mono text-[11px]">
+                <span className="hidden font-mono text-[11px] md:inline">
                   {toolchains ? `${readyCount}/4` : "..."}
                 </span>
               </button>
 
               {tcOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 shadow-xl">
+                <div className="fixed top-14 right-2 left-2 z-50 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 shadow-xl sm:absolute sm:top-auto sm:right-0 sm:left-auto sm:mt-2 sm:w-80">
                   <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-default)] pb-2">
                     <span className="text-xs font-semibold text-[var(--text-primary)]">
                       Local Judge Toolchains
@@ -368,11 +394,22 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
               )}
             </div>
 
-            {/* Theme Switcher: Light / Dark / OLED */}
+            {/* Compact single-tap Theme toggle on <sm */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch theme (current: ${theme})`}
+              title={`Switch theme (current: ${theme})`}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:hidden"
+            >
+              <MobileThemeIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+
+            {/* Desktop 3-way Theme Switcher */}
             <div
               role="radiogroup"
               aria-label="Color theme"
-              className="flex h-8 items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5"
+              className="hidden h-8 items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5 sm:flex"
             >
               {(
                 [
@@ -413,7 +450,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
                 onClick={() => setProfileOpen((o) => !o)}
                 aria-expanded={profileOpen}
                 aria-label="Switch local profile"
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] py-1 pr-2 pl-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+                className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] py-1 pr-1.5 pl-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-hover)] sm:gap-2 sm:pr-2 sm:pl-1.5"
               >
                 <span
                   className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold text-[#1a1a1a]"
@@ -428,7 +465,7 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 shadow-xl">
+                <div className="fixed top-14 right-2 left-2 z-50 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-2 shadow-xl sm:absolute sm:top-auto sm:right-0 sm:left-auto sm:mt-2 sm:w-64">
                   <div className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Local Profiles (Offline)
                   </div>
@@ -489,6 +526,33 @@ export function Navbar({ onOpenPalette }: { onOpenPalette?: () => void }) {
             </div>
           </div>
         </div>
+
+        {/* Mobile Track Navigation Strip (36px, fits 380px cleanly with zero overflow) */}
+        <nav
+          className="grid h-9 grid-cols-6 border-t border-[var(--border-default)] bg-[var(--bg-subtle)]/75 md:hidden"
+          aria-label="Mobile track navigation"
+        >
+          {navItems.map(({ to, shortLabel, active, color, Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                active
+                  ? "text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" style={active ? { color } : undefined} />
+              <span className="leading-none">{shortLabel}</span>
+              {active && (
+                <span
+                  className="absolute right-1.5 bottom-0 left-1.5 h-[2px] rounded-full"
+                  style={{ backgroundColor: color }}
+                />
+              )}
+            </Link>
+          ))}
+        </nav>
       </header>
 
       <NewProfileModal open={modalOpen} onClose={() => setModalOpen(false)} />
