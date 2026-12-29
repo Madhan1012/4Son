@@ -1,13 +1,17 @@
-"""Unified sandboxed Workspace Judge & Exploratory Scratchpad for 4Son Bash & Git tracks."""
+"""Unified sandboxed Workspace Judge & Exploratory Scratchpad for 4Son Bash & Git tracks.
+
+All execution stages — setup_sh, user_solution.sh, interactive sandbox commands,
+verify_sh, and Git workspace snapshots — route through the shared Linux bubblewrap
++ cgroup v2 / rlimit sandbox in ``backend.judge.sandbox``.
+"""
 
 from __future__ import annotations
 
 import atexit
 import os
 import re
-import resource
+import secrets
 import shutil
-import signal
 import stat
 import subprocess
 import tempfile
@@ -18,7 +22,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from backend.judge.runner import MAX_OUTPUT_BYTES, TRUNCATION_NOTICE, normalize_output
+from backend.judge.runner import normalize_output
+from backend.judge.sandbox import (
+    SandboxLimits,
+    SandboxUnavailableError,
+    env_requires_sandbox,
+    is_bwrap_available,
+    run_sandboxed,
+    sandbox_status,
+)
 
 MAX_TREE_ENTRIES = 200
 MAX_PREVIEW_FILES = 15
@@ -27,9 +39,11 @@ SANDBOX_MAX_SESSIONS = 32
 SANDBOX_TTL_SEC = 15 * 60
 SANDBOX_EXEC_TIMEOUT_MS = 3000
 SETUP_VERIFY_TIMEOUT_MS = 5000
+SHELL_MEMORY_LIMIT_MB = 256
+SHELL_TASKS_MAX = 32
+SHELL_FSIZE_MB = 16
 
 _SHELL_TOOL_CACHE: dict[str, Any] | None = None
-_BWRAP_OK_CACHE: bool | None = None
 
 
 @dataclass
@@ -74,61 +88,40 @@ class ShellExecutionSummary:
     first_failed_case: ShellCaseOutcome | None = None
 
 
-def _read_capped_stream(stream: Any, chunks: list[bytes], state: dict[str, Any]) -> None:
-    collected = 0
-    truncated = False
-    try:
-        while True:
-            data = stream.read(4096)
-            if not data:
-                break
-            if collected < MAX_OUTPUT_BYTES:
-                take = min(len(data), MAX_OUTPUT_BYTES - collected)
-                chunks.append(data[:take])
-                collected += take
-                if take < len(data):
-                    truncated = True
-            else:
-                truncated = True
-    except Exception:
-        pass
-    finally:
-        state["truncated"] = truncated
-        try:
-            stream.close()
-        except Exception:
-            pass
-
-
-def _kill_process_group(proc: subprocess.Popen[bytes]) -> None:
-    try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    except Exception:
-        try:
-            proc.kill()
-        except Exception:
-            pass
-
-
 def _build_scrubbed_env(
-    sandbox_dir: Path, extra_env: dict[str, str] | None = None
+    sandbox_root: str,
+    extra_env: dict[str, str] | None = None,
+    *,
+    hardened_git_snapshot: bool = False,
 ) -> dict[str, str]:
-    env = {
-        "HOME": str(sandbox_dir / "home"),
-        "TMPDIR": str(sandbox_dir / "tmp"),
+    git_overrides: list[tuple[str, str]] = [
+        ("init.defaultBranch", "main"),
+        ("advice.defaultBranchName", "false"),
+    ]
+    if hardened_git_snapshot:
+        # Override repo-local .git/config hooks/fsmonitor/pagers when taking read-only snapshots
+        git_overrides.extend(
+            [
+                ("core.fsmonitor", "false"),
+                ("core.hooksPath", "/dev/null"),
+                ("core.pager", "cat"),
+                ("diff.external", ""),
+                ("core.sshCommand", "false"),
+                ("core.alternateRefsCommand", ""),
+                ("credential.helper", ""),
+            ]
+        )
+
+    env: dict[str, str] = {
+        "HOME": f"{sandbox_root}/home",
+        "TMPDIR": "/tmp" if sandbox_root == "/sandbox" else f"{sandbox_root}/tmp",
         "LC_ALL": "C.UTF-8",
         "LANG": "C.UTF-8",
         "PATH": "/usr/local/bin:/usr/bin:/bin",
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_CONFIG_SYSTEM": "/dev/null",
         "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_CONFIG_COUNT": "2",
-        "GIT_CONFIG_KEY_0": "init.defaultBranch",
-        "GIT_CONFIG_VALUE_0": "main",
-        "GIT_CONFIG_KEY_1": "advice.defaultBranchName",
-        "GIT_CONFIG_VALUE_1": "false",
+        "GIT_CONFIG_COUNT": str(len(git_overrides)),
         "GIT_TERMINAL_PROMPT": "0",
         "GIT_PAGER": "cat",
         "PAGER": "cat",
@@ -143,55 +136,18 @@ def _build_scrubbed_env(
         "GIT_AUTHOR_DATE": "2026-01-01T10:00:00Z",
         "GIT_COMMITTER_DATE": "2026-01-01T10:00:00Z",
     }
+    for idx, (k, v) in enumerate(git_overrides):
+        env[f"GIT_CONFIG_KEY_{idx}"] = k
+        env[f"GIT_CONFIG_VALUE_{idx}"] = v
+    if hardened_git_snapshot:
+        env["GIT_OPTIONAL_LOCKS"] = "0"
     if extra_env:
         env.update(extra_env)
     return env
 
 
 def _probe_bwrap(force: bool = False) -> bool:
-    global _BWRAP_OK_CACHE
-    if _BWRAP_OK_CACHE is not None and not force:
-        return _BWRAP_OK_CACHE
-
-    bwrap_bin = shutil.which("bwrap")
-    if not bwrap_bin:
-        _BWRAP_OK_CACHE = False
-        return False
-
-    cmd: list[str] = [bwrap_bin]
-    for ro_dir in ("/usr", "/bin", "/lib", "/lib64", "/etc/alternatives"):
-        if Path(ro_dir).exists():
-            cmd.extend(["--ro-bind", ro_dir, ro_dir])
-    cmd.extend(
-        [
-            "--dev",
-            "/dev",
-            "--proc",
-            "/proc",
-            "--unshare-net",
-            "--unshare-pid",
-            "--die-with-parent",
-            "--new-session",
-            "/bin/bash",
-            "--noprofile",
-            "--norc",
-            "-c",
-            "echo BWRAP_OK",
-        ]
-    )
-    try:
-        res = subprocess.run(
-            cmd,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=3,
-            check=False,
-        )
-        _BWRAP_OK_CACHE = res.returncode == 0 and b"BWRAP_OK" in res.stdout
-    except Exception:
-        _BWRAP_OK_CACHE = False
-    return _BWRAP_OK_CACHE
+    return is_bwrap_available(force=force)
 
 
 def detect_shell_toolchains(refresh: bool = False) -> dict[str, Any]:
@@ -237,9 +193,10 @@ def detect_shell_toolchains(refresh: bool = False) -> dict[str, Any]:
             "version": version,
         }
 
-    bwrap_ok = _probe_bwrap(force=refresh)
-    result["sandbox_mode"] = "bubblewrap" if bwrap_ok else "rlimit_fallback"
-    result["bwrap_available"] = bwrap_ok
+    sb = sandbox_status(refresh=refresh)
+    result["sandbox_mode"] = sb["sandbox_mode"]
+    result["bwrap_available"] = sb["bwrap_available"]
+    result["cgroup_limits_available"] = sb["cgroup_limits_available"]
     _SHELL_TOOL_CACHE = result
     return result
 
@@ -283,180 +240,76 @@ def check_shell_constraints(
     return None
 
 
-def _make_rlimit_preexec(time_limit_ms: int) -> Any:
-    cpu_sec = max(2, int((time_limit_ms + 999) // 1000) + 1)
-
-    def _apply() -> None:
-        for res_key, limits in (
-            (resource.RLIMIT_CPU, (cpu_sec, cpu_sec + 1)),
-            (resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024)),
-            (resource.RLIMIT_NPROC, (64, 64)),
-        ):
-            try:
-                cur_soft, cur_hard = resource.getrlimit(res_key)
-                hard = (
-                    limits[1]
-                    if cur_hard == resource.RLIM_INFINITY
-                    else min(cur_hard, limits[1])
-                )
-                soft = min(limits[0], hard)
-                resource.setrlimit(res_key, (soft, hard))
-            except (ValueError, OSError):
-                pass
-
-    return _apply
-
-
-def _build_bwrap_cmd(
+def _run_in_workspace(
+    *,
     sandbox_dir: Path,
     work_dir: Path,
-    env: dict[str, str],
     inner_cmd: list[str],
-    ro_files: list[Path] | None = None,
-) -> list[str]:
-    bwrap_bin = shutil.which("bwrap") or "/usr/bin/bwrap"
-    cmd: list[str] = [bwrap_bin]
-    for ro_dir in ("/usr", "/bin", "/lib", "/lib64", "/etc/alternatives"):
-        if Path(ro_dir).exists():
-            cmd.extend(["--ro-bind", ro_dir, ro_dir])
-    cmd.extend(["--dev", "/dev", "--proc", "/proc"])
-    cmd.extend(["--bind", str(sandbox_dir), str(sandbox_dir)])
-    if ro_files:
-        for fpath in ro_files:
-            cmd.extend(["--ro-bind", str(fpath), str(fpath)])
-    cmd.extend(
-        [
-            "--chdir",
-            str(work_dir),
-            "--unshare-net",
-            "--unshare-pid",
-            "--die-with-parent",
-            "--new-session",
-            "--clearenv",
-        ]
-    )
-    for k, v in env.items():
-        cmd.extend(["--setenv", k, v])
-    cmd.extend(inner_cmd)
-    return cmd
-
-
-def _run_subprocess(
-    cmd: list[str],
-    *,
-    cwd: Path,
-    env: dict[str, str],
+    fallback_cmd: list[str] | None = None,
     stdin_data: str | None = None,
     timeout_ms: int = 3000,
-    preexec_fn: Any = None,
+    ro_mounts: list[tuple[Path, str]] | None = None,
+    extra_env_sandbox: dict[str, str] | None = None,
+    extra_env_fallback: dict[str, str] | None = None,
+    read_only_sandbox: bool = False,
+    hardened_git_snapshot: bool = False,
+    use_cgroup: bool = True,
+    require_sandbox: bool = False,
 ) -> tuple[int, str, str, int, bool]:
-    """Run a subprocess with capped 64KB output streams and clean process-group timeout kill."""
-    start = time.perf_counter()
-    stdin_bytes = stdin_data.encode("utf-8") if stdin_data is not None else None
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(cwd),
-        env=env,
-        stdin=subprocess.PIPE if stdin_bytes is not None else subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        start_new_session=True,
-        preexec_fn=preexec_fn,
+    """Run a command in the workspace inside bwrap (+ cgroup limits when enabled)."""
+    sb_env = _build_scrubbed_env(
+        "/sandbox",
+        extra_env_sandbox,
+        hardened_git_snapshot=hardened_git_snapshot,
+    )
+    fb_env = _build_scrubbed_env(
+        str(sandbox_dir),
+        extra_env_fallback if extra_env_fallback is not None else extra_env_sandbox,
+        hardened_git_snapshot=hardened_git_snapshot,
     )
 
-    out_chunks: list[bytes] = []
-    err_chunks: list[bytes] = []
-    out_state: dict[str, Any] = {"truncated": False}
-    err_state: dict[str, Any] = {"truncated": False}
+    rw: list[tuple[Path, str]] = []
+    ro: list[tuple[Path, str]] = list(ro_mounts or [])
+    if read_only_sandbox:
+        ro.append((sandbox_dir, "/sandbox"))
+    else:
+        rw.append((sandbox_dir, "/sandbox"))
 
-    t_out = threading.Thread(
-        target=_read_capped_stream, args=(proc.stdout, out_chunks, out_state), daemon=True
-    )
-    t_err = threading.Thread(
-        target=_read_capped_stream, args=(proc.stderr, err_chunks, err_state), daemon=True
-    )
-    t_out.start()
-    t_err.start()
-
-    if stdin_bytes is not None and proc.stdin is not None:
-        def _feed_stdin() -> None:
-            try:
-                proc.stdin.write(stdin_bytes)  # type: ignore[union-attr]
-                proc.stdin.flush()  # type: ignore[union-attr]
-            except Exception:
-                pass
-            finally:
-                try:
-                    proc.stdin.close()  # type: ignore[union-attr]
-                except Exception:
-                    pass
-
-        threading.Thread(target=_feed_stdin, daemon=True).start()
-
-    timed_out = False
-    try:
-        proc.wait(timeout=max(0.1, timeout_ms / 1000.0))
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_process_group(proc)
-        try:
-            proc.wait(timeout=2)
-        except Exception:
-            pass
-
-    t_out.join(timeout=1.5)
-    t_err.join(timeout=1.5)
-
-    elapsed_ms = int(round((time.perf_counter() - start) * 1000))
-    stdout_text = b"".join(out_chunks).decode("utf-8", errors="replace")
-    stderr_text = b"".join(err_chunks).decode("utf-8", errors="replace")
-    if out_state["truncated"]:
-        stdout_text += TRUNCATION_NOTICE
-    if err_state["truncated"]:
-        stderr_text += TRUNCATION_NOTICE
-
-    return int(proc.returncode if proc.returncode is not None else -1), stdout_text, stderr_text, elapsed_ms, timed_out
-
-
-def _run_user_command(
-    *,
-    sandbox_dir: Path,
-    work_dir: Path,
-    inner_cmd: list[str],
-    stdin_data: str | None,
-    timeout_ms: int,
-    ro_files: list[Path] | None = None,
-) -> tuple[int, str, str, int, bool]:
-    env = _build_scrubbed_env(sandbox_dir)
-    if _probe_bwrap():
-        cmd = _build_bwrap_cmd(
-            sandbox_dir=sandbox_dir,
-            work_dir=work_dir,
-            env=env,
-            inner_cmd=inner_cmd,
-            ro_files=ro_files,
-        )
-        return _run_subprocess(
-            cmd,
-            cwd=work_dir,
-            env=env,
-            stdin_data=stdin_data,
-            timeout_ms=timeout_ms,
-        )
-    return _run_subprocess(
-        inner_cmd,
-        cwd=work_dir,
-        env=env,
-        stdin_data=stdin_data,
+    limits = SandboxLimits(
         timeout_ms=timeout_ms,
-        preexec_fn=_make_rlimit_preexec(timeout_ms),
+        memory_mb=SHELL_MEMORY_LIMIT_MB,
+        tasks_max=SHELL_TASKS_MAX,
+        fsize_mb=SHELL_FSIZE_MB,
+        tmpfs_mb=32,
+        nofile=256,
+        allow_large_virtual_memory=False,
+        use_cgroup=use_cgroup,
     )
+
+    res = run_sandboxed(
+        inner_cmd,
+        host_cwd=work_dir,
+        sandbox_chdir="/sandbox/work",
+        env=sb_env,
+        limits=limits,
+        stdin_text=stdin_data,
+        rw_mounts=rw,
+        ro_mounts=ro,
+        require_sandbox=require_sandbox,
+        fallback_cmd=fallback_cmd,
+        fallback_env=fb_env,
+    )
+    return res.returncode, res.stdout, res.stderr, res.elapsed_ms, res.timed_out
 
 
 def capture_workspace_snapshot(
-    work_dir: Path, sandbox_dir: Path, track: str
+    work_dir: Path,
+    sandbox_dir: Path,
+    track: str,
+    *,
+    require_sandbox: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
-    """Capture deterministic file tree (with text previews) and optional Git state snapshot."""
+    """Capture deterministic file tree (with text previews) and sandboxed Git state snapshot."""
     files: list[dict[str, Any]] = []
     preview_count = 0
 
@@ -526,27 +379,43 @@ def capture_workspace_snapshot(
 
     git_snap: dict[str, Any] | None = None
     if track == "git":
-        env = _build_scrubbed_env(sandbox_dir)
-        git_bin = shutil.which("git") or "git"
-        if (work_dir / ".git").exists():
-            def _git_out(args: list[str]) -> str:
-                rc, out, err, _, _ = _run_subprocess(
-                    [git_bin, *args],
-                    cwd=work_dir,
-                    env=env,
-                    timeout_ms=2000,
-                )
-                return (out if rc == 0 else (out or err)).rstrip("\n")
-
+        git_dir = work_dir / ".git"
+        if git_dir.exists() and not git_dir.is_symlink():
+            bash_bin = shutil.which("bash") or "/bin/bash"
+            git_bin = shutil.which("git") or "/usr/bin/git"
+            sep = f"__4SON_GIT_SEP_{secrets.token_hex(12)}__"
+            snapshot_script = (
+                f'run_git() {{ out=$("{git_bin}" "$@" 2>&1) || true; printf "%s" "$out"; }}\n'
+                f'run_git log --all --graph --decorate --oneline -n 40\n'
+                f'printf "\\n{sep}\\n"\n'
+                f'run_git status --short --branch\n'
+                f'printf "\\n{sep}\\n"\n'
+                f'run_git branch -a\n'
+                f'printf "\\n{sep}\\n"\n'
+                f'run_git tag -l\n'
+                f'printf "\\n{sep}\\n"\n'
+                f'run_git stash list\n'
+            )
+            _, out, _, _, _ = _run_in_workspace(
+                sandbox_dir=sandbox_dir,
+                work_dir=work_dir,
+                inner_cmd=[bash_bin, "--noprofile", "--norc", "-c", snapshot_script],
+                timeout_ms=3000,
+                read_only_sandbox=True,
+                hardened_git_snapshot=True,
+                use_cgroup=False,
+                require_sandbox=require_sandbox,
+            )
+            parts = out.split(f"\n{sep}\n")
+            while len(parts) < 5:
+                parts.append("")
             git_snap = {
                 "initialized": True,
-                "graph": _git_out(
-                    ["log", "--all", "--graph", "--decorate", "--oneline", "-n", "40"]
-                ),
-                "status": _git_out(["status", "--short", "--branch"]),
-                "branches": _git_out(["branch", "-a"]),
-                "tags": _git_out(["tag", "-l"]),
-                "stashes": _git_out(["stash", "list"]),
+                "graph": parts[0].rstrip("\n"),
+                "status": parts[1].rstrip("\n"),
+                "branches": parts[2].rstrip("\n"),
+                "tags": parts[3].rstrip("\n"),
+                "stashes": parts[4].rstrip("\n"),
             }
         else:
             git_snap = {
@@ -573,16 +442,23 @@ def _init_case_dirs() -> tuple[Path, Path, Path, Path]:
     return case_root, sandbox_dir, work_dir, meta_dir
 
 
-def _run_setup_script(setup_sh: str, sandbox_dir: Path, work_dir: Path) -> tuple[bool, str]:
+def _run_setup_script(
+    setup_sh: str,
+    sandbox_dir: Path,
+    work_dir: Path,
+    *,
+    require_sandbox: bool = False,
+) -> tuple[bool, str]:
     if not setup_sh.strip():
         return True, ""
     bash_bin = shutil.which("bash") or "/bin/bash"
-    env = _build_scrubbed_env(sandbox_dir)
-    rc, out, err, _, timed_out = _run_subprocess(
-        [bash_bin, "--noprofile", "--norc", "-euo", "pipefail", "-c", setup_sh],
-        cwd=work_dir,
-        env=env,
+    rc, out, err, _, timed_out = _run_in_workspace(
+        sandbox_dir=sandbox_dir,
+        work_dir=work_dir,
+        inner_cmd=[bash_bin, "--noprofile", "--norc", "-euo", "pipefail", "-c", setup_sh],
         timeout_ms=SETUP_VERIFY_TIMEOUT_MS,
+        use_cgroup=False,
+        require_sandbox=require_sandbox,
     )
     if timed_out:
         return False, "Setup script timed out."
@@ -591,12 +467,21 @@ def _run_setup_script(setup_sh: str, sandbox_dir: Path, work_dir: Path) -> tuple
     return True, ""
 
 
-def preview_shell_case(setup_sh: str, track: str) -> dict[str, Any]:
-    """Run setup_sh in an ephemeral workspace and return its initial file tree & Git snapshot."""
+def preview_shell_case(
+    setup_sh: str,
+    track: str,
+    *,
+    require_sandbox: bool = False,
+) -> dict[str, Any]:
+    """Run setup_sh in an ephemeral sandboxed workspace and return its initial snapshot."""
     case_root, sandbox_dir, work_dir, _ = _init_case_dirs()
     try:
-        ok, err = _run_setup_script(setup_sh, sandbox_dir, work_dir)
-        files, git_snap = capture_workspace_snapshot(work_dir, sandbox_dir, track)
+        ok, err = _run_setup_script(
+            setup_sh, sandbox_dir, work_dir, require_sandbox=require_sandbox
+        )
+        files, git_snap = capture_workspace_snapshot(
+            work_dir, sandbox_dir, track, require_sandbox=require_sandbox
+        )
         return {
             "ok": ok,
             "error": err or None,
@@ -630,8 +515,14 @@ def execute_shell_submission(
     constraints: dict[str, Any] | None = None,
     stop_on_first_failure: bool = False,
     capture_all_snapshots: bool = False,
+    require_sandbox: bool = False,
 ) -> ShellExecutionSummary:
-    """Execute user Bash/Git solution across test cases with static constraints & sandboxing."""
+    """Execute user Bash/Git solution across test cases inside bwrap + resource limits."""
+    if (require_sandbox or env_requires_sandbox()) and not is_bwrap_available():
+        raise SandboxUnavailableError(
+            "Bubblewrap (bwrap) sandbox is unavailable; refusing unsandboxed shell execution."
+        )
+
     violation = check_shell_constraints(user_code, constraints)
     if violation is not None:
         return ShellExecutionSummary(
@@ -654,7 +545,12 @@ def execute_shell_submission(
     for idx, tc in enumerate(cases):
         case_root, sandbox_dir, work_dir, meta_dir = _init_case_dirs()
         try:
-            setup_ok, setup_err = _run_setup_script(tc.setup_sh, sandbox_dir, work_dir)
+            setup_ok, setup_err = _run_setup_script(
+                tc.setup_sh,
+                sandbox_dir,
+                work_dir,
+                require_sandbox=require_sandbox,
+            )
             if not setup_ok:
                 outcome = ShellCaseOutcome(
                     case_index=idx,
@@ -682,7 +578,7 @@ def execute_shell_submission(
             git_before: dict[str, Any] | None = None
             if capture_all_snapshots or tc.is_sample:
                 files_before, git_before = capture_workspace_snapshot(
-                    work_dir, sandbox_dir, track
+                    work_dir, sandbox_dir, track, require_sandbox=require_sandbox
                 )
 
             script_path = meta_dir / "user_solution.sh"
@@ -690,13 +586,16 @@ def execute_shell_submission(
             script_path.chmod(0o555)
 
             exit_code, user_stdout, user_stderr, elapsed_ms, timed_out = (
-                _run_user_command(
+                _run_in_workspace(
                     sandbox_dir=sandbox_dir,
                     work_dir=work_dir,
-                    inner_cmd=[bash_bin, "--noprofile", "--norc", str(script_path)],
+                    inner_cmd=[bash_bin, "--noprofile", "--norc", "/meta/user_solution.sh"],
+                    fallback_cmd=[bash_bin, "--noprofile", "--norc", str(script_path)],
                     stdin_data=tc.stdin_data,
                     timeout_ms=time_limit_ms,
-                    ro_files=[script_path],
+                    ro_mounts=[(script_path, "/meta/user_solution.sh")],
+                    use_cgroup=True,
+                    require_sandbox=require_sandbox,
                 )
             )
             max_runtime_ms = max(max_runtime_ms, elapsed_ms)
@@ -711,9 +610,15 @@ def execute_shell_submission(
                 case_status = (
                     "Wrong Answer" if expected_exit_code != 0 else "Runtime Error"
                 )
-                verify_message = (
-                    f"Expected exit code {expected_exit_code}, got {exit_code}."
-                )
+                if exit_code in (137, -9) and not user_stderr.strip():
+                    verify_message = (
+                        f"Process was killed (exit code {exit_code}; "
+                        "memory or resource limit exceeded)."
+                    )
+                else:
+                    verify_message = (
+                        f"Expected exit code {expected_exit_code}, got {exit_code}."
+                    )
             else:
                 # 1. Check stdout if required
                 if (
@@ -727,7 +632,8 @@ def execute_shell_submission(
                         case_status = "Wrong Answer"
                         verify_message = "Standard output did not match expected output."
 
-                # 2. Check workspace verify_sh if required and still passing
+                # 2. Check workspace verify_sh INSIDE bwrap + cgroup so user symlinks
+                #    or .git/config hooks can never touch the host!
                 if (
                     case_status == "Accepted"
                     and not tc.is_custom
@@ -736,15 +642,10 @@ def execute_shell_submission(
                 ):
                     stdout_file = meta_dir / "user_stdout.txt"
                     stdout_file.write_text(user_stdout, encoding="utf-8")
-                    verify_env = _build_scrubbed_env(
-                        sandbox_dir,
-                        {
-                            "USER_EXIT_CODE": str(exit_code),
-                            "USER_STDOUT_FILE": str(stdout_file),
-                        },
-                    )
-                    v_rc, v_out, v_err, _, v_to = _run_subprocess(
-                        [
+                    v_rc, v_out, v_err, _, v_to = _run_in_workspace(
+                        sandbox_dir=sandbox_dir,
+                        work_dir=work_dir,
+                        inner_cmd=[
                             bash_bin,
                             "--noprofile",
                             "--norc",
@@ -753,9 +654,18 @@ def execute_shell_submission(
                             "-c",
                             tc.verify_sh,
                         ],
-                        cwd=work_dir,
-                        env=verify_env,
                         timeout_ms=SETUP_VERIFY_TIMEOUT_MS,
+                        ro_mounts=[(stdout_file, "/meta/user_stdout.txt")],
+                        extra_env_sandbox={
+                            "USER_EXIT_CODE": str(exit_code),
+                            "USER_STDOUT_FILE": "/meta/user_stdout.txt",
+                        },
+                        extra_env_fallback={
+                            "USER_EXIT_CODE": str(exit_code),
+                            "USER_STDOUT_FILE": str(stdout_file),
+                        },
+                        use_cgroup=True,
+                        require_sandbox=require_sandbox,
                     )
                     if v_to:
                         case_status = "Wrong Answer"
@@ -776,10 +686,9 @@ def execute_shell_submission(
             git_after: dict[str, Any] | None = None
             if capture_all_snapshots or case_status != "Accepted":
                 if files_before is None:
-                    # Capture clean before snapshot for failing hidden case only if needed
                     files_before, git_before = None, None
                 files_after, git_after = capture_workspace_snapshot(
-                    work_dir, sandbox_dir, track
+                    work_dir, sandbox_dir, track, require_sandbox=require_sandbox
                 )
 
             outcome = ShellCaseOutcome(
@@ -838,6 +747,7 @@ class _SandboxSession:
     track: str
     last_used: float
     commands_history: list[str] = field(default_factory=list)
+    exec_lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 class SandboxSessionManager:
@@ -854,7 +764,13 @@ class SandboxSessionManager:
         self._sessions: OrderedDict[tuple[int, int], _SandboxSession] = OrderedDict()
         atexit.register(self.cleanup_all)
 
-    def _evict_expired_locked(self, now: float) -> None:
+    @staticmethod
+    def _cleanup_session(sess: _SandboxSession) -> None:
+        with sess.exec_lock:
+            shutil.rmtree(sess.case_root, ignore_errors=True)
+
+    def _collect_evictions_locked(self, now: float) -> list[_SandboxSession]:
+        evicted: list[_SandboxSession] = []
         expired = [
             key
             for key, sess in self._sessions.items()
@@ -862,25 +778,46 @@ class SandboxSessionManager:
         ]
         for key in expired:
             sess = self._sessions.pop(key, None)
-            if sess:
-                shutil.rmtree(sess.case_root, ignore_errors=True)
+            if sess is not None:
+                evicted.append(sess)
         while len(self._sessions) > self._max_sessions:
             _, oldest = self._sessions.popitem(last=False)
-            shutil.rmtree(oldest.case_root, ignore_errors=True)
+            evicted.append(oldest)
+        return evicted
 
     def reset(
-        self, profile_id: int, problem_id: int, setup_sh: str, track: str
+        self,
+        profile_id: int,
+        problem_id: int,
+        setup_sh: str,
+        track: str,
+        *,
+        require_sandbox: bool = False,
     ) -> dict[str, Any]:
+        if (require_sandbox or env_requires_sandbox()) and not is_bwrap_available():
+            raise SandboxUnavailableError(
+                "Bubblewrap (bwrap) sandbox is unavailable; refusing unsandboxed sandbox reset."
+            )
+
         key = (profile_id, problem_id)
         case_root, sandbox_dir, work_dir, _ = _init_case_dirs()
-        ok, setup_err = _run_setup_script(setup_sh, sandbox_dir, work_dir)
-        files, git_snap = capture_workspace_snapshot(work_dir, sandbox_dir, track)
+        try:
+            ok, setup_err = _run_setup_script(
+                setup_sh, sandbox_dir, work_dir, require_sandbox=require_sandbox
+            )
+            files, git_snap = capture_workspace_snapshot(
+                work_dir, sandbox_dir, track, require_sandbox=require_sandbox
+            )
+        except Exception:
+            shutil.rmtree(case_root, ignore_errors=True)
+            raise
 
         now = time.time()
+        to_cleanup: list[_SandboxSession] = []
         with self._lock:
             old = self._sessions.pop(key, None)
-            if old:
-                shutil.rmtree(old.case_root, ignore_errors=True)
+            if old is not None:
+                to_cleanup.append(old)
             self._sessions[key] = _SandboxSession(
                 case_root=case_root,
                 sandbox_dir=sandbox_dir,
@@ -889,7 +826,10 @@ class SandboxSessionManager:
                 last_used=now,
                 commands_history=[],
             )
-            self._evict_expired_locked(now)
+            to_cleanup.extend(self._collect_evictions_locked(now))
+
+        for stale in to_cleanup:
+            self._cleanup_session(stale)
 
         return {
             "ok": ok,
@@ -906,63 +846,100 @@ class SandboxSessionManager:
         command: str,
         setup_sh: str,
         track: str,
+        *,
+        require_sandbox: bool = False,
     ) -> dict[str, Any]:
+        if (require_sandbox or env_requires_sandbox()) and not is_bwrap_available():
+            raise SandboxUnavailableError(
+                "Bubblewrap (bwrap) sandbox is unavailable; refusing unsandboxed sandbox command."
+            )
+
         key = (profile_id, problem_id)
         now = time.time()
+        to_cleanup: list[_SandboxSession] = []
         with self._lock:
-            self._evict_expired_locked(now)
+            to_cleanup.extend(self._collect_evictions_locked(now))
             sess = self._sessions.get(key)
             if sess is not None and not sess.work_dir.exists():
-                self._sessions.pop(key, None)
+                removed = self._sessions.pop(key, None)
+                if removed is not None:
+                    to_cleanup.append(removed)
                 sess = None
 
+        for stale in to_cleanup:
+            self._cleanup_session(stale)
+
         if sess is None:
-            self.reset(profile_id, problem_id, setup_sh, track)
+            self.reset(
+                profile_id,
+                problem_id,
+                setup_sh,
+                track,
+                require_sandbox=require_sandbox,
+            )
             with self._lock:
                 sess = self._sessions[key]
 
         bash_bin = shutil.which("bash") or "/bin/bash"
         clean_cmd = command.strip()
-        if not clean_cmd:
-            files, git_snap = capture_workspace_snapshot(
-                sess.work_dir, sess.sandbox_dir, sess.track
+
+        with sess.exec_lock:
+            if not sess.work_dir.exists():
+                # Session was replaced while waiting on lock; re-initialize once
+                pass
+            if not clean_cmd:
+                files, git_snap = capture_workspace_snapshot(
+                    sess.work_dir,
+                    sess.sandbox_dir,
+                    sess.track,
+                    require_sandbox=require_sandbox,
+                )
+                return {
+                    "stdout": "",
+                    "stderr": "",
+                    "exit_code": 0,
+                    "timed_out": False,
+                    "workspace_snapshot": files,
+                    "git_snapshot": git_snap,
+                    "commands_history": list(sess.commands_history),
+                }
+
+            rc, out, err, elapsed_ms, timed_out = _run_in_workspace(
+                sandbox_dir=sess.sandbox_dir,
+                work_dir=sess.work_dir,
+                inner_cmd=[bash_bin, "--noprofile", "--norc", "-c", clean_cmd],
+                stdin_data=None,
+                timeout_ms=SANDBOX_EXEC_TIMEOUT_MS,
+                use_cgroup=True,
+                require_sandbox=require_sandbox,
             )
-            return {
-                "stdout": "",
-                "stderr": "",
-                "exit_code": 0,
-                "timed_out": False,
-                "workspace_snapshot": files,
-                "git_snapshot": git_snap,
-                "commands_history": list(sess.commands_history),
-            }
 
-        rc, out, err, elapsed_ms, timed_out = _run_user_command(
-            sandbox_dir=sess.sandbox_dir,
-            work_dir=sess.work_dir,
-            inner_cmd=[bash_bin, "--noprofile", "--norc", "-c", clean_cmd],
-            stdin_data=None,
-            timeout_ms=SANDBOX_EXEC_TIMEOUT_MS,
-        )
+            files, git_snap = capture_workspace_snapshot(
+                sess.work_dir,
+                sess.sandbox_dir,
+                sess.track,
+                require_sandbox=require_sandbox,
+            )
 
-        files, git_snap = capture_workspace_snapshot(
-            sess.work_dir, sess.sandbox_dir, sess.track
-        )
+            with self._lock:
+                sess.last_used = time.time()
+                if key in self._sessions and self._sessions[key] is sess:
+                    self._sessions.move_to_end(key)
+                if not timed_out and rc == 0:
+                    sess.commands_history.append(clean_cmd)
+                history_copy = list(sess.commands_history)
 
-        with self._lock:
-            sess.last_used = time.time()
-            self._sessions.move_to_end(key)
-            if not timed_out and rc == 0:
-                sess.commands_history.append(clean_cmd)
-            history_copy = list(sess.commands_history)
+        stderr_msg = err.rstrip("\n")
+        if timed_out:
+            stderr_msg = f"Command timed out after {SANDBOX_EXEC_TIMEOUT_MS}ms."
+        elif rc in (137, -9) and not stderr_msg:
+            stderr_msg = (
+                f"Command was killed (exit code {rc}; memory or resource limit exceeded)."
+            )
 
         return {
             "stdout": out.rstrip("\n"),
-            "stderr": (
-                f"Command timed out after {SANDBOX_EXEC_TIMEOUT_MS}ms."
-                if timed_out
-                else err.rstrip("\n")
-            ),
+            "stderr": stderr_msg,
             "exit_code": rc,
             "runtime_ms": elapsed_ms,
             "timed_out": timed_out,
@@ -973,9 +950,10 @@ class SandboxSessionManager:
 
     def cleanup_all(self) -> None:
         with self._lock:
-            for sess in self._sessions.values():
-                shutil.rmtree(sess.case_root, ignore_errors=True)
+            sessions = list(self._sessions.values())
             self._sessions.clear()
+        for sess in sessions:
+            self._cleanup_session(sess)
 
 
 SANDBOX_MANAGER = SandboxSessionManager()
