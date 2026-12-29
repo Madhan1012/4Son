@@ -427,6 +427,63 @@ CREATE INDEX IF NOT EXISTS idx_shell_submissions_profile_track_status ON shell_s
 CREATE INDEX IF NOT EXISTS idx_shell_notes_profile_bm ON shell_notes(profile_id, is_bookmarked);
 """
 
+LEARNING_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS srs_cards (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    track TEXT NOT NULL CHECK(track IN ('dsa', 'sql', 'bash', 'git', 'sd')),
+    problem_id INTEGER NOT NULL,
+    repetitions INTEGER NOT NULL DEFAULT 0,
+    interval_days INTEGER NOT NULL DEFAULT 1,
+    ease_factor REAL NOT NULL DEFAULT 2.5,
+    due_date TEXT NOT NULL,
+    last_reviewed_at DATETIME,
+    last_verdict TEXT,
+    last_quality INTEGER,
+    lapses INTEGER NOT NULL DEFAULT 0,
+    suspended INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (profile_id, track, problem_id)
+);
+
+CREATE TABLE IF NOT EXISTS mock_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    duration_sec INTEGER NOT NULL,
+    difficulty_mix TEXT NOT NULL DEFAULT 'balanced',
+    selection_mode TEXT NOT NULL DEFAULT 'smart',
+    status TEXT NOT NULL DEFAULT 'in_progress' CHECK(status IN ('in_progress', 'completed', 'abandoned')),
+    started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    finished_at DATETIME,
+    elapsed_sec INTEGER NOT NULL DEFAULT 0,
+    total_questions INTEGER NOT NULL DEFAULT 0,
+    solved_count INTEGER NOT NULL DEFAULT 0,
+    score_pct REAL NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS mock_session_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL REFERENCES mock_sessions(id) ON DELETE CASCADE,
+    order_index INTEGER NOT NULL,
+    track TEXT NOT NULL CHECK(track IN ('dsa', 'sql')),
+    problem_id INTEGER NOT NULL,
+    language TEXT,
+    code TEXT NOT NULL DEFAULT '',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    best_status TEXT NOT NULL DEFAULT 'Unattempted',
+    passed_cases INTEGER NOT NULL DEFAULT 0,
+    total_cases INTEGER NOT NULL DEFAULT 0,
+    runtime_ms INTEGER,
+    solved_at DATETIME,
+    time_spent_sec INTEGER NOT NULL DEFAULT 0,
+    submission_id INTEGER,
+    UNIQUE(session_id, order_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_srs_cards_profile_due ON srs_cards(profile_id, suspended, due_date);
+CREATE INDEX IF NOT EXISTS idx_mock_sessions_profile_started ON mock_sessions(profile_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_mock_session_items_session ON mock_session_items(session_id, order_index);
+"""
+
 
 def get_db_path() -> Path:
     """Resolve active database path, allowing override via FOURSON_DB_PATH."""
@@ -488,6 +545,7 @@ def init_db(
         conn.executescript(SQL_SCHEMA_SQL)
         conn.executescript(SYSTEM_DESIGN_SCHEMA_SQL)
         conn.executescript(SHELL_SCHEMA_SQL)
+        conn.executescript(LEARNING_SCHEMA_SQL)
 
         # Migrate legacy sql_problems table if it still has the old restricted source CHECK
         # or if child tables reference sql_problems_old from an earlier rename.

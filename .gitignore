@@ -16,6 +16,7 @@ frontend/.vite/
 data/4son.db
 data/4son.db-shm
 data/4son.db-wal
+data/4son.db.bak*
 
 # OS / Editor
 .DS_Store
