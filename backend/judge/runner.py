@@ -1,25 +1,34 @@
-"""Isolated high-performance local judge supporting strictly Python, C, Rust, and Java."""
+"""Isolated high-performance local judge supporting strictly Python, C, Rust, and Java.
+
+All compile steps (gcc, rustc, javac) and execution steps (python3, C/Rust binaries,
+java) route through the shared bubblewrap + cgroup v2/rlimit sandbox in
+``backend.judge.sandbox``.
+"""
 
 from __future__ import annotations
 
 import atexit
 import hashlib
-import os
 import shutil
-import signal
 import subprocess
 import tempfile
 import threading
-import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-MAX_OUTPUT_BYTES = 64 * 1024  # 64 KB cap per stream
-INLINE_STDIN_THRESHOLD = 32 * 1024  # Write directly without spawning extra thread for small inputs
-TRUNCATION_NOTICE = "\n...[output truncated at 64 KB]"
+from backend.judge.sandbox import (
+    MAX_OUTPUT_BYTES,
+    TRUNCATION_NOTICE,
+    SandboxLimits,
+    SandboxUnavailableError,
+    env_requires_sandbox,
+    is_bwrap_available,
+    resolve_rust_sysroot,
+    run_sandboxed,
+)
 
 COMPILE_TIMEOUTS_SEC: dict[str, int] = {
     "c": 15,
@@ -28,6 +37,8 @@ COMPILE_TIMEOUTS_SEC: dict[str, int] = {
 }
 
 JVM_GRACE_MS = 1000
+JVM_OVERHEAD_MB = 192
+DEFAULT_MEMORY_LIMIT_MB = 256
 MAX_PARALLEL_RUN_WORKERS = 4
 COMPILE_CACHE_MAX_ENTRIES = 32
 
@@ -67,7 +78,7 @@ class ExecutionSummary:
 @dataclass
 class _CachedArtifact:
     tmpdir: Path
-    run_cmd: list[str]
+    language: str
     compile_error: str | None
 
 
@@ -127,124 +138,14 @@ def normalize_output(text: str) -> str:
     return "\n".join(lines)
 
 
-def _read_capped_stream(stream: Any, chunks: list[bytes], state: dict[str, Any]) -> None:
-    """Read stream up to MAX_OUTPUT_BYTES, then drain remaining bytes without storing."""
-    collected = 0
-    truncated = False
-    try:
-        while True:
-            data = stream.read(4096)
-            if not data:
-                break
-            if collected < MAX_OUTPUT_BYTES:
-                take = min(len(data), MAX_OUTPUT_BYTES - collected)
-                chunks.append(data[:take])
-                collected += take
-                if take < len(data):
-                    truncated = True
-            else:
-                truncated = True
-    except Exception:
-        pass
-    finally:
-        state["truncated"] = truncated
-        try:
-            stream.close()
-        except Exception:
-            pass
-
-
-def _kill_process_group(proc: subprocess.Popen[bytes]) -> None:
-    """Terminate a process and all its children cleanly."""
-    try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    except Exception:
-        try:
-            proc.kill()
-        except Exception:
-            pass
-
-
-def _run_bounded(
-    cmd: list[str],
-    cwd: Path,
-    stdin_text: str | None,
-    timeout_sec: float,
-) -> tuple[int | None, str, str, bool, int]:
-    """Run a command with bounded stdout/stderr (64 KB) and strict wall-clock timeout."""
-    start = time.perf_counter()
-    stdin_bytes = stdin_text.encode("utf-8") if stdin_text else b""
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(cwd),
-        stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        start_new_session=True,
-    )
-
-    out_chunks: list[bytes] = []
-    err_chunks: list[bytes] = []
-    out_state: dict[str, Any] = {"truncated": False}
-    err_state: dict[str, Any] = {"truncated": False}
-
-    t_out = threading.Thread(
-        target=_read_capped_stream, args=(proc.stdout, out_chunks, out_state), daemon=True
-    )
-    t_err = threading.Thread(
-        target=_read_capped_stream, args=(proc.stderr, err_chunks, err_state), daemon=True
-    )
-    t_out.start()
-    t_err.start()
-
-    t_in: threading.Thread | None = None
-    if proc.stdin is not None:
-        if len(stdin_bytes) <= INLINE_STDIN_THRESHOLD:
-            try:
-                if stdin_bytes:
-                    proc.stdin.write(stdin_bytes)
-                proc.stdin.close()
-            except (BrokenPipeError, OSError):
-                pass
-        else:
-            def _write_stdin() -> None:
-                try:
-                    assert proc.stdin is not None
-                    proc.stdin.write(stdin_bytes)
-                    proc.stdin.close()
-                except (BrokenPipeError, OSError):
-                    pass
-
-            t_in = threading.Thread(target=_write_stdin, daemon=True)
-            t_in.start()
-
-    timed_out = False
-    try:
-        proc.wait(timeout=timeout_sec)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_process_group(proc)
-        try:
-            proc.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            pass
-
-    elapsed_ms = max(1, int(round((time.perf_counter() - start) * 1000)))
-    t_out.join(timeout=1.0)
-    t_err.join(timeout=1.0)
-    if t_in is not None:
-        t_in.join(timeout=0.5)
-
-    stdout_str = b"".join(out_chunks).decode("utf-8", errors="replace")
-    stderr_str = b"".join(err_chunks).decode("utf-8", errors="replace")
-    if out_state["truncated"]:
-        stdout_str += TRUNCATION_NOTICE
-    if err_state["truncated"]:
-        stderr_str += TRUNCATION_NOTICE
-
-    return proc.returncode, stdout_str, stderr_str, timed_out, elapsed_ms
+def _sandbox_base_env() -> dict[str, str]:
+    return {
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "HOME": "/tmp",
+        "TMPDIR": "/tmp",
+        "LC_ALL": "C.UTF-8",
+        "LANG": "C.UTF-8",
+    }
 
 
 def _prepare_source(user_code: str, driver_code: str | None) -> str:
@@ -254,151 +155,365 @@ def _prepare_source(user_code: str, driver_code: str | None) -> str:
     return user_code
 
 
+def _is_under_usr(path: Path) -> bool:
+    try:
+        path.resolve().relative_to(Path("/usr"))
+        return True
+    except ValueError:
+        return False
+
+
 def _compile_or_prepare(
     language: str,
     source_code: str,
     tmpdir: Path,
-) -> tuple[list[str] | None, str | None]:
-    """Write source file and compile once if required."""
+    *,
+    require_sandbox: bool = False,
+) -> str | None:
+    """Write source file and compile once inside bubblewrap if required.
+
+    Returns compile_error string on failure, or None on success.
+    """
+    env = _sandbox_base_env()
+
     if language == "python":
         if not shutil.which("python3"):
-            return None, "Toolchain unavailable: `python3` was not found on PATH."
+            return "Toolchain unavailable: `python3` was not found on PATH."
         src = tmpdir / "solution.py"
         src.write_text(source_code, encoding="utf-8")
-        return ["python3", str(src)], None
+        return None
 
     if language == "c":
-        if not shutil.which("gcc"):
-            return None, "Toolchain unavailable: `gcc` was not found on PATH."
+        gcc_bin = shutil.which("gcc")
+        if not gcc_bin:
+            return "Toolchain unavailable: `gcc` was not found on PATH."
         src = tmpdir / "main.c"
         out_bin = tmpdir / "main"
         src.write_text(source_code, encoding="utf-8")
-        rc, out, err, timed_out, _ = _run_bounded(
-            ["gcc", "-O2", "-Wall", str(src), "-lm", "-o", str(out_bin)],
-            cwd=tmpdir,
-            stdin_text=None,
-            timeout_sec=COMPILE_TIMEOUTS_SEC["c"],
+        res = run_sandboxed(
+            [gcc_bin, "-O2", "-Wall", "/build/main.c", "-lm", "-o", "/build/main"],
+            host_cwd=tmpdir,
+            sandbox_chdir="/build",
+            env=env,
+            limits=SandboxLimits(
+                timeout_ms=COMPILE_TIMEOUTS_SEC["c"] * 1000,
+                memory_mb=512,
+                tasks_max=64,
+                fsize_mb=64,
+                tmpfs_mb=128,
+                nofile=512,
+                allow_large_virtual_memory=True,
+                use_cgroup=True,
+            ),
+            rw_mounts=[(tmpdir, "/build")],
+            require_sandbox=require_sandbox,
+            fallback_cmd=[gcc_bin, "-O2", "-Wall", str(src), "-lm", "-o", str(out_bin)],
         )
-        if timed_out:
-            return None, "Compilation timed out after 15 seconds."
-        if rc != 0:
-            msg = (err or out or "gcc compilation failed with non-zero exit code.").strip()
-            return None, msg
-        return [str(out_bin)], None
+        if res.timed_out:
+            return "Compilation timed out after 15 seconds."
+        if res.returncode != 0:
+            msg = (res.stderr or res.stdout or "gcc compilation failed with non-zero exit code.").strip()
+            return msg
+        return None
 
     if language == "rust":
-        if not shutil.which("rustc"):
-            return None, "Toolchain unavailable: `rustc` was not found on PATH."
+        rustc_bin = shutil.which("rustc")
+        if not rustc_bin:
+            return "Toolchain unavailable: `rustc` was not found on PATH."
         src = tmpdir / "main.rs"
         out_bin = tmpdir / "main"
         src.write_text(source_code, encoding="utf-8")
-        rc, out, err, timed_out, _ = _run_bounded(
-            ["rustc", "-O", str(src), "-o", str(out_bin)],
-            cwd=tmpdir,
-            stdin_text=None,
-            timeout_sec=COMPILE_TIMEOUTS_SEC["rust"],
+
+        rust_sysroot = resolve_rust_sysroot()
+        if rust_sysroot is not None and not _is_under_usr(rust_sysroot):
+            sandbox_rustc = "/opt/rust/bin/rustc"
+        else:
+            sandbox_rustc = rustc_bin
+
+        res = run_sandboxed(
+            [sandbox_rustc, "-O", "/build/main.rs", "-o", "/build/main"],
+            host_cwd=tmpdir,
+            sandbox_chdir="/build",
+            env=env,
+            limits=SandboxLimits(
+                timeout_ms=COMPILE_TIMEOUTS_SEC["rust"] * 1000,
+                memory_mb=1024,
+                tasks_max=96,
+                fsize_mb=64,
+                tmpfs_mb=128,
+                nofile=1024,
+                allow_large_virtual_memory=True,
+                use_cgroup=True,
+            ),
+            rw_mounts=[(tmpdir, "/build")],
+            include_rust_sysroot=True,
+            require_sandbox=require_sandbox,
+            fallback_cmd=[rustc_bin, "-O", str(src), "-o", str(out_bin)],
         )
-        if timed_out:
-            return None, "Compilation timed out after 20 seconds."
-        if rc != 0:
-            msg = (err or out or "rustc compilation failed with non-zero exit code.").strip()
-            return None, msg
-        return [str(out_bin)], None
+        if res.timed_out:
+            return "Compilation timed out after 20 seconds."
+        if res.returncode != 0:
+            msg = (res.stderr or res.stdout or "rustc compilation failed with non-zero exit code.").strip()
+            return msg
+        return None
 
     if language == "java":
-        if not shutil.which("javac") or not shutil.which("java"):
-            return None, "Toolchain unavailable: `javac` and/or `java` were not found on PATH."
+        javac_bin = shutil.which("javac")
+        java_bin = shutil.which("java")
+        if not javac_bin or not java_bin:
+            return "Toolchain unavailable: `javac` and/or `java` were not found on PATH."
         src = tmpdir / "Main.java"
         src.write_text(source_code, encoding="utf-8")
-        rc, out, err, timed_out, _ = _run_bounded(
-            ["javac", str(src)],
-            cwd=tmpdir,
-            stdin_text=None,
-            timeout_sec=COMPILE_TIMEOUTS_SEC["java"],
+        res = run_sandboxed(
+            [
+                javac_bin,
+                "-encoding",
+                "UTF-8",
+                "-J-Xmx512m",
+                "-J-XX:+UseSerialGC",
+                "/build/Main.java",
+            ],
+            host_cwd=tmpdir,
+            sandbox_chdir="/build",
+            env=env,
+            limits=SandboxLimits(
+                timeout_ms=COMPILE_TIMEOUTS_SEC["java"] * 1000,
+                memory_mb=1024,
+                tasks_max=96,
+                fsize_mb=64,
+                tmpfs_mb=128,
+                nofile=1024,
+                allow_large_virtual_memory=True,
+                use_cgroup=True,
+            ),
+            rw_mounts=[(tmpdir, "/build")],
+            include_java_conf=True,
+            require_sandbox=require_sandbox,
+            fallback_cmd=[
+                javac_bin,
+                "-encoding",
+                "UTF-8",
+                "-J-Xmx512m",
+                str(src),
+            ],
         )
-        if timed_out:
-            return None, "Compilation timed out after 15 seconds."
-        if rc != 0:
-            msg = (err or out or "javac compilation failed with non-zero exit code.").strip()
-            return None, msg
-        return ["java", "-Xmx256m", "-cp", str(tmpdir), "Main"], None
+        if res.timed_out:
+            return "Compilation timed out after 15 seconds."
+        if res.returncode != 0:
+            msg = (res.stderr or res.stdout or "javac compilation failed with non-zero exit code.").strip()
+            return msg
+        return None
 
-    return None, f"Unsupported language: {language}"
+    return f"Unsupported language: {language}"
+
+
+def _build_run_spec(
+    language: str,
+    artifact_dir: Path,
+    *,
+    effective_limit_ms: int,
+    memory_limit_mb: int,
+) -> tuple[list[str], list[str], SandboxLimits, bool]:
+    """Return (sandbox_cmd, fallback_cmd, limits, include_java_conf) for a compiled artifact."""
+    mem_mb = max(64, int(memory_limit_mb))
+
+    if language == "python":
+        py_bin = shutil.which("python3") or "/usr/bin/python3"
+        return (
+            [py_bin, "/app/solution.py"],
+            [py_bin, str(artifact_dir / "solution.py")],
+            SandboxLimits(
+                timeout_ms=effective_limit_ms,
+                memory_mb=mem_mb,
+                tasks_max=32,
+                fsize_mb=16,
+                tmpfs_mb=32,
+                nofile=256,
+                allow_large_virtual_memory=False,
+                use_cgroup=True,
+            ),
+            False,
+        )
+
+    if language in ("c", "rust"):
+        return (
+            ["/app/main"],
+            [str(artifact_dir / "main")],
+            SandboxLimits(
+                timeout_ms=effective_limit_ms,
+                memory_mb=mem_mb,
+                tasks_max=32,
+                fsize_mb=16,
+                tmpfs_mb=32,
+                nofile=256,
+                allow_large_virtual_memory=False,
+                use_cgroup=True,
+            ),
+            False,
+        )
+
+    if language == "java":
+        java_bin = shutil.which("java") or "/usr/bin/java"
+        return (
+            [
+                java_bin,
+                f"-Xmx{mem_mb}m",
+                "-XX:+UseSerialGC",
+                "-cp",
+                "/app",
+                "Main",
+            ],
+            [
+                java_bin,
+                f"-Xmx{mem_mb}m",
+                "-XX:+UseSerialGC",
+                "-cp",
+                str(artifact_dir),
+                "Main",
+            ],
+            SandboxLimits(
+                timeout_ms=effective_limit_ms,
+                memory_mb=mem_mb + JVM_OVERHEAD_MB,
+                tasks_max=64,
+                fsize_mb=16,
+                tmpfs_mb=32,
+                nofile=512,
+                allow_large_virtual_memory=True,
+                use_cgroup=True,
+            ),
+            True,
+        )
+
+    raise ValueError(f"Unsupported language: {language}")
 
 
 def _evaluate_single_case(
     idx: int,
     tc: CaseInput,
-    run_cmd: list[str],
-    workdir: Path,
-    timeout_sec: float,
+    language: str,
+    artifact_dir: Path,
+    run_root: Path,
+    *,
     effective_limit_ms: int,
+    memory_limit_mb: int,
+    require_sandbox: bool,
 ) -> CaseOutcome:
-    rc, stdout_str, stderr_str, timed_out, elapsed_ms = _run_bounded(
-        run_cmd,
-        cwd=workdir,
-        stdin_text=tc.input_data,
-        timeout_sec=timeout_sec,
+    case_workdir = run_root / f"case_{idx}"
+    case_workdir.mkdir(parents=True, exist_ok=True)
+
+    sandbox_cmd, fallback_cmd, limits, include_java_conf = _build_run_spec(
+        language,
+        artifact_dir,
+        effective_limit_ms=effective_limit_ms,
+        memory_limit_mb=memory_limit_mb,
     )
 
-    if timed_out:
+    res = run_sandboxed(
+        sandbox_cmd,
+        host_cwd=case_workdir,
+        sandbox_chdir="/work",
+        env=_sandbox_base_env(),
+        limits=limits,
+        stdin_text=tc.input_data,
+        ro_mounts=[(artifact_dir, "/app")],
+        rw_mounts=[(case_workdir, "/work")],
+        include_java_conf=include_java_conf,
+        require_sandbox=require_sandbox,
+        fallback_cmd=fallback_cmd,
+    )
+
+    if res.timed_out:
         case_status = "Time Limit Exceeded"
         passed: bool | None = False
-        err_msg = stderr_str.strip() or f"Time Limit Exceeded ({effective_limit_ms} ms limit)"
-    elif rc != 0:
+        err_msg = res.stderr.strip() or f"Time Limit Exceeded ({effective_limit_ms} ms limit)"
+    elif res.returncode != 0:
         case_status = "Runtime Error"
         passed = False
-        err_msg = stderr_str.strip() or f"Process exited with non-zero status code {rc}"
+        if res.stderr.strip():
+            err_msg = res.stderr.strip()
+        elif res.returncode in (137, -9):
+            err_msg = (
+                f"Process was killed (exit code {res.returncode}; "
+                "memory or resource limit exceeded)"
+            )
+        else:
+            err_msg = f"Process exited with non-zero status code {res.returncode}"
     elif tc.expected_output is None:
         case_status = "Accepted"
         passed = None
-        err_msg = stderr_str.strip()
-    elif normalize_output(stdout_str) == normalize_output(tc.expected_output):
+        err_msg = res.stderr.strip()
+    elif normalize_output(res.stdout) == normalize_output(tc.expected_output):
         case_status = "Accepted"
         passed = True
-        err_msg = stderr_str.strip()
+        err_msg = res.stderr.strip()
     else:
         case_status = "Wrong Answer"
         passed = False
-        err_msg = stderr_str.strip()
+        err_msg = res.stderr.strip()
 
     return CaseOutcome(
         case_index=idx,
         status=case_status,
-        runtime_ms=elapsed_ms,
+        runtime_ms=res.elapsed_ms,
         input_data=tc.input_data,
         expected_output=tc.expected_output,
-        actual_output=stdout_str.rstrip("\r\n"),
+        actual_output=res.stdout.rstrip("\r\n"),
         stderr=err_msg,
         passed=passed,
         is_custom=tc.is_custom,
     )
 
 
-def _get_or_compile(language: str, source_code: str) -> tuple[list[str] | None, Path | None, str | None, bool]:
+def _get_or_compile(
+    language: str,
+    source_code: str,
+    *,
+    require_sandbox: bool = False,
+) -> tuple[Path | None, str | None, bool]:
     """Compile or reuse cached compiled binary for C/Rust/Java; Python uses fresh tempdir."""
     if language in ("c", "rust", "java"):
-        cache_key = hashlib.sha256(f"{language}\0{source_code}".encode("utf-8")).hexdigest()
+        bwrap_tag = "1" if is_bwrap_available() else "0"
+        cache_key = hashlib.sha256(
+            f"{language}\0bwrap={bwrap_tag}\0{source_code}".encode("utf-8")
+        ).hexdigest()
         cached = _ARTIFACT_CACHE.get(cache_key)
         if cached is not None:
-            return cached.run_cmd, cached.tmpdir, cached.compile_error, True
+            return (None if cached.compile_error else cached.tmpdir), cached.compile_error, True
 
         subdir = _ARTIFACT_CACHE.make_subdir(cache_key)
-        run_cmd, compile_err = _compile_or_prepare(language, source_code, subdir)
-        if compile_err is not None or run_cmd is None:
+        try:
+            compile_err = _compile_or_prepare(
+                language,
+                source_code,
+                subdir,
+                require_sandbox=require_sandbox,
+            )
+        except Exception:
             shutil.rmtree(subdir, ignore_errors=True)
-            _ARTIFACT_CACHE.put(cache_key, _CachedArtifact(subdir, [], compile_err))
-            return None, None, compile_err, True
+            raise
+        if compile_err is not None:
+            shutil.rmtree(subdir, ignore_errors=True)
+            _ARTIFACT_CACHE.put(cache_key, _CachedArtifact(subdir, language, compile_err))
+            return None, compile_err, True
 
-        _ARTIFACT_CACHE.put(cache_key, _CachedArtifact(subdir, run_cmd, None))
-        return run_cmd, subdir, None, True
+        _ARTIFACT_CACHE.put(cache_key, _CachedArtifact(subdir, language, None))
+        return subdir, None, True
 
     tmpdir = Path(tempfile.mkdtemp(prefix="4son_py_"))
-    run_cmd, compile_err = _compile_or_prepare(language, source_code, tmpdir)
-    if compile_err is not None or run_cmd is None:
+    try:
+        compile_err = _compile_or_prepare(
+            language,
+            source_code,
+            tmpdir,
+            require_sandbox=require_sandbox,
+        )
+    except Exception:
         shutil.rmtree(tmpdir, ignore_errors=True)
-        return None, None, compile_err, False
-    return run_cmd, tmpdir, None, False
+        raise
+    if compile_err is not None:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+        return None, compile_err, False
+    return tmpdir, None, False
 
 
 def execute_code(
@@ -408,16 +523,27 @@ def execute_code(
     driver_code: str | None = None,
     time_limit_ms: int = 2000,
     stop_on_first_failure: bool = False,
+    *,
+    memory_limit_mb: int = DEFAULT_MEMORY_LIMIT_MB,
+    require_sandbox: bool = False,
 ) -> ExecutionSummary:
-    """Compile once (with LRU artifact caching) and execute against test cases."""
+    """Compile once inside bwrap (with LRU artifact caching) and execute against test cases."""
+    if (require_sandbox or env_requires_sandbox()) and not is_bwrap_available():
+        raise SandboxUnavailableError(
+            "Bubblewrap (bwrap) sandbox is unavailable; refusing unsandboxed execution."
+        )
+
     total_cases = len(cases)
     source_code = _prepare_source(user_code, driver_code)
 
     effective_limit_ms = time_limit_ms + (JVM_GRACE_MS if language == "java" else 0)
-    timeout_sec = max(0.2, effective_limit_ms / 1000.0)
 
-    run_cmd, artifact_dir, compile_err, is_cached = _get_or_compile(language, source_code)
-    if compile_err is not None or run_cmd is None or artifact_dir is None:
+    artifact_dir, compile_err, is_cached = _get_or_compile(
+        language,
+        source_code,
+        require_sandbox=require_sandbox,
+    )
+    if compile_err is not None or artifact_dir is None:
         return ExecutionSummary(
             status="Compilation Error",
             runtime_ms=0,
@@ -430,9 +556,9 @@ def execute_code(
         )
 
     try:
-        # Execute cases inside an isolated run directory so user code cannot clobber cached artifacts
+        # Execute each case inside its own isolated run directory with artifact_dir mounted RO
         with tempfile.TemporaryDirectory(prefix="4son_run_") as run_tmp:
-            workdir = Path(run_tmp)
+            run_root = Path(run_tmp)
             outcomes: list[CaseOutcome] = []
 
             if not stop_on_first_failure and total_cases > 1:
@@ -443,10 +569,12 @@ def execute_code(
                             _evaluate_single_case,
                             idx,
                             tc,
-                            run_cmd,
-                            workdir,
-                            timeout_sec,
-                            effective_limit_ms,
+                            language,
+                            artifact_dir,
+                            run_root,
+                            effective_limit_ms=effective_limit_ms,
+                            memory_limit_mb=memory_limit_mb,
+                            require_sandbox=require_sandbox,
                         )
                         for idx, tc in enumerate(cases)
                     ]
@@ -454,7 +582,14 @@ def execute_code(
             else:
                 for idx, tc in enumerate(cases):
                     outcome = _evaluate_single_case(
-                        idx, tc, run_cmd, workdir, timeout_sec, effective_limit_ms
+                        idx,
+                        tc,
+                        language,
+                        artifact_dir,
+                        run_root,
+                        effective_limit_ms=effective_limit_ms,
+                        memory_limit_mb=memory_limit_mb,
+                        require_sandbox=require_sandbox,
                     )
                     outcomes.append(outcome)
                     if stop_on_first_failure and outcome.passed is False:
@@ -555,3 +690,15 @@ def detect_toolchains() -> dict[str, dict[str, Any]]:
             "version": java_display,
         },
     }
+
+
+__all__ = [
+    "CaseInput",
+    "CaseOutcome",
+    "ExecutionSummary",
+    "MAX_OUTPUT_BYTES",
+    "TRUNCATION_NOTICE",
+    "detect_toolchains",
+    "execute_code",
+    "normalize_output",
+]
