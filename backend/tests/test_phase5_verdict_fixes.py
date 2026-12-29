@@ -100,20 +100,8 @@ def test_dsa_128_koko_eating_bananas_fixed() -> None:
     assert prob["test_cases"][3]["expected_output"] == "4"
 
 
-def test_git_039_verify_does_not_require_unstated_commit_messages() -> None:
+def _run_git_39(user_code: str):
     prob = _load_git(39)
-    # verify_sh itself makes the commit, so a hook that only blocks API_SECRET= works.
-    # Also ensure description or verify_sh doesn't break when a hook logs output or
-    # blocks lines starting with '++' (e.g. '++API_SECRET=1') and exits cleanly on removal.
-    hook = """cat <<'EOF' > .git/hooks/pre-commit
-#!/usr/bin/env bash
-if git diff --cached -U0 | grep -E '^\\+([^+]|\\+[^+]|\\+$)' | grep -q 'API_SECRET='; then
-  exit 1
-fi
-exit 0
-EOF
-chmod +x .git/hooks/pre-commit
-"""
     cases = [
         ShellCaseInput(
             case_name=tc["case_name"],
@@ -126,9 +114,9 @@ chmod +x .git/hooks/pre-commit
         )
         for tc in prob["test_cases"]
     ]
-    res = execute_shell_submission(
+    return execute_shell_submission(
         track="git",
-        user_code=hook,
+        user_code=user_code,
         cases=cases,
         grade_mode=str(prob["grade_mode"]),
         stdout_order_sensitive=bool(prob["stdout_order_sensitive"]),
@@ -140,6 +128,42 @@ chmod +x .git/hooks/pre-commit
         capture_all_snapshots=False,
         require_sandbox=False,
     )
+
+
+def test_git_039_block_all_hook_fails() -> None:
+    block_all = """cat <<'EOF' > .git/hooks/pre-commit
+#!/usr/bin/env bash
+exit 1
+EOF
+chmod +x .git/hooks/pre-commit
+"""
+    res = _run_git_39(block_all)
+    assert res.status != "Accepted", "A hook that blocks every commit must fail Git #39"
+
+
+def test_git_039_allow_all_hook_fails() -> None:
+    allow_all = """cat <<'EOF' > .git/hooks/pre-commit
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x .git/hooks/pre-commit
+"""
+    res = _run_git_39(allow_all)
+    assert res.status != "Accepted", "A hook that allows every commit must fail Git #39"
+
+
+def test_git_039_verify_does_not_require_unstated_commit_messages() -> None:
+    prob = _load_git(39)
+    hook = """cat <<'EOF' > .git/hooks/pre-commit
+#!/usr/bin/env bash
+if git diff --cached -U0 | grep -E '^\\+([^+]|\\+[^+]|\\+$)' | grep -q 'API_SECRET='; then
+  exit 1
+fi
+exit 0
+EOF
+chmod +x .git/hooks/pre-commit
+"""
+    res = _run_git_39(hook)
     assert res.status == "Accepted", f"Git #39 failed: {res.first_failed_case}"
     # Ensure tc[0] & tc[1] verify_sh do not assert unstated literal commit messages
     for tc in prob["test_cases"]:
