@@ -9,9 +9,11 @@
   <p>
     <a href="#quick-start">Quick Start</a> ·
     <a href="#practice-tracks">5 Practice Tracks</a> ·
+    <a href="#study-studio--mobile-pwa">Study Studio &amp; Mobile</a> ·
     <a href="#visual-walkthrough">Visual Walkthrough</a> ·
     <a href="#architecture--sandboxing">Architecture</a> ·
     <a href="#cli--keyboard-shortcuts">CLI &amp; Shortcuts</a> ·
+    <a href="docs/TAILSCALE_SETUP.md">Tailscale Setup</a> ·
     <a href="docs/ARCHITECTURE.md">Architecture Docs</a> ·
     <a href="docs/AUTHORING_PROBLEMS.md">Authoring Guide</a>
   </p>
@@ -30,9 +32,12 @@
 **4Son** brings a complete, keyboard-driven technical interview and systems engineering studio to `localhost`—with zero logins, zero cloud round-trips, and zero telemetry:
 
 - **Five Complete Tracks (460 Built-In Challenges):** Move seamlessly between **200 DSA**, **100 SQL**, **100 Bash**, **40 Git**, and **20 AI / Distributed System Design** challenges from a unified top bar or the `Ctrl+K` Command Palette.
-- **Real Native Compilers & Sandboxed Judges:** Execute **Python**, **C**, **Rust**, and **Java** with an LRU compiled-binary cache; run **SQLite** against an authorizer-locked in-memory VM; and grade **Bash** & **Git** scripts inside network-isolated Linux `bubblewrap` (`bwrap`) containers.
+- **Real Native Compilers & Hardened Sandboxes:** Execute **Python**, **C**, **Rust**, **Java**, **SQL**, **Bash**, and **Git** inside network-isolated Linux `bubblewrap` (`bwrap`) containers with `systemd-run --user --scope` cgroup v2 memory/fork limits, cleared environments, and read-only system mounts.
+- **Built-In Study Studio (`/study`):** SM-2 **spaced repetition** driven automatically by your submission history, **timed DSA + SQL mock tests** with persistent drafts and full result summaries, and a **weak-topics** diagnostics view with targeted drills.
+- **Mobile-Ready & Installable PWA:** Tabbed 380px workspaces, a thumb-friendly code editing toolbar (Tab/Outdent, brackets, Run/Submit), Home Screen installation over Tailscale HTTPS, and a clear host-unreachable recovery banner when your Linux machine sleeps.
+- **Private Tailscale Access:** Serve the built UI and API from one `127.0.0.1` port behind private HTTPS `tailscale serve`, gated by `Tailscale-User-Login`, `Host`, and `Origin` checks (never `tailscale funnel` or `0.0.0.0`).
 - **Truly Offline Bundle:** Monaco Editor web workers, Mermaid v11 diagramming, interactive Node-Arrow & Freehand canvases, and all 460 problem banks are bundled locally—zero runtime CDN fetches.
-- **Single-File SQLite WAL Persistence:** Profiles, per-language auto-saved drafts, whiteboard & architecture diagrams, notes, bookmarks, submission history, and a 52-week contribution heatmap live in `data/4son.db`.
+- **Single-File SQLite WAL Persistence:** Profiles, per-language auto-saved drafts, whiteboard & architecture diagrams, notes, bookmarks, submission history, SRS review cards, mock sessions, and a 52-week contribution heatmap live in `data/4son.db`.
 
 ---
 
@@ -45,6 +50,20 @@
 | **Bash** | `/bash` | **100** (`50 Easy · 30 Med · 20 Hard`) | Unified Sandboxed Workspace Judge (`bwrap` / `rlimit`) | Seeded file-tree inspector with octal modes & 4 KB previews, forbidden-tool regex checks, interactive Sandbox shell |
 | **Git** | `/git` | **40** (`15 Easy · 15 Med · 10 Hard`) | Unified Sandboxed Workspace Judge (`bwrap` / `rlimit`) | ASCII commit graph viewer, bare `../origin.git` remotes, Before vs. After repository diffs, interactive Sandbox shell |
 | **System Design** | `/system-design` | **20** (`AI · Servers · Harnesses`) | Architecture Studio + 4-Language Component Lab | Offline Mermaid diagrams, togglable 23-primitive Node-Arrow canvas, togglable Freehand Whiteboard, rubric & 4-lang lab |
+
+---
+
+## Study Studio & Mobile PWA
+
+### Study Studio (`/study`)
+- **Spaced Repetition (SM-2):** Automatically schedules review cards from submission history across DSA, SQL, Bash, Git, and System Design. Unresolved failures stay due immediately; struggled solves schedule shorter intervals; clean solves grow intervals (`2d → 6d → interval × ease`), with quick **Again / Hard / Good / Easy** ratings and pause/resume support.
+- **Timed Mock Tests (`/study/mock/:sessionId`):** Launch preset sprints (30m `1 DSA + 1 SQL`, 60m `2 DSA + 2 SQL`, 90m `3 DSA + 2 SQL`) or custom mixes (`smart`, `weak_topics`, `due_review`, `unsolved`, `random`). Drafts and countdown state persist in SQLite, all runs execute inside `bwrap`, and completed mocks show a breakdown by track, case pass rate, topics tested, and expandable code snapshots.
+- **Weak Topics View:** Ranks topics across tracks as **Needs Work**, **Rusty**, **Unexplored**, or **Strong** using unresolved failures, acceptance rate, overdue reviews, and coverage, with 1-click **Drill** buttons for DSA and SQL.
+
+### Mobile & Private Tailscale Access
+- **380px Phone Layouts:** Compact top navigation, tap-friendly card lists on all banks, tabbed workspaces instead of split panes (preserving saved desktop pane sizes), and a mobile editor toolbar for `Tab`/Outdent, brackets/symbols, `Run`, and `Submit`.
+- **Installable Web App (PWA):** Includes `manifest.webmanifest`, app icons, and a service worker (`sw.js`) that caches only the UI shell and hashed Vite assets (never `/api/*`). When the host is sleeping or disconnected, 4Son shows a clear **Host Unreachable** banner with a **Retry** button.
+- **Private HTTPS:** Run `FOURSON_ALLOWED_TAILSCALE_LOGIN="you@example.com" make serve-tailnet` to expose 4Son privately to your devices over Tailscale. See **[`docs/TAILSCALE_SETUP.md`](docs/TAILSCALE_SETUP.md)**.
 
 ---
 
@@ -133,6 +152,10 @@ On first launch, `./start.sh` automatically creates `backend/.venv`, installs ba
 | `FOURSON_BACKEND_PORT` | `6000` | FastAPI listen port (`127.0.0.1`) |
 | `FOURSON_FRONTEND_PORT` | `6001` | Vite dev server port (`localhost`) |
 | `FOURSON_DB_PATH` | `data/4son.db` | Custom path for the SQLite WAL database file |
+| `FOURSON_ALLOWED_TAILSCALE_LOGIN` | *(unset)* | Exact `Tailscale-User-Login` allowed on tailnet requests |
+| `FOURSON_TAILSCALE_HOST` | *(auto-detected)* | MagicDNS hostname allowed in `Host` / `Origin` checks |
+| `FOURSON_REQUIRE_SANDBOX` | `0` (`1` via `make serve-tailnet`) | Refuse execution (`503`) if `bwrap` is unavailable |
+| `FOURSON_FRONTEND_DIST` | `frontend/dist` | Custom directory served in single-port SPA mode |
 
 ---
 
@@ -147,9 +170,11 @@ flowchart LR
     API --> J3["Workspace Judge (bubblewrap + rlimit)"]
 ```
 
-- **4-Language Compiler Judge (`backend/judge/runner.py`):** Compiles C (`-O2 -std=c17`), Rust (`-O`), and Java into a 32-entry thread-safe LRU binary cache, evaluates cases across 4 worker threads, caps stdout/stderr at 64 KB, and kills full process groups (`os.killpg`) on timeout.
-- **In-Memory SQLite Judge (`backend/judge/sql_runner.py`):** Runs each test case inside an isolated `:memory:` connection locked down via `sqlite3.set_authorizer` (blocking `ATTACH`, `DETACH`, and filesystem access) and bounded via `set_progress_handler`.
-- **Unified Workspace Judge (`backend/judge/workspace_runner.py`):** Enforces pre-execution regex constraints, keeps solution scripts outside the mounted working tree (`sandbox/` vs `meta/`), isolates user Bash/Git commands inside `bwrap --unshare-net --unshare-pid` with read-only system mounts (or `RLIMIT_CPU` / `RLIMIT_FSIZE` / `RLIMIT_NPROC` fallback), and snapshots before/after file trees and Git commit graphs.
+- **Shared Sandbox Layer (`backend/judge/sandbox.py`):** Wraps compile and run steps for **all** tracks inside `bwrap` (`--unshare-net`, `--unshare-pid`, minimal read-only system mounts, temporary writable workdir, cleared environment) plus `systemd-run --user --scope` cgroup v2 `TasksMax` and `MemoryMax` limits and `RLIMIT_CPU`/`RLIMIT_FSIZE`/`RLIMIT_NOFILE`/`RLIMIT_CORE=0`. Remote requests fail closed with HTTP `503` if `bwrap` is unavailable.
+- **4-Language Compiler Judge (`backend/judge/runner.py`):** Compiles C (`-O2 -std=c17`), Rust (`-O`), and Java inside `bwrap` into a 32-entry thread-safe LRU binary cache, mounts compiled artifacts read-only at `/app`, evaluates cases across 4 worker threads, caps stdout/stderr at 64 KB, and kills full process groups on timeout.
+- **Isolated SQLite Judge (`backend/judge/sql_runner.py` & `sql_worker.py`):** Executes each test case inside a `bwrap`-sandboxed subprocess running a pure-stdlib worker with an authorizer hook (blocking `ATTACH`, `DETACH`, and filesystem access) and `set_progress_handler` deadline enforcement installed *before* `schema_sql` and user-supplied `custom_cases[].seed_sql`.
+- **Unified Workspace Judge (`backend/judge/workspace_runner.py`):** Enforces pre-execution regex constraints, isolates `setup_sh`, `user_solution.sh`, `verify_sh`, hardened read-only `git` snapshots (`core.fsmonitor=false`, `core.hooksPath=/dev/null`), and interactive Sandbox sessions inside `bwrap` + cgroup limits.
+- **Tailscale & CSRF Guard (`backend/security.py`):** Enforces `Tailscale-User-Login`, `Host`/`X-Forwarded-Host`, and `Origin`/`Referer`/`Sec-Fetch-Site` checks while keeping plain localhost access working.
 
 Read the full technical deep dive in **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)**.
 
@@ -204,15 +229,19 @@ See **[`docs/AUTHORING_PROBLEMS.md`](docs/AUTHORING_PROBLEMS.md)** for complete 
 ```text
 4Son/
 ├── backend/
-│   ├── judge/                  # Local execution engines
+│   ├── judge/                  # Local sandboxed execution engines
+│   │   ├── sandbox.py          # Shared bwrap + cgroup v2 (TasksMax / MemoryMax) + rlimit wrapper
 │   │   ├── runner.py           # 4-language compiler & process-group judge (Python, C, Rust, Java)
-│   │   ├── sql_runner.py       # Authorizer-locked in-memory SQLite judge
-│   │   └── workspace_runner.py # Bubblewrap / rlimit Bash & Git workspace judge + Sandbox sessions
-│   ├── routers/                # Modular FastAPI routers (sql.py, shell.py, system_design.py)
+│   │   ├── sql_runner.py       # Sandboxed SQLite judge launcher & table comparator
+│   │   ├── sql_worker.py       # Pure-stdlib bwrap worker with authorizer + progress deadline
+│   │   └── workspace_runner.py # Bubblewrap Bash & Git workspace judge + Sandbox sessions
+│   ├── routers/                # FastAPI routers (sql.py, shell.py, system_design.py, learning.py)
 │   ├── scripts/                # Idempotent CLI importers & System Design bank builder
-│   ├── tests/                  # Pytest suites covering APIs, sandboxing, and reference solutions
+│   ├── tests/                  # Pytest suites (API, sandbox security, Tailscale/PWA, learning, Phase 5 fixes)
 │   ├── database.py             # SQLite WAL schema initialization & connection tuning
-│   ├── main.py                 # FastAPI app, toolchain health, profiles, and DSA endpoints
+│   ├── learning.py             # SM-2 spaced repetition, weak-topics analytics & timed mock engine
+│   ├── main.py                 # FastAPI app, single-port SPA serving, profiles & DSA endpoints
+│   ├── security.py             # Tailscale-User-Login, Host & Origin SecurityGuardMiddleware
 │   └── stats.py                # Unified 5-track streak & 52-week heatmap aggregation
 ├── data/
 │   ├── 4son_200_problems.json       # 200 DSA challenges (Python, C, Rust, Java)
@@ -222,13 +251,17 @@ See **[`docs/AUTHORING_PROBLEMS.md`](docs/AUTHORING_PROBLEMS.md)** for complete 
 │   └── 4son_system_design_20.json   # 20 AI / Servers / Harnesses System Design prompts + 4-lang labs
 ├── docs/
 │   ├── assets/                 # Hero SVG banner, animated GIF tour, and workspace screenshots
+│   ├── audit/phase5/           # Verified 4-language reference solutions & Phase 5 audit reports
 │   ├── ARCHITECTURE.md         # Judge internals, SQLite schema, sandboxing & API reference
-│   └── AUTHORING_PROBLEMS.md   # Custom JSON problem schemas & authoring recipes for all 5 tracks
+│   ├── AUTHORING_PROBLEMS.md   # Custom JSON problem schemas & authoring recipes for all 5 tracks
+│   └── TAILSCALE_SETUP.md      # Private Tailscale HTTPS & mobile PWA setup guide
 ├── frontend/
+│   ├── public/                 # PWA manifest, app icons, and shell-only service worker (sw.js)
 │   └── src/
-│       ├── components/         # Navbar, CommandPalette, MermaidDiagram, NodeArrowCanvas, FreehandCanvas, Inspectors
-│       ├── pages/              # Resizable split-pane workspaces, track problem tables, and Profile dashboard
-│       └── lib/                # Offline Monaco worker setup & SWR caching API client
-├── Makefile                    # One-command dev, seeding, importing, testing, and build targets
-└── start.sh                    # Zero-config bootstrap & concurrent launcher
+│       ├── components/         # Navbar, CommandPalette, HostStatusBanner, MobileCodeToolbar, Canvases
+│       ├── pages/              # Track banks, split/tabbed workspaces, Study Studio, Mock runner & Profile
+│       └── lib/                # Offline Monaco setup, SWR API client & responsive media-query hook
+├── Makefile                    # One-command dev, single-port serve, tailnet, seeding, test & build targets
+├── serve-tailnet.sh            # Localhost-only launcher behind private HTTPS tailscale serve
+└── start.sh                    # Zero-config bootstrap & concurrent dev launcher
 ```

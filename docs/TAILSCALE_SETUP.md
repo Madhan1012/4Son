@@ -59,3 +59,14 @@ Open the printed `https://<machine>.<tailnet>.ts.net` URL on your phone or lapto
 | `FOURSON_TAILSCALE_HOST` | *(auto-detected)* | Explicit MagicDNS hostname allowed in `Host`/`Origin` |
 | `BACKEND_PORT` / `FOURSON_BACKEND_PORT` | `6000` | Local `127.0.0.1` port serving UI + API |
 | `TAILSCALE_HTTPS_PORT` | `443` | Tailnet HTTPS port (e.g. `8443` if port 443 is already used by another service) |
+
+---
+
+## Installing as a Phone App (PWA)
+
+Because `tailscale serve` provides valid HTTPS, you can install 4Son directly to your phone's home screen:
+
+- **Android (Chrome / Edge):** Open your `https://<machine>.<tailnet>.ts.net` URL and tap the **Install** button in the top navbar (or browser menu → **Install app**).
+- **iPhone / iPad (Safari):** Open your URL, tap **Share** → **Add to Home Screen**.
+
+The service worker caches only the UI shell and static bundles—never `/api/*`. If your Linux host is asleep or Tailscale is disconnected, 4Son displays a **Host Unreachable** banner with a **Retry** button and automatically reconnects once the host is back online.
